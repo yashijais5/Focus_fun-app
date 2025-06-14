@@ -1,4 +1,4 @@
-# myapp
+# focus_fun_app
 
 A new Flutter project.
 
