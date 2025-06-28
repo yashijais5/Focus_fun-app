@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Routes/loader.dart';
+import 'package:focus_fun_app/Routes/route.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class Question0 extends StatefulWidget {
+  const Question0({super.key});
+
+  @override
+  _Question0State createState() => _Question0State();
+}
+
+class _Question0State extends State<Question0> {
+  final _textController = TextEditingController();
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final shadowColor =
+        _focusNode.hasFocus
+            ? Colors.black.withOpacity(0.5)
+            : Colors.transparent;
+
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          // Replace this color or set to Colors.white if needed
+          color: Colors.white,
+          image: DecorationImage(
+            fit: BoxFit.fill,
+            image: AssetImage(
+               'assets/images/img16.png',
+            ),
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: screenHeight * 0.083),
+                Stack(
+                  children: [
+                    Align(
+                      alignment: const Alignment(-1, 0),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 25),
+                        child: Container(
+                          width: 224,
+                          height: 102,
+                          decoration: const BoxDecoration(
+                            image: DecorationImage(
+                              fit: BoxFit.cover,
+                              image: AssetImage(
+                                 'assets/images/img14.png',
+                              ),
+                            ),
+                          ),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(1, 14, 6, 9),
+                              child: Text(
+                                'Hi! I am Pippo, your new friend\nWhat is your name?',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.inter(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: const Alignment(1, 0),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 65),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                             'assets/images/img 15.png',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 33),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 35),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 0,
+                          color: shadowColor,
+                          offset: const Offset(4, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextFormField(
+                      controller: _textController,
+                      focusNode: _focusNode,
+                      autofocus: false,
+                      decoration: InputDecoration(
+                        hintText: 'Your name',
+                        hintStyle: GoogleFonts.inter(
+                          fontSize: 16,
+                          color: Colors.grey[600],
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(
+                            color: Colors.black87,
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(
+                            color: Colors.black87,
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                      ),
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        color: Colors.black87,
+                      ),
+                      cursorColor: Colors.black87,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Name cannot be empty';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 35),
+                  child: InkWell(
+                    onTap: () {
+                          showLoaderAndNavigateByRoute(context,AppRoutes.question1);
+                        },
+                    child: Container(
+                      width: double.infinity,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade300,
+                        boxShadow: const [
+                          BoxShadow(
+                            blurRadius: 0,
+                            color: Colors.grey,
+                            offset: Offset(4, 4),
+                          ),
+                        ],
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey, width: 4),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Submit',
+                          style: GoogleFonts.inter(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
