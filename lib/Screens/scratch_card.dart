@@ -245,7 +245,7 @@ class _ScratchCardState extends State<ScratchCard> {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(0),
                                 child: Image.asset(
-                                  'assets/images/img 9.png',
+                                  'assets/images/img9.png',
                                   width: 24,
                                   height: 24,
                                   fit: BoxFit.cover,
