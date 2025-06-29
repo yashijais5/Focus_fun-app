@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:focus_fun_app/Routes/loader.dart';
 import 'package:focus_fun_app/Routes/route.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:flutter/services.dart';
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -11,259 +11,479 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  bool _isPasswordVisible = false;
-  bool _isConfirmPasswordVisible = false;
+  final _formKey = GlobalKey<FormState>();
+  final _model = SignUpScreenModel();
+
+  @override
+  void dispose() {
+    _model.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true, // Allow resizing when keyboard appears
       body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/imagees/img16.png',
-                fit: BoxFit.cover,
-              ),
-            ),
-            Center(
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.9,
-                padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFCEBD5),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    )
-                  ],
+        child: SingleChildScrollView( // Enable scrolling
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom, // Adjust for keyboard
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                 'assets/imagees/img16.png',
+                  fit: BoxFit.cover,
                 ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Text(
-                        'SIGN UP',
-                        style: GoogleFonts.oswald(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFAED637A),
-                          shadows: [
-                            Shadow(
-                              color: Colors.black,
-                              offset: Offset(2.0, 2.0),
-                              blurRadius: 0.5,
+              ),
+              Align(
+                alignment: const AlignmentDirectional(-0.14, -0.6),
+                child: Container(
+                  width: 364,
+                  height: 681.1,
+                  decoration: const BoxDecoration(color: Color(0xFFFCEBD5)),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 25, 0, 45),
+                          child: Text(
+                            'SIGN UP',
+                            style: GoogleFonts.oswald(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFAED637A),
+                              shadows: const [
+                                Shadow(
+                                  color: Colors.black,
+                                  offset: Offset(3.0, 2.0),
+                                  blurRadius: 0.2,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 30),
-                      _buildTextField(
-                        label: "Mobile/Email",
-                        hint: "Enter your mobile or email",
-                        icon: Icons.person_outline,
-                      ),
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        label: "Password",
-                        hint: "Enter your password",
-                        icon: Icons.lock_outline,
-                        obscure: !_isPasswordVisible,
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                           ),
-                          onPressed: () {
-                            setState(() {
-                              _isPasswordVisible = !_isPasswordVisible;
-                            });
-                          },
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        label: "Confirm Password",
-                        hint: "Re-enter your password",
-                        icon: Icons.lock_outline,
-                        obscure: !_isConfirmPasswordVisible,
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 23),
+                          child: SizedBox(
+                            width: 345,
+                            child: TextFormField(
+                              controller: _model.mobileEmailController,
+                              autofocus: false,
+                              autofillHints: const [AutofillHints.email, AutofillHints.telephoneNumber],
+                              decoration: InputDecoration(
+                                isDense: false,
+                                labelText: 'Mobile/Email',
+                                labelStyle: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey[800],
+                                ),
+                                hintText: 'Enter mobile or email',
+                                hintStyle: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey[600],
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.black87,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.blue,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                filled: true,
+                                fillColor: Colors.grey[200],
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black87,
+                              ),
+                              cursorColor: Colors.black87,
+                              validator: _model.validateMobileEmail,
+                            ),
                           ),
-                          onPressed: () {
-                            setState(() {
-                              _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
-                            });
-                          },
                         ),
-                      ),
-                      const SizedBox(height: 30),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 23),
+                          child: SizedBox(
+                            width: 345,
+                            child: TextFormField(
+                              controller: _model.passwordController,
+                              autofocus: false,
+                              textInputAction: TextInputAction.next,
+                              obscureText: !_model.isPasswordVisible,
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                hintText: 'Enter your password',
+                                labelStyle: GoogleFonts.inter(
+                                  fontSize: 16,
+                                  color: Colors.grey[700],
+                                ),
+                                hintStyle: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.grey,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.blue,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.red,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                filled: true,
+                                fillColor: Colors.grey[100],
+                                suffixIcon: InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _model.togglePasswordVisibility();
+                                    });
+                                  },
+                                  child: Icon(
+                                    _model.isPasswordVisible
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 19,
+                                  ),
+                                ),
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                              cursorColor: Colors.black,
+                              validator: _model.validatePassword,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 23),
+                          child: SizedBox(
+                            width: 345,
+                            child: TextFormField(
+                              controller: _model.confirmPasswordController,
+                              autofocus: false,
+                              textInputAction: TextInputAction.next,
+                              obscureText: !_model.isConfirmPasswordVisible,
+                              decoration: InputDecoration(
+                                labelText: 'Confirm Password',
+                                hintText: 'Confirm your password',
+                                labelStyle: GoogleFonts.inter(
+                                  fontSize: 16,
+                                  color: Colors.grey[700],
+                                ),
+                                hintStyle: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.grey,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.blue,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.red,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                filled: true,
+                                fillColor: Colors.grey[100],
+                                suffixIcon: InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _model.toggleConfirmPasswordVisibility();
+                                    });
+                                  },
+                                  child: Icon(
+                                    _model.isConfirmPasswordVisible
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 19,
+                                  ),
+                                ),
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                              cursorColor: Colors.black,
+                              validator: (value) => _model.validateConfirmPassword(value, context),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 30),
+                          child: SizedBox(
+                            width: 345,
+                            child: TextFormField(
+                              controller: _model.ageController,
+                              autofocus: false,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: 'Age',
+                                hintText: 'Enter your age',
+                                labelStyle: GoogleFonts.inter(
+                                  fontSize: 16,
+                                  color: Colors.grey[700],
+                                ),
+                                hintStyle: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.grey,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.blue,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.red,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                filled: true,
+                                fillColor: Colors.grey[100],
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                              cursorColor: Colors.black,
+                              validator: _model.validateAge,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 55),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                Navigator.pushNamed(context, '/afterAuthScreen0');
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFF0AF20),
+                              foregroundColor: Theme.of(context).primaryColor,
+                              elevation: 0,
+                              minimumSize: const Size(345, 50),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: const BorderSide(
+                                  color: Color(0xFFF0AF20),
+                                  width: 1,
+                                ),
+                              ),
+                              textStyle: GoogleFonts.interTight(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 22,
+                              ),
+                            ),
+                            child: const Text('Sign up'),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 14),
+                          child: Text(
+                            'Already Have an Account?',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Theme.of(context).textTheme.bodyMedium?.color,
+                            ),
+                          ),
+                        ),
+                        ElevatedButton(
                           onPressed: () {
-                            showLoaderAndNavigateByRoute(context, AppRoutes.question0);
+                            showLoaderAndNavigateByRoute(context, AppRoutes.login);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF0AF20),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: Theme.of(context).primaryColor,
+                            elevation: 0,
+                            minimumSize: const Size(160, 46),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            textStyle: GoogleFonts.inter(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Sign Up'),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Already have an account?',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton(
-                        onPressed: () {
-                          showLoaderAndNavigateByRoute(context, AppRoutes.login);
-                        },
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.black87),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                          child: Text(
+                            'Login',
+                            style: GoogleFonts.interTight(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              shadows: [
+                                Shadow(
+                                  color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
+                                  offset: const Offset(2.0, 2.0),
+                                  blurRadius: 2.0,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        child: Text(
-                          'Login',
-                          style: GoogleFonts.inter(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
+                        const SizedBox(height: 20), // Extra padding at the bottom
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required String label,
-    required String hint,
-    required IconData icon,
-    bool obscure = false,
-    Widget? suffixIcon,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return TextFormField(
-      obscureText: obscure,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon),
-        suffixIcon: suffixIcon,
-        labelText: label,
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.grey[100],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.grey.shade700, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.blueAccent, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+class SignUpScreenModel {
+  final TextEditingController mobileEmailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
+  bool isPasswordVisible = false;
+  bool isConfirmPasswordVisible = false;
 
-// class SignUpScreenModel {
-//   // Controllers & Focus Nodes
-//   TextEditingController? textController1;
-//   FocusNode? textFieldFocusNode1;
+  void togglePasswordVisibility() {
+    isPasswordVisible = !isPasswordVisible;
+  }
 
-//   TextEditingController? textController2;
-//   FocusNode? textFieldFocusNode2;
+  void toggleConfirmPasswordVisibility() {
+    isConfirmPasswordVisible = !isConfirmPasswordVisible;
+  }
 
-//   TextEditingController? textController3;
-//   FocusNode? textFieldFocusNode3;
+  String? validateMobileEmail(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter a mobile number or email';
+    }
+    // Basic email or mobile number validation
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value) &&
+        !RegExp(r'^\d{10}$').hasMatch(value)) {
+      return 'Please enter a valid mobile number or email';
+    }
+    return null;
+  }
 
-//   // Password visibility toggle
-//   bool passwordVisibility = false;
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter a password';
+    }
+    if (value.length < 6) {
+      return 'Password must be at least 6 characters';
+    }
+    return null;
+  }
 
-//   // Validator function
-//   ValidatorFunction textController1Validator = (context, value) {
-//     if (value == null || value.trim().isEmpty) {
-//       return 'Username cannot be empty';
-//     }
-//     if (value.length < 4) {
-//       return 'Username must be at least 4 characters';
-//     }
-//     return null;
-//   };
-  
-//   ValidatorFunction textController2Validator = (context, value) {
-//     if (value == null || value.trim().isEmpty) {
-//       return 'Password is required';
-//     }
-//     if (value.length < 6) {
-//       return 'Password must be at least 6 characters';
-//     }
-//     return null;
-//   };
+  String? validateConfirmPassword(String? value, BuildContext context) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (value != passwordController.text) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
 
-//   ValidatorFunction textController3Validator = (context, value) {
-//     if (value == null || value.trim().isEmpty) {
-//       return 'Confirm Password is required';
-//     }
-//     return null;
-//   };
-//   SignUpScreenModel();
+  String? validateAge(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your age';
+    }
+    final age = int.tryParse(value);
+    if (age == null || age < 13 || age > 120) {
+      return 'Please enter a valid age (13-120)';
+    }
+    return null;
+  }
 
-//   void initControllers() {
-//     textController1 ??= TextEditingController();
-//     textFieldFocusNode1 ??= FocusNode();
-
-//     textController2 ??= TextEditingController();
-//     textFieldFocusNode2 ??= FocusNode();
-
-//     textController3 ??= TextEditingController();
-//     textFieldFocusNode3 ??= FocusNode();
-//   }
-
-//   void dispose() {
-//     textController1?.dispose();
-//     textFieldFocusNode1?.dispose();
-
-//     textController2?.dispose();
-//     textFieldFocusNode2?.dispose();
-
-//     textController3?.dispose();
-//     textFieldFocusNode3?.dispose();
-//   }
-
-//   // ✅ Converts a (BuildContext, String?) validator to a (String?) validator
-//   FormFieldValidator<String> asValidator(BuildContext context, ValidatorFunction validator) {
-//     return (value) => validator(context, value);
-//   }
-// }
+  void dispose() {
+    mobileEmailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    ageController.dispose();
+  }
+}
 
