@@ -9,8 +9,11 @@ class SignupScreen extends StatefulWidget {
   @override
   State<SignupScreen> createState() => _SignupScreenState();
 }
+
 class _SignupScreenState extends State<SignupScreen> {
   bool _isPasswordVisible = false;
+  bool _isConfirmPasswordVisible = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -19,7 +22,7 @@ class _SignupScreenState extends State<SignupScreen> {
           children: [
             Positioned.fill(
               child: Image.asset(
-               'assets/imagees/img16.png',
+                'assets/imagees/img16.png',
                 fit: BoxFit.cover,
               ),
             ),
@@ -58,8 +61,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       const SizedBox(height: 30),
                       _buildTextField(
-                        label: "Username",
-                        hint: "Enter your username",
+                        label: "Mobile/Email",
+                        hint: "Enter your mobile or email",
                         icon: Icons.person_outline,
                       ),
                       const SizedBox(height: 20),
@@ -70,9 +73,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         obscure: !_isPasswordVisible,
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
+                            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                           ),
                           onPressed: () {
                             setState(() {
@@ -83,17 +84,27 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       const SizedBox(height: 20),
                       _buildTextField(
-                        label: "Age",
-                        hint: "Enter your age",
-                        icon: Icons.cake_outlined,
-                        keyboardType: TextInputType.number,
+                        label: "Confirm Password",
+                        hint: "Re-enter your password",
+                        icon: Icons.lock_outline,
+                        obscure: !_isConfirmPasswordVisible,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                            });
+                          },
+                        ),
                       ),
                       const SizedBox(height: 30),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                           showLoaderAndNavigateByRoute(context, AppRoutes.question0);
+                            showLoaderAndNavigateByRoute(context, AppRoutes.question0);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFF0AF20),
@@ -121,12 +132,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(height: 10),
                       OutlinedButton(
                         onPressed: () {
-                         showLoaderAndNavigateByRoute(context, AppRoutes.login); 
+                          showLoaderAndNavigateByRoute(context, AppRoutes.login);
                         },
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: Colors.black87),
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 30),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -150,6 +160,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     );
   }
+
   Widget _buildTextField({
     required String label,
     required String hint,
@@ -183,6 +194,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 }
+
 
 // class SignUpScreenModel {
 //   // Controllers & Focus Nodes
