@@ -89,7 +89,7 @@ class _Question0State extends State<Question0> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.asset(
-                             'assets/images/img 15.png',
+                             'assets/images/img15.png',
                             fit: BoxFit.cover,
                           ),
                         ),
