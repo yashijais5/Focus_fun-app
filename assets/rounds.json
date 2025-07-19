@@ -1,0 +1,36 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "rounds": [
+
+        {
+          "round":1,
+          "memorizeDuration": 5,
+          "guessDuration": 8,
+          "imagePool": ["image1.png", "image2.png", "image3.png"],
+          "imageCount": 3
+        },
+        {
+          "round":2,
+          "memorizeDuration": 6,
+          "guessDuration": 10,
+          "imagePool": ["car.png", "cloud.png", "frog.png"],
+           "imageCount": 3
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "rounds": [
+        {
+          "round":1,
+          "memorizeDuration": 4,
+          "guessDuration": 7,
+          "imagePool": ["duck.png", "sun.png", "quiz_sport.png"],
+           "imageCount": 3
+        }
+      ]
+    }
+  ]
+}

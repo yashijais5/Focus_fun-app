@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+//import 'package:task_1/screens/question0.dart';
+//import 'package:task_1/screens/question0.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
+//import 'package:task_1/screens/signup_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -12,7 +14,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _model = SignUpScreenModel(); // Use SignUpScreenModel
+  final _model = LoginScreenModel(); 
 
   @override
   void dispose() {
@@ -35,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                  'assets/images/img13.png',
+                  'assets/images/img16.png',
                   fit: BoxFit.cover,
                 ),
               ),
@@ -85,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: Colors.grey[800],
                               ),
                               hintText: 'Enter mobile or email',
-                              hintStyle: GoogleFonts.inter(
+                              hintStyle: GoogleFonts.inter( 
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.grey[600],
@@ -213,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: () {
                               if (_formKey.currentState!.validate()) {
-                                showLoaderAndNavigateByRoute(
+                                showLoaderAndNavigateByRoute1(
                                   context,
                                   AppRoutes.question0,
                                 );
@@ -244,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Signup Button
                         ElevatedButton(
                           onPressed: () {
-                            showLoaderAndNavigateByRoute(
+                            showLoaderAndNavigateByRoute1(
                               context,
                               AppRoutes.signup,
                             );
@@ -278,5 +280,71 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+}
+class LoginScreenModel {
+  final TextEditingController mobileEmailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
+  bool isPasswordVisible = false;
+  bool isConfirmPasswordVisible = false;
+
+  void togglePasswordVisibility() {
+    isPasswordVisible = !isPasswordVisible;
+  }
+
+  void toggleConfirmPasswordVisibility() {
+    isConfirmPasswordVisible = !isConfirmPasswordVisible;
+  }
+
+  String? validateMobileEmail(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter a mobile number or email';
+    }
+    // Basic email or mobile number validation
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value) &&
+        !RegExp(r'^\d{10}$').hasMatch(value)) {
+      return 'Please enter a valid mobile number or email';
+    }
+    return null;
+  }
+
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter a password';
+    }
+    if (value.length < 6) {
+      return 'Password must be at least 6 characters';
+    }
+    return null;
+  }
+
+  String? validateConfirmPassword(String? value, BuildContext context) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (value != passwordController.text) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
+
+  String? validateAge(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your age';
+    }
+    final age = int.tryParse(value);
+    if (age == null || age < 13 || age > 120) {
+      return 'Please enter a valid age (13-120)';
+    }
+    return null;
+  }
+
+  void dispose() {
+    mobileEmailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    ageController.dispose();
   }
 }

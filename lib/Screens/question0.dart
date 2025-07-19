@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
+//import 'package:task_1/screens/question1.dart';
+
 
 class Question0 extends StatefulWidget {
   const Question0({super.key});
@@ -155,9 +158,20 @@ class _Question0State extends State<Question0> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 35),
                   child: InkWell(
-                    onTap: () {
-                          showLoaderAndNavigateByRoute(context,AppRoutes.question1);
-                        },
+                    onTap: () async {
+  final name = _textController.text.trim();
+
+  if (name.isNotEmpty) {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_name', name); // Save name
+
+    showLoaderAndNavigateByRoute1(context, AppRoutes.question1);
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Please enter your name')),
+    );
+  }
+},
                     child: Container(
                       width: double.infinity,
                       height: 68,

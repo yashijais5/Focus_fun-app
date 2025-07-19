@@ -1,9 +1,10 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+//import 'package:myapp/screens/welcome_screen.dart';
+//import 'package:task_1/screens/scratch_card.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
 class Program extends StatefulWidget {
   const Program({super.key});
 
@@ -84,615 +85,520 @@ class _ProgramState extends State<Program> {
                             ),
                             Column(
                               mainAxisSize: MainAxisSize.max,
+                              
                               children: [
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFEAB7F6),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFFB555CB),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  alignment: AlignmentDirectional(0, 0),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: Text(
-                                                  'Basic Operations',
-                                                  style: GoogleFonts.getFont(
-                                                    'Poppins', // or any other Google Font you prefer
-                                                    fontSize: 16,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(
-                                                      0xFFFFD4AF,
-                                                    ), // Hex color #ffd4af
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFB555CB),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFEAB7F6),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFFB555CB),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    alignment: AlignmentDirectional(0, 0),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.fromSTEB(
                                                         0,
                                                         0,
+                                                        0,
+                                                        6,
                                                       ),
                                                   child: Text(
-                                                    '12 / 100',
+                                                    'Basic Operations',
+                                                    style: GoogleFonts.getFont(
+                                                      'Poppins', 
+                                                      fontSize: 16,
+                                                      letterSpacing: 0.0,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color.fromARGB(255, 66, 55, 45), // Hex color #ffd4af
+                                                    ),
+                                                  ),
+                                                ),
+                                                Container(
+                                                  width: 75,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFB555CB),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.getFont(
+                                                        'Poppins', // or any other Google Font you prefer
+                                                        fontSize: 14,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: Colors.white, // Hex color #ffd4af
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            child: Image.asset(
+                                              'assets/images/img6.png',
+                                              width: 48,
+                                              height: 48,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFB7EBF6),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFF64BDCF),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.fromSTEB(
+                                                        0,
+                                                        0,
+                                                        0,
+                                                        6,
+                                                      ),
+                                                  child: AutoSizeText(
+                                                    'Shapes and Geometry',
+                                                    minFontSize: 14,
                                                     style: GoogleFonts.getFont(
                                                       'Poppins', // or any other Google Font you prefer
-                                                      fontSize: 14,
+                                                      fontSize: 16,
                                                       letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: Color(
-                                                        0xFFFFD4AF,
-                                                      ), // Hex color #ffd4af
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color.fromARGB(255, 65, 53, 42), // Hex color #ffd4af
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                                Container(
+                                                  width: 75,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFF64BDCF),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.getFont(
+                                                        'Roboto', // Or any Google Font you prefer
+                                                        fontSize:
+                                                            14, // Adjust size as needed
+                                                        color: Colors.white,
+                                                        // Example: #ffc0cf text color
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            child: Image.asset(
+                                              'assets/images/img7.png',
+                                              width: 48,
+                                              height: 48,
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
-                                          child: Image.asset(
-                                            'assets/images/img6.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFB7EBF6),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFF64BDCF),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: AutoSizeText(
-                                                  'Shapes and Geometry',
-                                                  minFontSize: 14,
-                                                  style: GoogleFonts.getFont(
-                                                    'Poppins', // or any other Google Font you prefer
-                                                    fontSize: 16,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(
-                                                      0xFFFFD4AF,
-                                                    ), // Hex color #ffd4af
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFF64BDCF),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFB7F6CC),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFF58B878),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.fromSTEB(
                                                         0,
                                                         0,
+                                                        0,
+                                                        6,
                                                       ),
-                                                  child: Text(
-                                                    '12 / 100',
+                                                  child: AutoSizeText(
+                                                    'Measurement',
+                                                    minFontSize: 14,
                                                     style: GoogleFonts.getFont(
-                                                      'Roboto', // Or any Google Font you prefer
-                                                      fontSize:
-                                                          14, // Adjust size as needed
-                                                      color: Color(
-                                                        0xFFFFC0CF,
-                                                      ), // Example: #ffc0cf text color
+                                                      'Poppins', // or any other Google Font you prefer
+                                                      fontSize: 16,
                                                       letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color.fromARGB(255, 61, 51, 43), // Hex color #ffd4af
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                                Container(
+                                                  width: 75,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFF58B878),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.getFont(
+                                                        'Roboto', // Or any Google Font you prefer
+                                                        fontSize:
+                                                            14, // Adjust size as needed
+                                                        color: Color.fromARGB(255, 248, 246, 246), // Example: #ffc0cf text color
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            child: Image.asset(
+                                              'assets/images/img6.png',
+                                              width: 48,
+                                              height: 48,
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
-                                          child: Image.asset(
-                                            'assets/images/img7.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFB7F6CC),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFF58B878),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: AutoSizeText(
-                                                  'Measurement',
-                                                  minFontSize: 14,
-                                                  style: GoogleFonts.getFont(
-                                                    'Poppins', // or any other Google Font you prefer
-                                                    fontSize: 16,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(
-                                                      0xFFFFD4AF,
-                                                    ), // Hex color #ffd4af
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFF58B878),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFF6ED8E),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFFCFC33B),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.fromSTEB(
                                                         0,
                                                         0,
+                                                        0,
+                                                        6,
                                                       ),
-                                                  child: Text(
-                                                    '12 / 100',
+                                                  child: AutoSizeText(
+                                                    'Money Math',
+                                                    minFontSize: 14,
                                                     style: GoogleFonts.getFont(
-                                                      'Roboto', // Or any Google Font you prefer
-                                                      fontSize:
-                                                          14, // Adjust size as needed
-                                                      color: Color(
-                                                        0xFFFFC0CF,
-                                                      ), // Example: #ffc0cf text color
+                                                      'Poppins', // or any other Google Font you prefer
+                                                      fontSize: 16,
                                                       letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color.fromARGB(255, 53, 47, 41), // Hex color #ffd4af
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                                Container(
+                                                  width: 75,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFCFC33B),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.getFont(
+                                                        'Roboto', // Or any Google Font you prefer
+                                                        fontSize:
+                                                            14, // Adjust size as needed
+                                                        color: Colors.white, // Example: #ffc0cf text color
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            child: Image.asset(
+                                               'assets/images/img7.png',
+                                              width: 48,
+                                              height: 48,
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
-                                          child: Image.asset(
-                                            'assets/images/img6.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFF6ED8E),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFFCFC33B),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: AutoSizeText(
-                                                  'Money Math',
-                                                  minFontSize: 14,
-                                                  style: GoogleFonts.getFont(
-                                                    'Poppins', // or any other Google Font you prefer
-                                                    fontSize: 16,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(
-                                                      0xFFFFD4AF,
-                                                    ), // Hex color #ffd4af
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFCFC33B),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFFFD4AF),
+                                  
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFFC9874F),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.fromSTEB(
                                                         0,
                                                         0,
+                                                        0,
+                                                        6,
                                                       ),
-                                                  child: Text(
-                                                    '12 / 100',
+                                                  child: AutoSizeText(
+                                                    'Time',
+                                                    minFontSize: 14,
                                                     style: GoogleFonts.getFont(
-                                                      'Roboto', // Or any Google Font you prefer
-                                                      fontSize:
-                                                          14, // Adjust size as needed
-                                                      color: Color(
-                                                        0xFFFFC0CF,
-                                                      ), // Example: #ffc0cf text color
+                                                      'Poppins', // Replace with your preferred font
+                                                      fontSize: 16,
                                                       letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color.fromARGB(255, 61, 49, 39), // Optional: apply your custom color
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
-                                          ),
-                                          child: Image.asset(
-                                             'assets/images/img7.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFFFD4AF),
-
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFFC9874F),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: AutoSizeText(
-                                                  'Time',
-                                                  minFontSize: 14,
-                                                  style: GoogleFonts.getFont(
-                                                    'Poppins', // Replace with your preferred font
-                                                    fontSize: 16,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(
-                                                      0xFFC9874F,
-                                                    ), // Optional: apply your custom color
+                                                Container(
+                                                  width: 75,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFC9874F),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
                                                   ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFC9874F),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
-                                                        0,
-                                                        0,
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.getFont(
+                                                        'Roboto', // Or any Google Font you prefer
+                                                        fontSize:
+                                                            14, // Adjust size as needed
+                                                        color: Colors.white,
+                                                         // Example: #ffc0cf text color
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
                                                       ),
-                                                  child: Text(
-                                                    '12 / 100',
-                                                    style: GoogleFonts.getFont(
-                                                      'Roboto', // Or any Google Font you prefer
-                                                      fontSize:
-                                                          14, // Adjust size as needed
-                                                      color: Color(
-                                                        0xFFFFC0CF,
-                                                      ), // Example: #ffc0cf text color
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            child: Image.asset(
+                                               'assets/images/img6.png',
+                                              width: 48,
+                                              height: 48,
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
-                                          child: Image.asset(
-                                             'assets/images/img6.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFFFC0CF),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFFCA5C77),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
+                                Padding(
+                                  
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: InkWell(
+                                    onTap: () {
+                                     
+                                    },
+                                    child: Container(
+                                      width:
+                                          MediaQuery.sizeOf(context).width * 0.91,
+                                      height: 80,
+                                      decoration: BoxDecoration(
+                                        color: Color(0xFFFFC0CF),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            blurRadius: 0,
+                                            color: Color(0xFFCA5C77),
+                                            offset: Offset(4, 4),
+                                            spreadRadius: 0,
+                                          ),
+                                        ],
+                                        borderRadius: BorderRadius.circular(16),
                                       ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.fromSTEB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      6,
-                                                    ),
-                                                child: AutoSizeText(
-                                                  'Patterns',
-                                                  minFontSize: 14,
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
-                                                    letterSpacing: 0.0,
-                                                    color:
-                                                        Colors
-                                                            .black, // Set your color
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(
-                                                    0xFFE0E0E0,
-                                                  ), // Replace with your desired color
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
-                                                        0,
-                                                        0,
-                                                      ),
-                                                  child: Text(
-                                                    '12 / 100',
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 14,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color:
-                                                          Colors
-                                                              .white, // Replace with your desired color
-                                                      letterSpacing: 0.0,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            0,
-                                          ),
-                                          child: Image.asset(
-                                             'assets/images/img7.png',
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width:
-                                      MediaQuery.sizeOf(context).width * 0.91,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFFFC0FD),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        blurRadius: 0,
-                                        color: Color(0xFFC745C3),
-                                        offset: Offset(4, 4),
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        Expanded(
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Column(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(12),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.max,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
                                                 mainAxisSize: MainAxisSize.max,
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
@@ -706,16 +612,15 @@ class _ProgramState extends State<Program> {
                                                           6,
                                                         ),
                                                     child: AutoSizeText(
-                                                      'Word Problems',
+                                                      'Patterns',
                                                       minFontSize: 14,
                                                       style: GoogleFonts.inter(
                                                         fontSize: 16,
-                                                        fontWeight:
-                                                            FontWeight.w600,
+                                                        fontWeight: FontWeight.w600,
                                                         letterSpacing: 0.0,
                                                         color:
                                                             Colors
-                                                                .black, // adjust as needed
+                                                                .black, // Set your color
                                                       ),
                                                     ),
                                                   ),
@@ -723,11 +628,9 @@ class _ProgramState extends State<Program> {
                                                     width: 75,
                                                     height: 25,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0xFFC745C3),
+                                                      color: Color(0xFFCA5C77), // Replace with your desired color
                                                       borderRadius:
-                                                          BorderRadius.circular(
-                                                            18,
-                                                          ),
+                                                          BorderRadius.circular(18),
                                                     ),
                                                     child: Align(
                                                       alignment:
@@ -737,37 +640,142 @@ class _ProgramState extends State<Program> {
                                                           ),
                                                       child: Text(
                                                         '12 / 100',
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              letterSpacing:
-                                                                  0.0,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 14,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              Colors
+                                                                  .white, // Replace with your desired color
+                                                          letterSpacing: 0.0,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
                                                 ],
                                               ),
-                                              SizedBox(width: 12),
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(0),
-                                                child: Image.asset(
-                                                   'assets/images/img6.png',
-                                                  width: 48,
-                                                  height: 48,
-                                                  fit: BoxFit.cover,
-                                                ),
+                                            ),
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(
+                                                0,
                                               ),
-                                            ],
-                                          ),
+                                              child: Image.asset(
+                                                 'assets/images/img7.png',
+                                                width: 48,
+                                                height: 48,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.91,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFFFC0FD),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          blurRadius: 0,
+                                          color: Color(0xFFC745C3),
+                                          offset: Offset(4, 4),
+                                          spreadRadius: 0,
                                         ),
                                       ],
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Column(
+                                                  mainAxisSize: MainAxisSize.max,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Padding(
+                                                      padding:
+                                                          EdgeInsetsDirectional.fromSTEB(
+                                                            0,
+                                                            0,
+                                                            0,
+                                                            6,
+                                                          ),
+                                                      child: AutoSizeText(
+                                                        'Word Problems',
+                                                        minFontSize: 14,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          letterSpacing: 0.0,
+                                                          color:
+                                                              Colors
+                                                                  .black, // adjust as needed
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      width: 75,
+                                                      height: 25,
+                                                      decoration: BoxDecoration(
+                                                        color: Color(0xFFC745C3),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              18,
+                                                            ),
+                                                      ),
+                                                      child: Align(
+                                                        alignment:
+                                                            AlignmentDirectional(
+                                                              0,
+                                                              0,
+                                                            ),
+                                                        child: Text(
+                                                          '12 / 100',
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                                fontSize: 14,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                color:
+                                                                    Colors.white,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),  
+                                              ],
+                                            ),
+                                          ),
+                                           ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(0),
+                                                  child: Image.asset(
+                                                     'assets/images/img6.png',
+                                                    width: 48,
+                                                    height: 48,
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -803,8 +811,8 @@ class _ProgramState extends State<Program> {
                     mainAxisSize: MainAxisSize.max,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      ElevatedButton(
-                        onPressed: () {
+                      InkWell(
+                        onTap: (){
                           showLoaderAndNavigateByRoute(context, AppRoutes.home);
                         },
                         child: Container(

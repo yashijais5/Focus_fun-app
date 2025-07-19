@@ -1,30 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/route.dart';
+import 'package:task_1/Routes/route.dart';
 
-// void showLoaderAndNavigate(BuildContext context, Widget destination, {Duration duration = const Duration(seconds: 2)}) {
-//   // Show loading dialog
-//   showDialog(
-//     context: context,
-//     barrierDismissible: false,
-//     builder: (BuildContext dialogContext) {
-//       return const Center(
-//         child: CircularProgressIndicator(),
-//       );
-//     },
-//   );
-
-//   // Wait for the specified duration, then navigate
-//   Future.delayed(duration, () {
-//     // Close the dialog
-//     Navigator.of(context).pop();
-//     // Navigate to the destination screen
-//     Navigator.push(
-//       context,
-//       MaterialPageRoute(builder: (context) => destination),
-//     );
-//   });
-// }
-void showLoaderAndNavigateByRoute(BuildContext context, String routeName, {Duration duration = const Duration(seconds: 2)}) {
+void showLoaderAndNavigateByRoute(BuildContext context, String routeName, {Duration duration = const Duration(milliseconds: 1500)}) {
   final builder = AppRoutes.routes[routeName];
 
   if (builder != null) {
@@ -39,11 +16,53 @@ void showLoaderAndNavigateByRoute(BuildContext context, String routeName, {Durat
     );
 
     Future.delayed(duration, () {
-      Navigator.of(context).pop(); // remove loader
+      Navigator.of(context).pop(); 
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => builder(context)),
       );
+    });
+  } else {
+    print("Route $routeName not found");
+  }
+}
+
+void showLoaderAndNavigateByRoute1(
+  BuildContext context,
+  String routeName, {
+  Duration duration = const Duration(milliseconds: 1500),
+  bool removeAllPreviousRoutes = false,
+}) {
+  final builder = AppRoutes.routes[routeName];
+
+  if (builder != null) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+
+    Future.delayed(duration, () {
+      Navigator.of(context).pop(); // Remove loader
+
+      if (removeAllPreviousRoutes) {
+        // Remove all previous routes
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => builder(context)),
+          (route) => false,
+        );
+      } else {
+        // Replace current screen only
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => builder(context)),
+        );
+      }
     });
   } else {
     print("Route $routeName not found");

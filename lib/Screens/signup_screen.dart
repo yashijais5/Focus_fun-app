@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
+
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -33,12 +34,12 @@ class _SignupScreenState extends State<SignupScreen> {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                 'assets/imagees/img16.png',
+                 'assets/images/img16.png',
                   fit: BoxFit.cover,
                 ),
               ),
-              Align(
-                alignment: const AlignmentDirectional(-0.14, -0.6),
+              Align(          
+                alignment: const AlignmentDirectional(-0.04, -0.74),
                 child: Container(
                   width: 364,
                   height: 681.1,
@@ -341,9 +342,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 0, 55),
                           child: ElevatedButton(
                             onPressed: () {
-                              if (_formKey.currentState!.validate()) {
-                                Navigator.pushNamed(context, '/afterAuthScreen0');
-                              }
+                               showLoaderAndNavigateByRoute1(context, AppRoutes.question0);
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFFF0AF20),
@@ -379,7 +378,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         ElevatedButton(
                           onPressed: () {
-                            showLoaderAndNavigateByRoute(context, AppRoutes.login);
+                            showLoaderAndNavigateByRoute1(context, AppRoutes.login);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Theme.of(context).primaryColor,
@@ -486,4 +485,3 @@ class SignUpScreenModel {
     ageController.dispose();
   }
 }
-

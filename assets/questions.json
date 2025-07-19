@@ -1,103 +1,165 @@
 {
-  "questions": [
+  "levels": [
     {
-      "question": "1. What is the capital of France?",
-      "correctAnswerIndex": 1,
-      "options": [
-        "a) Madrid",
-        "b) Paris",
-        "c) Berlin",
-        "d) Rome"
+      "level": 1,
+      "QuizName": "Beginner Fun",
+      "rounds": [
+        {
+          "round": 1,
+          "difficulty": "easy",
+          "timeLimit": 14,
+          "qTimer":7,
+          "questions": [
+            {
+              "question": "What color is the sky?",
+              "options": [
+                "Blue",
+                "Green",
+                "Red",
+                "Yellow"
+              ],
+              "answer": "Blue",
+              "questionTimer": 7
+            },
+            {
+              "question": "What number comes after 4?",
+              "options": [
+                "3",
+                "5",
+                "6",
+                "7"
+              ],
+              "answer": "5",
+              "questionTimer": 7
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "difficulty": "medium",
+          "timeLimit": 21,
+          "questions": [
+            {
+              "question": "What is 3 + 4?",
+              "options": [
+                "5",
+                "6",
+                "7",
+                "8"
+              ],
+              "answer": "7",
+              "questionTimer": 7
+            },
+            {
+              "question": "Which is a mammal?",
+              "options": [
+                "Shark",
+                "Dolphin",
+                "Octopus",
+                "Frog"
+              ],
+              "answer": "Dolphin",
+              "questionTimer": 7
+            },
+            {
+              "question": "What day comes after Monday?",
+              "options": [
+                "Sunday",
+                "Tuesday",
+                "Friday",
+                "Saturday"
+              ],
+              "answer": "Tuesday",
+              "questionTimer": 7
+            }
+          ]
+        }
       ]
     },
     {
-      "question": "2. In What continent is Brazil located?",
-      "correctAnswerIndex": 3,
-      "options": [
-        "a) Europe",
-        "b) Asia",
-        "c) North America",
-        "d) South America"
-      ]
-    },
-    {
-      "question": "3. What is the largest planet in our solar system?",
-      "correctAnswerIndex": 1,
-      "options": [
-        "a) Earth",
-        "b) Jupiter",
-        "c) Saturn",
-        "d) Venus"
-      ]
-    },
-    {
-      "question": "4. What is longest river in the world?",
-      "correctAnswerIndex": 0,
-      "options": [
-        "a) Nile",
-        "b) Amazon",
-        "c) Mississippi",
-        "d) Danube"
-      ]
-    },
-    {
-      "question": "5. What is Main character in the Harry Potter series?",
-      "correctAnswerIndex": 2,
-      "options": [
-        "a) Hermione Granger",
-        "b) Ron Weasley",
-        "c) Harry Potter",
-        "d) Neville Longbottom"
-      ]
-    },
-    {
-      "question": "6. What is the smallest planet in our solar system?",
-      "correctAnswerIndex": 3,
-      "options": [
-        "a) Venus",
-        "b) Mars",
-        "c) Earth",
-        "d) Mercury"
-      ]
-    },
-    {
-      "question": "7. Who wrote the play Romeo and Juliet?",
-      "correctAnswerIndex": 0,
-      "options": [
-        "a) William Shakespeare",
-        "b) Oscar Wilde",
-        "c) Jane Austen",
-        "d) Charles Dickens"
-      ]
-    },
-    {
-      "question": "8. What is the highest mountain in the world?",
-      "correctAnswerIndex": 1,
-      "options": [
-        "a) Mont Blanc",
-        "b) Everest",
-        "c) Kilimanjaro",
-        "d) Aconcagua"
-      ]
-    },
-    {
-      "question": "9. What is the name of the famous painting by Leonardo da Vinci that depicts a woman?",
-      "correctAnswerIndex": 3,
-      "options": [
-        "a) Starry Night",
-        "b) The Persistence Of Memory",
-        "c) The Last Supper",
-        "d) Mona Lisa"
-      ]
-    },
-    {
-      "question": "10. What is the chemical symbol for water?",
-      "correctAnswerIndex": 0,
-      "options": [
-        "a) H2O",
-        "b) CO2",
-        "c) Nacl",
-        "d) O2"
+      "level": 2,
+      "title": "Advanced Explorers",
+      "rounds": [
+        {
+          "round": 1,
+          "difficulty": "medium",
+          "timeLimit": 14,
+          "questions": [
+            {
+              "question": "How many legs does a spider have?",
+              "options": [
+                "6",
+                "8",
+                "10",
+                "4"
+              ],
+              "answer": "8",
+              "questionTimer": 7
+            },
+            {
+              "question": "Which gas do we breathe in?",
+              "options": [
+                "Carbon Dioxide",
+                "Oxygen",
+                "Nitrogen",
+                "Hydrogen"
+              ],
+              "answer": "Oxygen",
+              "questionTimer": 7
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "difficulty": "hard",
+          "timeLimit": 20,
+          "questions": [
+            {
+              "question": "Which planet is known as the Red Planet?",
+              "options": [
+                "Earth",
+                "Mars",
+                "Jupiter",
+                "Venus"
+              ],
+              "answer": "Mars",
+              "questionTimer": 5
+            },
+            {
+              "question": "What is the largest ocean on Earth?",
+              "options": [
+                "Indian",
+                "Arctic",
+                "Pacific",
+                "Atlantic"
+              ],
+              "answer": "Pacific",
+              "questionTimer": 5
+            },
+            {
+              "question": "What do bees make?",
+              "options": [
+                "Milk",
+                "Sugar",
+                "Honey",
+                "Juice"
+              ],
+              "answer": "Honey",
+              "questionTimer": 5
+            },
+            {
+              "question": "What shape has three sides?",
+              "options": [
+                "Square",
+                "Circle",
+                "Triangle",
+                "Rectangle"
+              ],
+              "answer": "Triangle",
+              "questionTimer": 5
+            }
+          ]
+        }
       ]
     }
   ]

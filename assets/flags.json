@@ -1,0 +1,374 @@
+[
+  {
+    "country": "Argentina",
+    "segments": [
+      {"name": "top", 
+      "shape": "rectangle",
+       "x": 0, "y": 0, 
+       "width": 150, 
+       "height": 33},
+      {"name":  "middle",
+       "shape": "rectangle",
+       "x": 0, 
+       "y": 33,
+        "width": 150, 
+       "height": 33},
+      {"name": "bottom",
+       "shape": "rectangle",
+        "x": 0, 
+        "y": 66, 
+        "width": 150,
+         "height": 33},
+      {"name": "sun_emblem",
+       "shape": "circle", 
+       "cx": 75,
+        "cy": 50, 
+        "r": 15
+      }
+    ],
+    "colors": ["#74ACDF", "#FFFFFF", "#74ACDF", "#FFD700"]
+  },
+
+
+
+  {
+    "country": "France",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#0055A4",
+      "#FFFFFF",
+      "#EF4135"
+    ]
+  },
+  {
+    "country": "Germany",
+    "segments": [
+      {
+        "name": "top",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 33,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "bottom",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 66,
+        "width": 150,
+        "height": 34
+      }
+    ],
+    "colors": [
+      "#000000",
+      "#DD0000",
+      "#FFCE00"
+    ]
+  },
+  {
+    "country": "Italy",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#009246",
+      "#FFFFFF",
+      "#CE2B37"
+    ]
+  },
+  {
+    "country": "India",
+    "segments": [
+      {
+        "name": "top",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 33,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "bottom",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 66,
+        "width": 150,
+        "height": 34
+      }
+    ],
+    "colors": [
+      "#FF9933",
+      "#FFFFFF",
+      "#138808"
+    ]
+  },
+  {
+    "country": "Russia",
+    "segments": [
+      {
+        "name": "top",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 33,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "bottom",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 66,
+        "width": 150,
+        "height": 34
+      }
+    ],
+    "colors": [
+      "#FFFFFF",
+      "#0000FF",
+      "#FF0000"
+    ]
+  },
+  {
+    "country": "Ireland",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#169B62",
+      "#FFFFFF",
+      "#FF883E"
+    ]
+  },
+  {
+    "country": "Belgium",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#000000",
+      "#FFD700",
+      "#FF0000"
+    ]
+  },
+  {
+    "country": "Netherlands",
+    "segments": [
+      {
+        "name": "top",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 33,
+        "width": 150,
+        "height": 33
+      },
+      {
+        "name": "bottom",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 66,
+        "width": 150,
+        "height": 34
+      }
+    ],
+    "colors": [
+      "#AE1C28",
+      "#FFFFFF",
+      "#21468B"
+    ]
+  },
+  {
+    "country": "Romania",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#002B7F",
+      "#FCD116",
+      "#CE1126"
+    ]
+  },
+  {
+    "country": "Chad",
+    "segments": [
+      {
+        "name": "left",
+        "shape": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "middle",
+        "shape": "rectangle",
+        "x": 50,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      },
+      {
+        "name": "right",
+        "shape": "rectangle",
+        "x": 100,
+        "y": 0,
+        "width": 50,
+        "height": 100
+      }
+    ],
+    "colors": [
+      "#002664",
+      "#FECB00",
+      "#C60C30"
+    ]
+  }
+]

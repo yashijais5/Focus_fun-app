@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Screens/login_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
-//import 'package:myapp/screens/login_screen.dart';
-//import 'package:myapp/screens/signup_screen.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
 //import 'package:task_1/screens/login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -134,12 +133,8 @@ class WelcomeScreen extends StatelessWidget {
                         height: 40,
                         child: ElevatedButton(
                           onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => LoginScreen(),
-                              ),
-                            ); // Replace with your route
+                            // Replace with your route
+                            showLoaderAndNavigateByRoute1(context, AppRoutes.login);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Color(0xFFF0AF20),

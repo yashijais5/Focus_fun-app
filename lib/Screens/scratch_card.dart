@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
-import 'package:focus_fun_app/widget/right_answere_widget.dart';
+
 import 'package:signature/signature.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-//import 'package:myapp/screens/welcome_screen.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
+
+import 'package:task_1/widget/right_answere.dart';
 
 class ScratchCard extends StatefulWidget {
   const ScratchCard({super.key});

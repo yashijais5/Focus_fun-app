@@ -1,0 +1,104 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "category": "Animals",
+      "timeLimit": 120,
+      "questions": [
+        {
+          "question": "Which animal says 'Meow'?",
+          "options": ["Dog", "Cat", "Cow", "Elephant"],
+          "correctAnswer": "Cat",
+          "timeLimit": 10
+        },
+        {
+          "question": "Which animal is the largest land animal?",
+          "options": ["Lion", "Giraffe", "Elephant", "Horse"],
+          "correctAnswer": "Elephant",
+          "timeLimit": 15
+        },
+        {
+          "question": "What animal lives in water and has gills?",
+          "options": ["Bird", "Dog", "Fish", "Cat"],
+          "correctAnswer": "Fish",
+          "timeLimit": 10
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "category": "Colors",
+      "timeLimit": 100,
+      "questions": [
+        {
+          "question": "What color is the sun?",
+          "options": ["Blue", "Yellow", "Green", "Black"],
+          "correctAnswer": "Yellow",
+          "timeLimit": 10
+        },
+        {
+          "question": "What color are bananas?",
+          "options": ["Red", "Purple", "Yellow", "Blue"],
+          "correctAnswer": "Yellow",
+          "timeLimit": 10
+        },
+        {
+          "question": "What color do you get by mixing red and blue?",
+          "options": ["Green", "Orange", "Purple", "Pink"],
+          "correctAnswer": "Purple",
+          "timeLimit": 15
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "category": "Numbers",
+      "timeLimit": 120,
+      "questions": [
+        {
+          "question": "What number comes after 4?",
+          "options": ["3", "5", "6", "7"],
+          "correctAnswer": "5",
+          "timeLimit": 8
+        },
+        {
+          "question": "How many legs does a spider have?",
+          "options": ["6", "8", "10", "4"],
+          "correctAnswer": "8",
+          "timeLimit": 10
+        },
+        {
+          "question": "Which is greater: 9 or 6?",
+          "options": ["6", "9", "Both", "None"],
+          "correctAnswer": "9",
+          "timeLimit": 8
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "category": "Fruits",
+      "timeLimit": 90,
+      "questions": [
+        {
+          "question": "Which fruit is red and has seeds outside?",
+          "options": ["Apple", "Strawberry", "Banana", "Grapes"],
+          "correctAnswer": "Strawberry",
+          "timeLimit": 10
+        },
+        {
+          "question": "What fruit is long and yellow?",
+          "options": ["Banana", "Mango", "Pineapple", "Pear"],
+          "correctAnswer": "Banana",
+          "timeLimit": 10
+        },
+        {
+          "question": "Which fruit is known as the king of fruits?",
+          "options": ["Apple", "Mango", "Orange", "Peach"],
+          "correctAnswer": "Mango",
+          "timeLimit": 12
+        }
+      ]
+    }
+  ]
+}

@@ -36,8 +36,8 @@ class _DailyTaskState extends State<DailyTask> {
               color: Colors.white,
               image: DecorationImage(
                 fit: BoxFit.fill,
-                image: Image.asset(
-                  'assets/images/img2.png',
+                image: Image.network(
+                  'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/loomie-a-i-rinlxa/assets/yc18xdtaju9v/Background.png',
                 ).image,
               ),
             ),
@@ -109,8 +109,8 @@ class _DailyTaskState extends State<DailyTask> {
                         padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16, 26),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
-                            'assets/images/img3.png',
+                          child: Image.network(
+                            'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/loomie-a-i-rinlxa/assets/ezhu7ga2zuth/Frame_10137.png',
                             fit: BoxFit.fill,
                           ),
                         ),

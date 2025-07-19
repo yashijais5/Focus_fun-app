@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Routes/loader.dart';
-import 'package:focus_fun_app/Routes/route.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+//import 'package:myapp/screens/question2.dart';
+//import 'package:task_1/screens/question2.dart';
+import 'package:task_1/Routes/loader.dart';
+import 'package:task_1/Routes/route.dart';
 class Question1 extends StatefulWidget {
   const Question1({super.key});
 
@@ -10,6 +12,7 @@ class Question1 extends StatefulWidget {
 }
 
 class _Question1State extends State<Question1> {
+  String? userName;
   // void _navigateToNextPage() {
   //   Navigator.push(
   //     context,
@@ -18,6 +21,18 @@ class _Question1State extends State<Question1> {
   //     ),
   //   );
   // }
+   @override
+  void initState() {
+    super.initState();
+    loadUserName();
+  }
+
+  Future<void> loadUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      userName = prefs.getString('user_name') ?? 'Guest';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +49,12 @@ class _Question1State extends State<Question1> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
+         
             child: Column(
               children: [
                 SizedBox(height: MediaQuery.of(context).size.height * 0.083),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 40),
+                  padding: const EdgeInsets.only(bottom: 20),
                   child: Stack(
                     children: [
                       Align(
@@ -57,16 +72,16 @@ class _Question1State extends State<Question1> {
                                 ),
                               ),
                             ),
-                            child: const Align(
+                            child:  Align(
                               alignment: Alignment.topCenter,
                               child: Padding(
                                 padding: EdgeInsets.only(
-                                  top: 14,
+                                  top: 10,
                                   left: 1,
                                   right: 6,
                                 ),
                                 child: Text(
-                                  'Nice to meet you Peter!\nHow old are you?',
+                                  'Nice to meet you $userName !\nHow old are you?',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 16,
@@ -81,7 +96,7 @@ class _Question1State extends State<Question1> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: Padding(
-                          padding: const EdgeInsets.only(top: 65),
+                          padding: const EdgeInsets.only(top: 20),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.asset(
@@ -99,7 +114,7 @@ class _Question1State extends State<Question1> {
                 buildAgeButton('10-12 years old'),
               ],
             ),
-          ),
+        
         ),
       ),
     );
@@ -107,14 +122,14 @@ class _Question1State extends State<Question1> {
 
   Widget buildAgeButton(String text) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 12),
       child: InkWell(
         onTap: () {
-                          showLoaderAndNavigateByRoute(context,AppRoutes.question2);
+                          showLoaderAndNavigateByRoute1(context,AppRoutes.question2);
                         },
         child: Container(
           width: double.infinity,
-          height: 68,
+          height: 60,
           decoration: BoxDecoration(
             color: const Color(0xFF3C9BF2),
             boxShadow: const [

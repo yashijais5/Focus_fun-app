@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Screens/homepage.dart';
-
+//import 'package:myapp/screens/homepage.dart';
+import 'package:task_1/screens/homepage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 class Question2 extends StatefulWidget {
   const Question2({super.key});
 
@@ -12,14 +13,25 @@ class _Question2State extends State<Question2> {
    @override
   void initState() {
     super.initState();
+    _handleNavigationAfterDelay();
+  }
 
-    // Wait for 3 seconds, then navigate to the next page
-    Future.delayed(const Duration(seconds: 3), () {
+
+   Future<void> _handleNavigationAfterDelay() async {
+    // Set welcome_seen = true
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('welcome_seen', true);
+
+    // Wait for 3 seconds
+    await Future.delayed(const Duration(seconds: 3));
+
+    // Navigate to Homepage
+    if (mounted) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => Homepage()), // Replace with your actual next page
+        MaterialPageRoute(builder: (context) => Homepage()),
       );
-    });
+    }
   }
   @override
   Widget build(BuildContext context) {
