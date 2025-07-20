@@ -1,6 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/constants.dart';
+import '/Gamescreens/memorizeGame/constants.dart';
 import 'dart:math';
 class TimerCircle extends PositionComponent {
   final double duration;

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:task_1/screens/homepage.dart';
+import '/screens/homepage.dart';
 
 void main() {
   AwesomeNotifications().initialize(

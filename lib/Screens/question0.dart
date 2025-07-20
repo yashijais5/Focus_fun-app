@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_1/Routes/loader.dart';
-import 'package:task_1/Routes/route.dart';
+import '/Routes/loader.dart';
+import '/Routes/route.dart';
 //import 'package:task_1/screens/question1.dart';
 
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:task_1/Routes/loader.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/loader.dart';
+import '../Routes/route.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});

@@ -1,12 +1,12 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
-//import 'package:task_1/Gamescreens/memorizeGame/controllers/loader.dart';
-import 'package:task_1/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
-//import 'package:task_1/Gamescreens/memorizeGame/home_screen.dart';
-//import 'package:task_1/Gamescreens/memorizeGame/controllers/loader.dart';
-import 'package:task_1/Gamescreens/memorizeGame/memory_game.dart';
-import 'package:task_1/screens/homepage.dart';
+import 'models/memory_game.dart';
+//import '/Gamescreens/memorizeGame/controllers/loader.dart';
+import '/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
+//import '/Gamescreens/memorizeGame/home_screen.dart';
+//import '/Gamescreens/memorizeGame/controllers/loader.dart';
+import '/Gamescreens/memorizeGame/memory_game.dart';
+import '/screens/homepage.dart';
 
 class MemorizeGame extends StatefulWidget {
   final GameProgressController controller;

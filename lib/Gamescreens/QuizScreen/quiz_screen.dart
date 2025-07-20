@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/QuizScreen/quiz_service.dart';
+import '/Gamescreens/QuizScreen/quiz_service.dart';
 // import 'package:task_1/quizScreen/quiz_service.dart';
 
 import 'result_screen.dart';

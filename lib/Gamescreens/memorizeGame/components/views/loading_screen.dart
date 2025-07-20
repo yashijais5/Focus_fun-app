@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/home_screen.dart';
+import 'home_screen.dart';
 //import 'package:task_1/Gamescreens/memorizeGame/memorize_game.dart';
 
 class LoadingScreen extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/QuizScreen/quiz_service.dart';
-import 'package:task_1/Screens/homepage.dart';
+import '/Gamescreens/QuizScreen/quiz_service.dart';
+import '/Screens/homepage.dart';
 import 'quiz_screen.dart';
 
 class ResultScreen extends StatelessWidget {

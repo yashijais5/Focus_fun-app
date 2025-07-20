@@ -1,6 +1,6 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/flagGmae/flag.dart';
+import '../flagGame/flag.dart';
 
 class Flaggameview extends StatelessWidget {
   const Flaggameview({super.key});
@@ -9,7 +9,9 @@ class Flaggameview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return  MaterialApp(
+      debugShowCheckedModeBanner: false,
       home: Scaffold(
+       
         body: GameWidget.controlled(
           gameFactory: () => FlagGame(),
         ),

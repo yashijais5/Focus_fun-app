@@ -200,8 +200,8 @@ import 'package:flutter/material.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/home_screen.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/memory_game.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/controllers/loader.dart';
-import 'package:task_1/screens/homepage.dart';
-import 'package:task_1/splash_screen.dart'; // adjust path if needed
+import 'screens/homepage.dart';
+import 'splash_screen.dart'; // adjust path if needed
 import 'package:shared_preferences/shared_preferences.dart';
 // void main() {
 //   runApp(MyApp());

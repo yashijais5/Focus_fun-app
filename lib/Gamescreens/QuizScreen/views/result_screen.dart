@@ -200,10 +200,10 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:task_1/QuizScreen/controllers/quiz_controller.dart';
-import 'package:task_1/QuizScreen/models/level.dart';
-import 'package:task_1/QuizScreen/views/quiz_screen.dart';
-import 'package:task_1/screens/homepage.dart';
+import '/Gamescreens/QuizScreen/controllers/quiz_controller.dart';
+import '/Gamescreens/QuizScreen/models/level.dart';
+import '/Gamescreens/QuizScreen/views/quiz_screen.dart';
+import '/screens/homepage.dart';
 //import 'package:task_1/QuizScreen/services/quiz_progress.dart';
 //import 'package:task_1/QuizScreen/views/start_screen.dart';
 

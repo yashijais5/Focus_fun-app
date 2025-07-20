@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/Routes/route.dart';
+import '/Routes/route.dart';
 
 void showLoaderAndNavigateByRoute(BuildContext context, String routeName, {Duration duration = const Duration(milliseconds: 1500)}) {
   final builder = AppRoutes.routes[routeName];

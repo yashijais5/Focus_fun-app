@@ -1,344 +1,255 @@
-/*import 'dart:convert';
-import 'package:flame/camera.dart';
-import 'package:flame/collisions.dart';
+import 'dart:convert';
+//import 'package:flame/camera.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
+import 'package:flame/input.dart';
+import 'package:flame/text.dart';
+//import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:myapp/colour.dart';
-import 'package:myapp/flag_module.dart';
-import 'package:myapp/segement.dart';
+import 'buttion.dart';
+import 'progressbar.dart';
 import 'package:ordered_set/read_only_ordered_set.dart';
 
-class FlagGame extends FlameGame with TapCallbacks {
+
+import 'flag_moduel.dart';
+import 'color_piker.dart';
+import 'segement.dart';
+
+class FlagGame extends FlameGame with TapCallbacks, TapCallbacks {
   List<FlagData> allFlags = [];
   int currentFlagIndex = 0;
   late FlagData currentFlag;
+
   Color selectedColor = const Color(0xFFCCCCCC);
   List<SegmentComponent> segmentComponents = [];
-
   TextComponent? countryLabel;
-  TextComponent? nextFlagButton;
-  TextComponent? restartButton;
+  TextComponent? messageText;
+  late ButtonComponent hintButton;
+
+  late ProgressBar progressBar;
+  bool gameOver = false;
+  bool get isInteractive => !gameOver;
   
-  
+  num get flagH => size.y * 0.2;
 
   @override
   Future<void> onLoad() async {
-    camera.viewport = FixedResolutionViewport(resolution: Vector2(400, 700));
-    await _loadFlagData();
-    loadFlag(currentFlagIndex);
-  }
+    await super.onLoad();
 
-  Future<void> _loadFlagData() async {
-    final jsonString = await rootBundle.loadString('assets/flags.json');
-    final jsonData = jsonDecode(jsonString);
-    allFlags = (jsonData as List).map((e) => FlagData.fromJson(e)).toList();
-  }
+    // Dynamic full screen (no fixed resolution)
+    //camera.viewport = DefaultViewport();
 
-  void loadFlag(int index) {
-    children.clear(); // Clear old components
-    segmentComponents.clear();
-    currentFlag = allFlags[index];
-
-    final screenW = size.x;
-    final screenH = size.y;
-
-    // Background
+    // Full-screen skin-colored background
     add(RectangleComponent(
       size: size,
-      paint: Paint()..color = Colors.white,
-      anchor: Anchor.topLeft,
+      paint: Paint()..color = const Color(0xFFFFF0E0),
+      priority: -1,
     ));
 
-    // Country Name
-      // 1. Country name
-    countryLabel = TextComponent(
-      text: currentFlag.country,
-      anchor: Anchor.topCenter,
-      position: Vector2(screenW / 2, 30),
-      textRenderer: TextPaint(
-        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
-      ),
-    );
-    add(countryLabel!);
-
-    // Flag Segments
-    const flagWidth = 150.0;
-    const flagHeight = 100.0;
-    final flagX = (screenW - flagWidth) / 2;
-    final flagY = 100.0;
-
-    for (int i = 0; i < currentFlag.segments.length; i++) {
-      final segment = currentFlag.segments[i];
-      final correctColor = Color(int.parse(currentFlag.colors[i].replaceAll('#', '0xFF')));
-
-      final segmentComponent = SegmentComponent(
-        segment: segment,
-        correctColor: correctColor,
-        initialColor: const Color(0xFFCCCCCC),
-        logoPath: segment.hasLogo ? currentFlag.logo : null,
-        onColorFill: () => selectedColor,
-        onTapCallback: checkFlagCompleted,
-      );
-
-      segmentComponent.position += Vector2(flagX, flagY);
-      segmentComponents.add(segmentComponent);
-      add(segmentComponent);
-    }
-
-    // Color Palette
-    final paletteY = flagY + flagHeight + 40;
-    final paletteX = (screenW - currentFlag.colors.length * 60) / 2;
-
-for (int i = 0; i < currentFlag.colors.length; i++) {
-  final color = Color(int.parse(currentFlag.colors[i].replaceAll('#', '0xFF')));
-  add(ColorPickerComponent(
-    color: color,
-    position: Vector2(paletteX + i * 60, paletteY),
-    isSelected: i == 0,
-    onSelect: (selected) {
-      selectedColor = selected;
-    },
-  ));
-}
-
-    // Buttons
-    final buttonY = paletteY + 80;
-
-    nextFlagButton = _buildButton("Next Flag", Colors.blue, Vector2(screenW / 2 - 80, buttonY), moveToNextFlag);
-    restartButton = _buildButton("Restart Game", Colors.red, Vector2(screenW / 2 + 80, buttonY), restartGame);
-
-    add(nextFlagButton!);
-    add(restartButton!);
-  }
-
-  TextComponent _buildButton(String label, Color color, Vector2 position, VoidCallback onTap) {
-    final button = TextComponent(
-      text: label,
-      anchor: Anchor.topCenter,
-      position: position,
-      textRenderer: TextPaint(style: TextStyle(fontSize: 16, color: color)),
-    )..add(RectangleHitbox());
-
-   // button.add(
-     // TapCallbacks(
-      //  onTapDown: (_) => onTap(),
-     // ),
-   // );
-
-    return button;
-  }
-
-  void checkFlagCompleted() {
-    bool allCorrect = segmentComponents.every((seg) => seg.isCorrect());
-    if (allCorrect) {
-      Future.delayed(const Duration(milliseconds: 600), () {
-        moveToNextFlag();
-      });
-    }
-  }
-
-  void moveToNextFlag() {
-    currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
-    loadFlag(currentFlagIndex);
-  }
-
-  void restartGame() {
-    currentFlagIndex = 0;
-    loadFlag(currentFlagIndex);
-  }
-}
-
-extension on ReadOnlyOrderedSet<Component> {
-  void clear() {}
-}*/
-import 'dart:convert';
-import 'package:flame/camera.dart';
-import 'package:flame/collisions.dart';
-import 'package:flame/components.dart';
-import 'package:flame/events.dart';
-import 'package:flame/game.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:task_1/GameScreens/flagGmae/colour.dart';
-import 'package:task_1/GameScreens/flagGmae/segement.dart';
-//import 'package:myapp/segement.dart';
-import 'package:ordered_set/read_only_ordered_set.dart';
-import 'flag_module.dart';
-
-class FlagGame extends FlameGame with TapCallbacks {
-  List<FlagData> allFlags = [];
-  int currentFlagIndex = 0;
-  late FlagData currentFlag;
-  Color selectedColor = const Color(0xFFCCCCCC);
-  List<SegmentComponent> segmentComponents = [];
-
-  @override
-  Future<void> onLoad() async {
-    camera.viewport = FixedResolutionViewport(resolution: Vector2(400, 700));
     await _loadFlagData();
-    await Future.delayed(
-      const Duration(milliseconds: 16),
-    ); // Let the UI catch up
+
+    // Initialize progress bar, positioned later
+    progressBar = ProgressBar(width: size.x * 0.6, height: 20, maxTime: 20)
+      ..onTimeUp = onTimeUp;
+
     loadFlag(currentFlagIndex);
   }
 
   Future<void> _loadFlagData() async {
     final jsonString = await rootBundle.loadString('assets/flags.json');
-    final jsonData = jsonDecode(jsonString);
-    allFlags = (jsonData as List).map((e) => FlagData.fromJson(e)).toList();
+    final jsonData = jsonDecode(jsonString) as List;
+    allFlags = jsonData.map((e) => FlagData.fromJson(e)).toList();
   }
 
   void loadFlag(int index) {
-    children.clear();
     segmentComponents.clear();
+    children.clear();
+
+    // Add full background again
+    add(RectangleComponent(
+      size: size,
+      paint: Paint()..color = const Color(0xFFFFF0E0),
+      priority: -1,
+    ));
+
     currentFlag = allFlags[index];
+    gameOver = false;
+    selectedColor = const Color(0xFFCCCCCC);
+    messageText?.removeFromParent();
 
-    final screenW = size.x;
-    final flagX = (screenW - 150) / 2;
-    const flagY = 100.0;
+    final canvasW = size.x;
+    final canvasH = size.y;
 
-    add(RectangleComponent(size: size, paint: Paint()..color = Colors.brown));
-
-    final label = TextComponent(
-      text: currentFlag.country,
-      anchor: Anchor.topCenter,
-      position: Vector2(screenW / 2, 30),
-      textRenderer: TextPaint(
-        style: const TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: Colors.black87,
-        ),
+    // Add country name
+    // Move country name higher (from y: 30 to y: 20)
+if (countryLabel == null) {
+  countryLabel = TextComponent(
+    text: currentFlag.country,
+    anchor: Anchor.topCenter,
+    position: Vector2(canvasW / 2, 60),
+    textRenderer: TextPaint(
+      style: const TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: Colors.black,
+        overflow: TextOverflow.ellipsis,
       ),
-    );
+    ),
+  );
+  add(countryLabel!);
+} else {
+  countryLabel!
+    ..text = currentFlag.country
+    ..position = Vector2(canvasW / 2, 60); // reset position if needed
+}
+    // Add progress bar below country label
+    progressBar.position = Vector2((canvasW - progressBar.width) / 2, 100);
+    
+    add(progressBar);
 
-    add(label);
-    // Flag Segments
+    // Layout spacing
+  const double topReserved = 100; // country + progress bar + padding
+  const double bottomReserved = 180; // color palette + hint + spacing
+  final double flagHeight = size.y * 0.2;
+  final double availableHeight = canvasH - topReserved - bottomReserved;
+  final double flagY = topReserved + (availableHeight - flagHeight) / 2;
+
+  // Center segments horizontally
+  const double segmentWidth = 60;
+  final totalFlagWidth = segmentWidth * currentFlag.segments.length;
+  final double flagX = (canvasW - totalFlagWidth) / 2;
 
     for (int i = 0; i < currentFlag.segments.length; i++) {
-      final segment = currentFlag.segments[i];
-      final correctColor = Color(
-        int.parse(currentFlag.colors[i].replaceAll('#', '0xFF')),
-      );
+      final seg = currentFlag.segments[i];
+      final colorValue = currentFlag.colors[i].replaceAll('#', '0xFF');
+      final correct = Color(int.parse(colorValue));
 
-      final component = SegmentComponent(
-        segment: segment,
-        correctColor: correctColor,
+      final comp = SegmentComponent(
+        segment: seg,
+        correctColor: correct,
         initialColor: const Color(0xFFCCCCCC),
+        logoPath: null,
         onColorFill: () => selectedColor,
         onTapCallback: checkFlagCompleted,
-        logoPath: segment.hasLogo ? currentFlag.logo : null,
-      );
+      )..position += Vector2(flagX, flagY);
 
-      component.position += Vector2(flagX, flagY);
-      segmentComponents.add(component);
-      add(component);
+      segmentComponents.add(comp);
+      add(comp);
     }
 
-    final paletteY = flagY + 150;
-    final paletteX = (screenW - currentFlag.colors.length * 60) / 2;
+    // Color pickers
+      final paletteY = flagY + flagHeight + 30;
+  const double pickerSize = 40;
+  const double pickerGap = 20;
+  final totalColors = currentFlag.colors.length;
+  final double paletteWidth = totalColors * pickerSize + (totalColors - 1) * pickerGap;
+  final double paletteStartX = (canvasW - paletteWidth) / 2;
 
-    for (int i = 0; i < currentFlag.colors.length; i++) {
-      final color = Color(
-        int.parse(currentFlag.colors[i].replaceAll('#', '0xFF')),
-      );
-      add(
-        ColorPickerComponent(
-          color: color,
-          position: Vector2(paletteX + i * 60, paletteY),
-          isSelected: i == 0,
-          onSelect: (selected) => selectedColor = selected,
-        ),
-      );
+
+    for (int i = 0; i < totalColors; i++) {
+      final colorVal = currentFlag.colors[i].replaceAll('#', '0xFF');
+      final col = Color(int.parse(colorVal));
+
+      add(ColorPickerComponent(
+        color: col,
+          position: Vector2(paletteStartX + i * (pickerSize + pickerGap), paletteY),
+        isSelected: i == 0,
+        onSelect: (sel) => selectedColor = sel,
+      ));
+      if (i == 0) selectedColor = col;
     }
 
-    final buttonY = paletteY + 80;
-
-    addAll([
-      _buildButton(
-        "Next",
-        Colors.blue,
-        Vector2(screenW / 2 - 80, buttonY),
-        moveToNextFlag,
-      ),
-      _buildButton(
-        "Restart",
-        Colors.red,
-        Vector2(screenW / 2 + 80, buttonY),
-        restartGame,
-      ),
-    ]);
-  }
-
-  TextComponent _buildButton(
-    String text,
-    Color color,
-    Vector2 position,
-    VoidCallback onTap,
-  ) {
-    final button = TextComponent(
-      text: text,
+    // Hint button
+    hintButton = ButtonComponent(
       anchor: Anchor.topCenter,
-      position: position,
-      textRenderer: TextPaint(style: TextStyle(fontSize: 16, color: color)),
-    )..add(RectangleHitbox());
+    position: Vector2(canvasW / 2, paletteY + pickerSize + 60),
+      onPressed: () {
+        for (final seg in segmentComponents) {
+          seg.showHintTemporarily();
+        }
+      },
+      button: RectangleComponent(
+        size: Vector2(160, 40),
+        paint: Paint()..color = Colors.green,
+      ),
+      children: [
+        TextComponent(
+          text: 'Show Hint',
+          anchor: Anchor.center,
+          position: Vector2(80, 20),
+          textRenderer: TextPaint(
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+    add(hintButton);
 
-    //..add(
-    // TapCallbacks(
-    //  onTapDown: (_) => onTap(),
-    //),
-    // );
-    // button.add(TapCallbacks(onTapDown: (_) => onTap()));
-    return button;
+    progressBar.start();
   }
 
   void checkFlagCompleted() {
-    final allCorrect = segmentComponents.every((seg) => seg.isCorrect());
+    if (gameOver) return;
 
-    if (allCorrect) {
-      // 1. Show success message in the center
-      final message = TextComponent(
-        text: 'You are right!',
-        anchor: Anchor.center,
-        position: size / 2,
-        priority: 10,
-        textRenderer: TextPaint(
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: Colors.green,
-          ),
-        ),
-      );
+    if (segmentComponents.every((c) => c.isCorrect())) {
+      gameOver = true;
+      progressBar.stop();
 
-      add(message);
+      showMessage("You are right", Colors.green,
+          position: Vector2(size.x / 2, progressBar.position.y + 90));
 
-      // 2. Wait for 3 seconds, then remove message and go to next flag
-      Future.delayed(const Duration(seconds: 3), () {
-        message.removeFromParent();
-        moveToNextFlag();
+      Future.delayed(const Duration(seconds: 2), () {
+        currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
+        loadFlag(currentFlagIndex);
       });
     }
   }
 
-  // if (allCorrect) {
-  // Future.delayed(const Duration(milliseconds: 500), moveToNextFlag);
-  // }
+  void onTimeUp() {
+    if (gameOver) return;
+    gameOver = true;
+    progressBar.stop();
 
-  void moveToNextFlag() {
-    currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
-    loadFlag(currentFlagIndex);
+    add(FeedbackOverlay(
+      size: size,
+      spritePath: null,
+      message: "Time's up!",
+      onPlayAgain: () {
+        loadFlag(currentFlagIndex);
+      },
+      onNEXT: () {
+        currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
+        loadFlag(currentFlagIndex);
+      },
+    ));
   }
 
-  void restartGame() {
-    currentFlagIndex = 0;
-    loadFlag(currentFlagIndex);
+  void showMessage(String text, Color color, {required Vector2 position}) {
+    messageText?.removeFromParent();
+    messageText = TextComponent(
+      text: text,
+      anchor: Anchor.center,
+      position: position,
+      textRenderer: TextPaint(
+        style: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
+    add(messageText!);
   }
 }
 
 extension on ReadOnlyOrderedSet<Component> {
   void clear() {}
 }
+
+

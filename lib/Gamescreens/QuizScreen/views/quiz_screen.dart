@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/QuizScreen/controllers/quiz_controller.dart';
-import 'package:task_1/QuizScreen/models/level.dart';
-import 'package:task_1/QuizScreen/models/question.dart';
-import 'package:task_1/QuizScreen/services/quiz_progress.dart';
+import '/Gamescreens/QuizScreen/controllers/quiz_controller.dart';
+import '/Gamescreens/QuizScreen/models/level.dart';
+import '/Gamescreens/QuizScreen/models/question.dart';
+import '/Gamescreens/QuizScreen/services/quiz_progress.dart';
 //import 'package:task_1/QuizScreen/services/quiz_progress.dart';
-import 'package:task_1/QuizScreen/services/timer_progress_widget.dart';
+import '/Gamescreens/QuizScreen/services/timer_progress_widget.dart';
 import 'result_screen.dart';
 
 

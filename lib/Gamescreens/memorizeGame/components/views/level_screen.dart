@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
-import 'package:task_1/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
-import 'package:task_1/Gamescreens/memorizeGame/memorize_game.dart';
-import 'package:task_1/screens/homepage.dart';
+import '../../models/memory_game.dart';
+import '/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
+import '/Gamescreens/memorizeGame/memorize_game.dart';
+import '/screens/homepage.dart';
 //import 'package:task_1/controller/game_progress_controller.dart';
 //import 'package:task_1/models/game_level.dart';
 //import 'package:task_1/homepage.dart';

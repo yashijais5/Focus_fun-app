@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:task_1/quizScreen/question.dart';
+import '../quizScreen/question.dart';
 
 class QuizService {
   List<Question> questions = [];

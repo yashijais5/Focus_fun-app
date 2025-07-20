@@ -2,7 +2,7 @@ import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flutter/animation.dart';
-import 'package:task_1/Gamescreens/memorizeGame/constants.dart';
+import '/Gamescreens/memorizeGame/constants.dart';
 
 class CardComponent extends SpriteComponent with CollisionCallbacks {
   final int index;

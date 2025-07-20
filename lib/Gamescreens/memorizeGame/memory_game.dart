@@ -4,14 +4,14 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
-import 'package:task_1/Gamescreens/memorizeGame/constants.dart';
-import 'package:task_1/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
+import 'models/memory_game.dart';
+import '/Gamescreens/memorizeGame/constants.dart';
+import '/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
 //import 'package:task_1/Gamescreens/memorizeGame/home_screen.dart';
-import 'card_component.dart';
+import 'components/card_component.dart';
 //import 'feedback_component.dart';
 import 'progress_bar.dart';
-import 'timer_circle.dart';
+import 'components/timer_circle.dart';
 import 'dart:ui' as ui;
 
 enum GameState { memorizing, guessing, feedback }

@@ -31,7 +31,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 //import 'package:flutter_app_minimize_plus/flutter_app_minimize_plus.dart';
 import 'package:flutter_app_minimizer_plus/flutter_app_minimizer_plus.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/route.dart';
 
 void onGameSelected(BuildContext context, String routeName) async {
   const platform = MethodChannel('com.yourcompany.reopen');

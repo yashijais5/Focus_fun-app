@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 //import 'package:myapp/screens/question2.dart';
 //import 'package:task_1/screens/question2.dart';
-import 'package:task_1/Routes/loader.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/loader.dart';
+import '../Routes/route.dart';
 class Question1 extends StatefulWidget {
   const Question1({super.key});
 

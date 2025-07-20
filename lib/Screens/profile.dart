@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/route.dart';
 import '../Routes/loader.dart';
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

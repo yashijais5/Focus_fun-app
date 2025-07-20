@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 //import 'package:task_1/screens/question0.dart';
 //import 'package:task_1/screens/question0.dart';
-import 'package:task_1/Routes/loader.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/loader.dart';
+import '../Routes/route.dart';
 //import 'package:task_1/screens/signup_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

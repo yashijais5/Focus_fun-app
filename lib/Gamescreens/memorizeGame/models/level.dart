@@ -1,4 +1,4 @@
-import 'package:task_1/Gamescreens/memorizeGame/models/round.dart';
+import '/Gamescreens/memorizeGame/models/round.dart';
 
 class GameData {
   final List<LevelModel> levels;

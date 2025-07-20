@@ -1,8 +1,8 @@
 // import 'dart:async';
-import 'package:task_1/QuizScreen/models/level.dart';
-import 'package:task_1/QuizScreen/models/question.dart';
-import 'package:task_1/QuizScreen/models/round.dart';
-import 'package:task_1/QuizScreen/services/quiz_progress.dart';
+import '/Gamescreens/QuizScreen/models/level.dart';
+import '/Gamescreens/QuizScreen/models/question.dart';
+import '/Gamescreens/QuizScreen/models/round.dart';
+import '/Gamescreens/QuizScreen/services/quiz_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dart:async';

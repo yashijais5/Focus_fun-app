@@ -1,27 +1,27 @@
 
 import 'package:flutter/material.dart';
 //import 'package:flutter/services.dart';
-import 'package:task_1/Gamescreens/game_1.dart';
-import 'package:task_1/Gamescreens/memorizeGame/loading_screen.dart';
+//import '/Gamescreens/game_1.dart';
+import '../Gamescreens/memorizeGame/components/views/loading_screen.dart';
 //import 'package:task_1/Gamescreens/memorizeGame/memorize_game.dart';
 //import 'package:task_1/QuizScreen/models/level.dart';
-import 'package:task_1/QuizScreen/quiz_screen.dart';
+import '../Gamescreens/QuizScreen/quiz_screen.dart';
 //import 'package:task_1/QuizScreen/services/quiz_data_loader.dart';
 //import 'package:task_1/QuizScreen/views/start_screen.dart';
 //import 'package:myapp/quizScreen/quiz_screen.dart';
-import 'package:task_1/screens/create_profile.dart';
-import 'package:task_1/screens/daily_task.dart';
-import 'package:task_1/screens/homepage.dart';
-import 'package:task_1/screens/login_screen.dart';
-import 'package:task_1/screens/profile.dart';
-import 'package:task_1/screens/program.dart';
-import 'package:task_1/screens/question0.dart';
-import 'package:task_1/screens/question1.dart';
-import 'package:task_1/screens/signup_screen.dart';
-import 'package:task_1/screens/question2.dart';
-import 'package:task_1/screens/scratch_card.dart';
-import 'package:task_1/screens/timer_screen.dart';
-import 'package:task_1/screens/welcome_screen.dart';
+import '/screens/create_profile.dart';
+import '/screens/daily_task.dart';
+import '/screens/homepage.dart';
+import '/screens/login_screen.dart';
+import '/screens/profile.dart';
+import '/screens/program.dart';
+import '/screens/question0.dart';
+import '/screens/question1.dart';
+import '/screens/signup_screen.dart';
+import '/screens/question2.dart';
+import '/screens/scratch_card.dart';
+import '/screens/timer_screen.dart';
+import '/screens/welcome_screen.dart';
 
 
 
@@ -70,7 +70,7 @@ class AppRoutes {
     quizScreen: (context) => QuizScreen(),
     login: (context) => LoginScreen(),
     signup: (context) => SignupScreen(),
-    gamescreen1: (context) => GameScreen(),
+    
     game1_screen: (context) => LoadingScreen(),
     //memorize_game: (context) => MemorizeGame(),
     time_screen: (context) => TimerScreen(),

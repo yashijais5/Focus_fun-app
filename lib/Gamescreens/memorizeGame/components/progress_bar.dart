@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
-import 'package:task_1/Gamescreens/memorizeGame/constants.dart';
+import '../constants.dart';
 
 class ProgressBar extends PositionComponent {
   double progress = 1.0;

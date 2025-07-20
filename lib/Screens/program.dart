@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 //import 'package:myapp/screens/welcome_screen.dart';
 //import 'package:task_1/screens/scratch_card.dart';
-import 'package:task_1/Routes/loader.dart';
-import 'package:task_1/Routes/route.dart';
+import '../Routes/loader.dart';
+import '../Routes/route.dart';
 class Program extends StatefulWidget {
   const Program({super.key});
 

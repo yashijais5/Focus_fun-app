@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
+import '../models/memory_game.dart';
 
 class GameProgressController {
   static const _levelKey = 'currentLevel';

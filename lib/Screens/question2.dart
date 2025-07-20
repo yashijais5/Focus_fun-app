@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 //import 'package:myapp/screens/homepage.dart';
-import 'package:task_1/screens/homepage.dart';
+import '../screens/homepage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 class Question2 extends StatefulWidget {
   const Question2({super.key});

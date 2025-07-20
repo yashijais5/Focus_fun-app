@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
+import '../models/memory_game.dart';
 
 Future<List<GameLevel>> loadLevelsFromJson() async {
   final jsonStr = await rootBundle.loadString('assets/rounds.json');
