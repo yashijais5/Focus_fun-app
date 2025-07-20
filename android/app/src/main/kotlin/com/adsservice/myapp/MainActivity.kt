@@ -1,4 +1,4 @@
-package com.example.myapp
+package Com.adsservice.focusfun
 
 import io.flutter.embedding.android.FlutterActivity
 
