@@ -260,16 +260,16 @@ class DailyDealsPage extends StatelessWidget {
       color: Colors.white,
     );
 
-    final cardTitleStyle = GoogleFonts.robotoCondensed(
-      fontSize: 16,
-      fontWeight: FontWeight.bold,
-      color: Colors.white,
-    );
+    // final cardTitleStyle = GoogleFonts.robotoCondensed(
+    //   fontSize: 16,
+    //   fontWeight: FontWeight.bold,
+    //   color: Colors.white,
+    // );
 
-    final commonStyle = GoogleFonts.robotoCondensed(
-      fontSize: 14,
-      color: Colors.white70,
-    );
+    // final commonStyle = GoogleFonts.robotoCondensed(
+    //   fontSize: 14,
+    //   color: Colors.white70,
+    // );
 
     return Scaffold(
      

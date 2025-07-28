@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/screens/tracepath.dart';
+import '/screens/tracepath.dart';
 //import 'package:flutter/services.dart';
 //import '/Gamescreens/game_1.dart';
 import '../Gamescreens/memorizeGame/components/views/loading_screen.dart';

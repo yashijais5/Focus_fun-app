@@ -5,11 +5,11 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flame/text.dart';
-//import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'buttion.dart';
-import 'progressbar.dart';
+import './buttion.dart';
+import './progressbar.dart';
 import 'package:ordered_set/read_only_ordered_set.dart';
 
 
@@ -51,7 +51,7 @@ class FlagGame extends FlameGame with TapCallbacks, TapCallbacks {
     await _loadFlagData();
 
     // Initialize progress bar, positioned later
-    progressBar = ProgressBar(width: size.x * 0.6, height: 20, maxTime: 20)
+    progressBar = ProgressBar(width: size.x * 0.6, height: 20, maxTime: 10)
       ..onTimeUp = onTimeUp;
 
     loadFlag(currentFlagIndex);
@@ -161,7 +161,8 @@ if (countryLabel == null) {
       if (i == 0) selectedColor = col;
     }
 
-    // Hint button
+
+
     hintButton = ButtonComponent(
       anchor: Anchor.topCenter,
     position: Vector2(canvasW / 2, paletteY + pickerSize + 60),
@@ -193,6 +194,7 @@ if (countryLabel == null) {
 
     progressBar.start();
   }
+
 
   void checkFlagCompleted() {
     if (gameOver) return;
