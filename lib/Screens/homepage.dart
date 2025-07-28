@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import '/Gamescreens/puzzleGame/test_connect.dart';
+//import 'package:focus_fun_app/main.dart';
 import 'package:google_fonts/google_fonts.dart';
 // import 'package:myapp/screens/program.dart';
 // import 'package:myapp/screens/scratch_card.dart';
@@ -37,25 +40,236 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
    late List<Level> levels = [];
    late List<GameLevel> glevel=[];
    String? userName;
+   int Index = 0;
+   
    //late final QuizController controller ;
+   int gameIndex = 0; // Start from first game
+final platform = const MethodChannel("com.adsservice.focusfun");
+
+List<Future<void> Function(BuildContext)> gameLaunchers = [];
   @override
   void initState()  {
     super.initState();
       loadLevels();
       loadUserName();
       loadLevelsFromJson();
+      gameLaunchers = [openQuizGame1, openMemorizeGame1, openFlagGame1];
   }
+
+
+
+
+  Future<void> openQuizGame1(BuildContext context) async {
+// your logic here
+
+final String data = await rootBundle.loadString('assets/questions.json');
+  final Map<String, dynamic> jsonResult = jsonDecode(data);
+  final List<dynamic> levelList = jsonResult['levels'];
+  final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen(levels: levels)));
+}
+
+Future<void> openMemorizeGame1(BuildContext context) async {
+// your logic here
+ final jsonStr = await rootBundle.loadString('assets/rounds.json');
+final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+  final List<dynamic> levelList = jsonMap['levels'];
+
+  final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => LevelsScreen(allLevels: levels)));
+}
+
+Future<void> openFlagGame1(BuildContext context) async {
+// your logic here
+ Navigator.push(context, MaterialPageRoute(builder: (context) =>Flaggameview()));
+}
+
+
+
+ Future<void> launchNextGame(BuildContext context) async {
+   Index=4;
+   final granted = await checkAndRequestPermissions(context);
+if (!granted) return;
+try {
+await platform.invokeMethod("saveGameToLaunch", {
+"routeName": getRouteName(gameIndex),
+});
+
+await platform.invokeMethod("minimizeApp");
+
+await Future.delayed(Duration(seconds: 2)); // Wait before reopening
+await platform.invokeMethod("reopenApp");
+
+// Short delay to allow app to fully resume
+await Future.delayed(Duration(milliseconds: 800));
+
+// Launch actual game screen
+await gameLaunchers[gameIndex](context);
+
+// Update for next cycle if needed
+gameIndex = (gameIndex + 1) % gameLaunchers.length;
+} catch (e) {
+print("Error launching game: $e");
+}
+}
+
+String getRouteName(int index) {
+switch (index) {
+case 0: return "/start_screen";
+case 1: return "/memory_start";
+case 2: return "/flag_start";
+default: return "/start_screen";
+}
+}
+
+
+
+ Future<bool> checkAndRequestPermissions(BuildContext context) async {
+const platform = MethodChannel("com.adsservice.focusfun");
+ 
+try {
+final bool granted = await platform.invokeMethod("checkAndRequestPermissions");
+if (!granted) {
+await showDialog(
+context: context,
+barrierDismissible: false,
+builder: (_) => AlertDialog(
+title: Text("Permissions Required"),
+content: Text("This app requires 'Appear on top' and 'Alarm' permissions."),
+actions: [
+TextButton(
+onPressed: () async{
+ 
+Navigator.of(context).pop();
+
+ if (Index==1){
+final String data = await rootBundle.loadString('assets/questions.json');
+  final Map<String, dynamic> jsonResult = jsonDecode(data);
+  final List<dynamic> levelList = jsonResult['levels'];
+  final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen(levels: levels)));}
+else if(Index==2){
+  final jsonStr = await rootBundle.loadString('assets/rounds.json');
+final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+  final List<dynamic> levelList = jsonMap['levels'];
+
+  final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => LevelsScreen(allLevels: levels)));}
+else if(Index==3){
+ Navigator.push(context, MaterialPageRoute(builder: (context) =>Flaggameview()));
+//openFlagGame(context);
+
+
+}
+else if(Index==4){
+  launchNextGame(context);
+}
+},
+child: Text("Retry"),
+),
+],
+),
+);
+}
+return granted;
+} catch (e) {
+print("Permission check failed: $e");
+return false;
+}
+}
+
+  void openQuizGame(BuildContext context) async {
+
+   Index=1;
+    final granted = await checkAndRequestPermissions(context);
+if (!granted) return;
+else{
+  const platform = MethodChannel("com.adsservice.focusfun");
+  
+  try {
+    await platform.invokeMethod("saveGameToLaunch", {"routeName": "/start_screen"});
+  } catch (e) {
+    print("Failed to save route: $e");
+  }
+
+  await platform.invokeMethod("minimizeApp");
+  await Future.delayed(Duration(seconds: 2)); // optional delay
+  await platform.invokeMethod("reopenApp");
+
+  final String data = await rootBundle.loadString('assets/questions.json');
+  final Map<String, dynamic> jsonResult = jsonDecode(data);
+  final List<dynamic> levelList = jsonResult['levels'];
+  final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen(levels: levels)));
+  
+  }
+}
+ void openMemorizeGame(BuildContext context) async {
+    Index=2;
+  final granted = await checkAndRequestPermissions(context);
+if (!granted) return;
+     else{
+  const platform = MethodChannel("com.adsservice.focusfun");
+  
+  try {
+    await platform.invokeMethod("saveGameToLaunch", {"routeName": "/memory_start"});
+  } catch (e) {
+    print("Failed to save route: $e");
+  }
+
+  await platform.invokeMethod("minimizeApp");
+  await Future.delayed(Duration(seconds: 2)); // optional delay
+  await platform.invokeMethod("reopenApp");
+
+  final jsonStr = await rootBundle.loadString('assets/rounds.json');
+
+  final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+  final List<dynamic> levelList = jsonMap['levels'];
+
+  final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) => LevelsScreen(allLevels: levels)));
+ }
+
+}
+
+
+ void openFlagGame(BuildContext context) async {
+Index=3;
+  final granted = await checkAndRequestPermissions(context);
+if (!granted) return;
+else{
+  const platform = MethodChannel("com.adsservice.focusfun");
+  
+  try {
+    await platform.invokeMethod("saveGameToLaunch", {"routeName": "/flag_start"});
+  } catch (e) {
+    print("Failed to save route: $e");
+  }
+
+  await platform.invokeMethod("minimizeApp");
+  await Future.delayed(Duration(seconds: 1)); // optional delay
+  await platform.invokeMethod("reopenApp");
+  
+
+ 
+
+  Navigator.push(context, MaterialPageRoute(builder: (context) =>Flaggameview()));
+ }
+
+}
   Future<void> loadUserName() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       userName = prefs.getString('user_name') ?? 'Guest';
     });
   }
-  // @override
-  // void dispose() {
-  //   WidgetsBinding.instance.removeObserver(this);
-  //   super.dispose();
-  // }
+ 
 
    Future<void> loadLevelsFromJson() async {
   final jsonStr = await rootBundle.loadString('assets/rounds.json');
@@ -237,7 +451,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                         ),
                                         InkWell(
                                           onTap: () {
-                                            showLoaderAndNavigateByRoute(context, AppRoutes.time_screen);
+                                          launchNextGame(context); 
                                           },
                                           child: Container(
                                             width: 149,
@@ -397,9 +611,9 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                                 ),
                                               ),
                                               ElevatedButton(
-                                                onPressed: () {
-                                              Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen( levels: levels)));
-                                                },
+                                                onPressed: () =>openQuizGame(context),
+                                              // Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen( levels: levels)));
+                                                
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(
                                                     0xFFB555CB,
@@ -522,9 +736,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                                 ),
                                               ),
                                               ElevatedButton(
-                                                onPressed: () {
-                                                 Navigator.push(context, MaterialPageRoute(builder: (context)=>LevelsScreen(allLevels: glevel,)));
-                                                },
+                                                onPressed: () =>openMemorizeGame(context),
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(
                                                     0xFF64BDCF,
@@ -647,13 +859,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                                 ),
                                               ),
                                               ElevatedButton(
-                                                onPressed: () {
-                                                  // showLoaderAndNavigateByRoute(
-                                                  //   context,
-                                                  //   AppRoutes.quizScreen,
-                                                  // );
-                                                  Navigator.push(context, MaterialPageRoute(builder: (context)=>Flaggameview()));
-                                                },
+                                                onPressed: () =>openFlagGame(context),
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(
                                                     0xFF58B878,
@@ -734,7 +940,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                                     6,
                                                   ),
                                               child: AutoSizeText(
-                                                'Shapes and Geometry',
+                                                'Connect Puzzel',
                                                 minFontSize: 14,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 16,
@@ -777,10 +983,12 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
                                               ),
                                               ElevatedButton(
                                                 onPressed: () {
-                                                  showLoaderAndNavigateByRoute(
-                                                    context,
-                                                    AppRoutes.quizScreen,
-                                                  );
+
+                                                  Navigator .push(context, MaterialPageRoute(builder: (context)=> GameWidget(game: MatchGame())));
+                                                  // showLoaderAndNavigateByRoute(
+                                                  //   context,
+                                                  //   AppRoutes.quizScreen,
+                                                  // );
                                                 },
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(

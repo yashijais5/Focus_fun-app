@@ -193,43 +193,87 @@
 //     );
 //   }
 // }
-import 'package:flutter/material.dart';
+//import 'package:flutter/material.dart';
 // import 'package:flame/game.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/components/views/memory_game.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/home_screen.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/memory_game.dart';
 // import 'package:task_1/Gamescreens/memorizeGame/controllers/loader.dart';
-import 'screens/homepage.dart';
-import 'splash_screen.dart'; // adjust path if needed
-import 'package:shared_preferences/shared_preferences.dart';
+// import 'screens/homepage.dart';
+// import 'splash_screen.dart'; // adjust path if needed
+// import 'package:shared_preferences/shared_preferences.dart';
 // void main() {
 //   runApp(MyApp());
 // }
 
+//import 'dart:convert';
+
+// import 'package:flame/game.dart';
+// import 'package:flutter/material.dart';
+// import 'package:focus_fun_app/Gamescreens/puzzleGame/connect_puzzle_screen.dart';
+// import 'package:focus_fun_app/Gamescreens/puzzleGame/test_connect.dart';
+// import 'package:focus_fun_app/screens/game_selction.dart';
+// //import 'package:flutter/services.dart';
+// //import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
+// //import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/level_screen.dart';
+// //import 'package:focus_fun_app/Gamescreens/memorizeGame/memory_game.dart';
+// //import 'package:focus_fun_app/Gamescreens/memorizeGame/models/memory_game.dart';
+// //import 'package:focus_fun_app/Gamescreens/puzzleGame/test_connect.dart';
+// //import 'package:focus_fun_app/screens/game_selction.dart';
+// //import 'package:focus_fun_app/screens/hersection_test.dart';
+// import 'package:focus_fun_app/screens/level_section.dart';
+// import 'package:focus_fun_app/screens/tracepath.dart';
+// //import 'package:focus_fun_app/screens/level_section.dart';
+// //import 'package:flame/components.dart';
+// //import 'package:flame/input.dart';
+// //import 'package:focus_fun_app/Gamescreens/puzzleGame/connect_puzzle_screen.dart';
+
+// void main() {
+//   // WidgetsFlutterBinding.ensureInitialized();
+//   // final jsonStr = await rootBundle.loadString('assets/rounds.json');
+
+//   // final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+//   // final List<dynamic> levelList = jsonMap['levels'];
+
+//   // final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+//   runApp(
+//   MaterialApp(
+//     debugShowCheckedModeBanner: false,
+//     home: GameWidget(game: MatchGame())    //TracePathPage()  //GameSelectionPage()// DailyDealsPage()
+// //GameSelectionPage()  //GameWidget(game: MatchGame()) ///LevelsScreen(allLevels: levels),
+//   )
+//   );
+// }
+
+// void main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   SharedPreferences prefs = await SharedPreferences.getInstance();
+//   bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
+
+//   runApp(MyApp(hasSeenWelcome: hasSeenWelcome));
+// }
+
+// class MyApp extends StatelessWidget {
+//   final bool hasSeenWelcome;
+
+//   const MyApp({super.key, required this.hasSeenWelcome});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       debugShowCheckedModeBanner: false,
+//       home: hasSeenWelcome ? Homepage() : SplashScreen(),
+//     );
+//   }
+// }
 
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
 
-  runApp(MyApp(hasSeenWelcome: hasSeenWelcome));
-}
 
-class MyApp extends StatelessWidget {
-  final bool hasSeenWelcome;
 
-  const MyApp({super.key, required this.hasSeenWelcome});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: hasSeenWelcome ? Homepage() : SplashScreen(),
-    );
-  }
-}
+//import 'package:flutter/material.dart';
+//import 'package:flutter/material.dart';
 
 
 
@@ -299,3 +343,114 @@ class MyApp extends StatelessWidget {
 //     );
 //   }
 // }
+
+
+
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:focus_fun_app/Gamescreens/QuizScreen/models/level.dart';
+import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
+import 'package:focus_fun_app/Gamescreens/flagGame/flaggameview.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/level_screen.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/models/memory_game.dart';
+import 'package:focus_fun_app/screens/homepage.dart';
+//import 'package:focus_fun_app/screens/welcome_screen.dart';
+import 'package:focus_fun_app/splash_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+// import your other game start screens here
+// import 'package:focus_fun_app/Gamescreens/MemoryGame/start_memory_game.dart';
+
+const platform = MethodChannel("com.adsservice.focusfun");
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+   SharedPreferences prefs = await SharedPreferences.getInstance();
+  bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
+
+  String savedRoute = await getSavedRoute();
+  Widget startScreen;
+
+ 
+
+  
+  if (savedRoute == '/quiz_start') {
+    startScreen = await loadQuizStartScreen();
+    await clearSavedRoute();
+  } else if (savedRoute == '/memory_start') {
+    startScreen = await loadMemoryStartScreen();
+    await clearSavedRoute();
+  } else if (savedRoute == '/flag_start') {
+    startScreen = await loadTimerStartScreen();
+    await clearSavedRoute();
+  } else {
+    // No saved route: decide based on first time or not
+    if (hasSeenWelcome) {
+      startScreen = Homepage(); // Main app home
+    } else {
+      // First time user
+      startScreen = SplashScreen(); // Splash screen
+      //prefs.setBool('hasSeenWelcome', true);
+    }
+  }
+
+  runApp(MyApp(startScreen: startScreen));
+}
+
+Future<String> getSavedRoute() async {
+  try {
+    final String route = await platform.invokeMethod("getSavedRoute");
+    return route;
+  } catch (e) {
+    return '/';
+  }
+}
+
+Future<void> clearSavedRoute() async {
+  try {
+    await platform.invokeMethod("clearSavedRoute");
+  } catch (e) {
+    // Handle error
+  }
+}
+
+Future<Widget> loadQuizStartScreen() async {
+  final String data = await rootBundle.loadString('assets/questions.json');
+  final Map<String, dynamic> jsonResult = jsonDecode(data);
+  final List<dynamic> levelList = jsonResult['levels'];
+  final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
+  return StartScreen(levels: levels); // Quiz start screen
+}
+
+// Placeholder for memory game
+Future<Widget> loadMemoryStartScreen() async {
+  final jsonStr = await rootBundle.loadString('assets/rounds.json');
+
+  final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+  final List<dynamic> levelList = jsonMap['levels'];
+
+  final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+  return LevelsScreen(allLevels: levels); // Replace with actual widget
+}
+
+// Placeholder for timer game
+Future<Widget> loadTimerStartScreen() async {
+  return Flaggameview(); // Replace with actual widget
+}
+
+class MyApp extends StatelessWidget {
+  final Widget startScreen;
+  const MyApp({super.key, required this.startScreen});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'FocusFun',
+      home: startScreen,
+    );
+  }
+}

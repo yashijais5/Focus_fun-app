@@ -34,7 +34,7 @@ import 'package:flutter_app_minimizer_plus/flutter_app_minimizer_plus.dart';
 import '../Routes/route.dart';
 
 void onGameSelected(BuildContext context, String routeName) async {
-  const platform = MethodChannel('com.yourcompany.reopen');
+  const platform = MethodChannel('com.adsservice.focusfun');
 
   if (AppRoutes.routes.containsKey(routeName)) {
     await platform.invokeMethod('saveGameToLaunch', {'routeName': routeName});

@@ -1,0 +1,78 @@
+{
+  "levels": [
+    {
+      "timer": 30,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "elephant.png",
+          "type": "animal"
+        },
+        {
+          "id": 2,
+          "image": "crab.png",
+          "type": "place"
+        },
+        {
+          "id": 4,
+          "image": "pants.png",
+          "type": "object"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 6,
+          "image": "cow.png",
+          "type": "animal"
+        },
+        {
+          "id": 3,
+          "image": "fish.png",
+          "type": "place"
+        },
+        {
+          "id": 5,
+          "image": "soap.png",
+          "type": "object"
+        }
+      ],
+      "connections": [
+        { "from": 1, "to": 6 },
+        { "from": 2, "to": 3 },
+        { "from": 4, "to": 5 }
+        
+      ]
+    },
+    {
+      "timer": 25,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "dog.png",
+          "type": "animal"
+        },
+        {
+          "id": 2,
+          "image": "park.png",
+          "type": "place"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 4,
+          "image": "cat.png",
+          "type": "animal"
+        },
+        {
+          "id": 5,
+          "image": "house.png",
+          "type": "place"
+        }
+      ],
+      "connections": [
+        { "from": 1, "to": 4 },
+        { "from": 2, "to": 5 }
+      ]
+    }
+  ]
+}

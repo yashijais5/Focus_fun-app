@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/screens/tracepath.dart';
 //import 'package:flutter/services.dart';
 //import '/Gamescreens/game_1.dart';
 import '../Gamescreens/memorizeGame/components/views/loading_screen.dart';
@@ -19,7 +20,7 @@ import '/screens/question0.dart';
 import '/screens/question1.dart';
 import '/screens/signup_screen.dart';
 import '/screens/question2.dart';
-import '/screens/scratch_card.dart';
+//import '/screens/scratch_card.dart';
 import '/screens/timer_screen.dart';
 import '/screens/welcome_screen.dart';
 
@@ -61,7 +62,7 @@ class AppRoutes {
     home: (context) => Homepage(),
     program: (context) => Program(),
     dailyTask: (context) => DailyTask(),
-    scratchCard: (context) => ScratchCard(),
+    scratchCard: (context) =>TracePathPage(),
     question0: (context) => Question0(),
     question1: (context) => Question1(),
     question2: (context) => Question2(),

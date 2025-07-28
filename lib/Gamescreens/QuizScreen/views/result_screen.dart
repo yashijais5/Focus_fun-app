@@ -200,6 +200,7 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
 import '/Gamescreens/QuizScreen/controllers/quiz_controller.dart';
 import '/Gamescreens/QuizScreen/models/level.dart';
 import '/Gamescreens/QuizScreen/views/quiz_screen.dart';
@@ -250,6 +251,24 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20),
+                    child: IconButton(
+                      icon:  Icon(Icons.replay, color: Colors.black),
+                      tooltip: 'Restart Quiz',
+                      onPressed: () {
+                        controller.resetProgress();
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen(
+                         
+                          levels: levels,
+                        )));
+                      },
+                    ),
+                  ),
+                ),
                 Align(
                   alignment: Alignment.topRight,
                   child: Padding(
