@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/app_controller/parent_control.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,7 +32,7 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
     await prefs.setString('name', nameController.text);
     await prefs.setString('email', emailController.text);
     await prefs.setString('childName', childNameController.text);
-    await prefs.setString('age', selectedAge ?? '');
+    await prefs.setString('age', selectedAge.toString());
     await prefs.setString('dob', dobController.text);
     await prefs.setString('school', schoolController.text);
     await prefs.setString('subscription', selectedSubscription ?? '');
@@ -43,6 +44,28 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
       MaterialPageRoute(builder: (context) => ProfilePage()),
     );
   }
+
+@override
+void initState() {
+  super.initState();
+  checkIfProfileExists();
+}
+
+Future<void> checkIfProfileExists() async {
+  final prefs = await SharedPreferences.getInstance();
+  final name = prefs.getString('name') ?? '';
+  final email = prefs.getString('email') ?? '';
+  final childName = prefs.getString('childName') ?? '';
+  final age = prefs.getString('age') ?? '';
+
+  if (name.isNotEmpty && email.isNotEmpty && childName.isNotEmpty && age.isNotEmpty) {
+    // Navigate to profile if all fields are already set
+    Future.microtask(() {
+      Navigator.push(context, MaterialPageRoute(builder:(context)=>ProfilePage() ));
+    });
+  }
+}
+
 
   Future<void> _pickDate() async {
     DateTime? pickedDate = await showDatePicker(
@@ -71,7 +94,35 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
               fit: BoxFit.cover,
             ),
           ),
+        
+
+             Align(
+               child: Positioned(
+                           top: 10.0, // Adjust these values for desired padding
+                           right: 10.0, // Adjust these values for desired padding
+                           child: SafeArea( // Wrap with SafeArea to avoid system UI overlap
+                child: ElevatedButton(
+                  onPressed: () {
+                    // Your button's action goes here
+                    Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
+                    print('Skip button pressed!');
+                    // Example: Navigator.of(context).pushReplacementNamed('/home');
+                  },
+                  child: const Text(
+                    'Parent Control', // Your button text
+                    style: TextStyle(
+                      color: Colors.orange, // Choose a color that stands out
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                           ),
+                         ),
+             ),
           SafeArea(
+
+
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: ListView(
@@ -304,6 +355,54 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
                           ),
                         ),
                       ),
+                        InkWell(
+                        splashColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          showLoaderAndNavigateByRoute(
+                            context,
+                            AppRoutes.scratchCard,
+                          );
+                        },
+                        child: Container(
+                          width: 72,
+                          height: 50,
+                          decoration: BoxDecoration(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  0,
+                                  0,
+                                  0,
+                                  4,
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(0),
+                                  child: Image.asset(
+                                    'assets/images/img11.png',
+                                    width: 24,
+                                    height: 24,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Games',
+                                style: GoogleFonts.poppins(
+                                  color: Color(0xFFA9ABAD),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,
@@ -352,54 +451,7 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
                           ),
                         ),
                       ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.scratchCard,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img11.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Scratpad',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                   
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,

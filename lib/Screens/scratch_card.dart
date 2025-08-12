@@ -273,6 +273,54 @@ class _ScratchCardState extends State<ScratchCard> {
                           ],
                         ),
                       ),
+                        InkWell(
+                        splashColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          showLoaderAndNavigateByRoute(
+                            context,
+                            AppRoutes.scratchCard,
+                          );
+                        },
+                        child: Container(
+                          width: 72,
+                          height: 50,
+                          decoration: BoxDecoration(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  0,
+                                  0,
+                                  0,
+                                  4,
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(0),
+                                  child: Image.asset(
+                                    'assets/images/img11.png',
+                                    width: 24,
+                                    height: 24,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Games',
+                                style: GoogleFonts.poppins(
+                                  color: Color(0xFFA9ABAD),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,
@@ -321,54 +369,7 @@ class _ScratchCardState extends State<ScratchCard> {
                           ),
                         ),
                       ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.scratchCard,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img11.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Scrachpad',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    
                       InkWell(
                         onTap: () {
                           showLoaderAndNavigateByRoute(

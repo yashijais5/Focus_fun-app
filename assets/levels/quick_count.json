@@ -1,0 +1,20 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "duration": 30,
+      "maxNumber": 5,
+      "numberCount": 3,
+      "gridSize": 3,
+      "backgroundColor": "#FFDDC1"
+    },
+    {
+      "level": 2,
+      "duration": 25,
+      "maxNumber": 10,
+      "numberCount": 4,
+      "gridSize": 4,
+      "backgroundColor": "#C1FFD7"
+    }
+  ]
+}

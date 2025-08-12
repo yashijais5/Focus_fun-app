@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 //import 'package:task_1/screens/question0.dart';
 //import 'package:task_1/screens/question0.dart';
 import '../Routes/loader.dart';
@@ -21,7 +23,43 @@ class _LoginScreenState extends State<LoginScreen> {
     _model.dispose();
     super.dispose();
   }
+  Future<UserCredential?> loginWithGoogle() async {
+  try {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    if (googleUser == null) {
+      print("❌ Login cancelled by user.");
+      return null;
+    }
 
+    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+
+    final userCredential = await FirebaseAuth.instance.signInWithCredential(credential);
+
+    print("✅ User logged in: ${userCredential.user?.displayName}");
+    return userCredential;
+  } catch (e) {
+    print("❌ Login error: $e");
+    return null;
+  }
+}
+
+void handleLogin() async {
+  final userCredential = await loginWithGoogle();
+  if (userCredential != null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Logged in as ${userCredential.user?.displayName}")),
+    );
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Login failed.")),
+    );
+  }
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -242,6 +280,31 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
+
+                        ElevatedButton.icon(
+  onPressed: () async {
+    final userCredential = await loginWithGoogle();
+    if (userCredential != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Signed in as ${userCredential.user?.displayName}")),
+       
+      );
+      showLoaderAndNavigateByRoute1(context, AppRoutes.question0);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Google Sign-In failed")),
+      );
+    }
+  },
+  
+  label: const Text('Sign in with Google'),
+  style: ElevatedButton.styleFrom(
+    backgroundColor: Colors.white,
+    foregroundColor: Colors.black,
+    elevation: 2,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  ),
+),
                         const SizedBox(height: 28),
                         // Signup Button
                         ElevatedButton(

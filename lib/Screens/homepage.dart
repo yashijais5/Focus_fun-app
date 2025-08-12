@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import '/Gamescreens/puzzleGame/test_connect.dart';
+import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_game.dart';
+import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
+//import 'package:focus_fun_app/Tasks/ShapeTask/seprate_shape_task.dart';
+import 'package:focus_fun_app/screens/popupscreen.dart';
+//import '/Gamescreens/puzzleGame/test_connect.dart';
 //import 'package:focus_fun_app/main.dart';
 import 'package:google_fonts/google_fonts.dart';
 // import 'package:myapp/screens/program.dart';
@@ -21,8 +25,12 @@ import '../Gamescreens/memorizeGame/components/views/level_screen.dart';
 //import 'package:task_1/QuizScreen/controllers/quiz_controller.dart';
 import '../Gamescreens/QuizScreen/models/level.dart';
 import '../Gamescreens/QuizScreen/views/start_screen.dart';
+import '../Gamescreens/puzzleGame/match_game.dart';
 import '../Routes/loader.dart';
 import '../Routes/route.dart';
+import '../Tasks/DragTask/seprate_shape_task.dart';
+import '../app_controller/apps_screentimer_track/screen.dart';
+import '../app_controller/parent_control.dart';
 //port 'package:task_1/functions/timer_controller.dart';
 //import 'package:task_1/functions/timer_controller.dart';
 //import 'package:task_1/screens/program.dart';
@@ -53,11 +61,51 @@ List<Future<void> Function(BuildContext)> gameLaunchers = [];
       loadLevels();
       loadUserName();
       loadLevelsFromJson();
-      gameLaunchers = [openQuizGame1, openMemorizeGame1, openFlagGame1];
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final prefs = await SharedPreferences.getInstance();
+    final shouldResume = prefs.getBool('shouldResumeGameLoop') ?? false;
+
+    // if (shouldResume) {
+    //   showDialog(
+    //     context: context,
+    //     barrierDismissible: false,
+    //     builder: (_) => const Popupscreen(),
+    //   );
+    // }
+  });
+      // gameLaunchers = [openQuizGame1, openMemorizeGame1, openFlagGame1];
+     
   }
 
+// Future<void> _checkResumeAndContinue() async {
+//   final prefs = await SharedPreferences.getInstance();
+//   final shouldResume = prefs.getBool('shouldResumeGameLoop') ?? false;
 
+//   if (shouldResume) {
+//     final startIndex = prefs.getInt('gameIndex') ?? 0;
+//     final delaySeconds = prefs.getInt('gameDelay') ?? 2;
 
+//     // Start the game sequence
+//     await continueGameSequenceFromIndex(context, startIndex, delaySeconds);
+
+//     // Clear flag after completion
+//     await prefs.setBool('shouldResumeGameLoop', false);
+//   }
+// }
+// Future<void> continueGameSequenceFromIndex(
+//     BuildContext context, int startIndex, int delaySeconds) async {
+//   final prefs = await SharedPreferences.getInstance();
+
+//   for (int i = 0; i < gameLaunchers.length; i++) {
+//     await prefs.setInt('gameIndex', i);
+//     await gameLaunchers[i](context);
+//     await Future.delayed(Duration(seconds: delaySeconds));
+//   }
+
+//   // Cleanup
+//   await prefs.remove('gameIndex');
+//   await prefs.remove('gameDelay');
+// }
 
   Future<void> openQuizGame1(BuildContext context) async {
 // your logic here
@@ -117,10 +165,10 @@ print("Error launching game: $e");
 
 String getRouteName(int index) {
 switch (index) {
-case 0: return "/start_screen";
+case 0: return "/quiz_start";
 case 1: return "/memory_start";
 case 2: return "/flag_start";
-default: return "/start_screen";
+default: return "/quiz_start";
 }
 }
 
@@ -142,7 +190,7 @@ actions: [
 TextButton(
 onPressed: () async{
  
-Navigator.of(context).pop();
+
 
  if (Index==1){
 final String data = await rootBundle.loadString('assets/questions.json');
@@ -324,7 +372,7 @@ else{
                     height: double.infinity,
                     decoration: BoxDecoration(),
                     child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16, 0),
+                      padding: EdgeInsetsDirectional.fromSTEB(10, 10, 10, 0),
                       child: SingleChildScrollView(
                         child: Column(
                           mainAxisSize: MainAxisSize.max,
@@ -451,7 +499,9 @@ else{
                                         ),
                                         InkWell(
                                           onTap: () {
-                                          launchNextGame(context); 
+                                          //launchNextGame(context); 
+                                           showDialog(context: context, builder:(_)=> PopupScreen());
+
                                           },
                                           child: Container(
                                             width: 149,
@@ -512,14 +562,16 @@ else{
                                   SliverSimpleGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
                                   ),
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
                               itemCount: 6,
                               shrinkWrap: true,
                               itemBuilder: (context, index) {
+
+                                  // Adjusted aspect ratio
                                 return [
                                   () => Container(
-                                    width: 100,
+                                    width: 96,
                                     height: 150,
                                     decoration: BoxDecoration(
                                       color: Color.fromARGB(255, 217, 163, 229),
@@ -568,11 +620,11 @@ else{
                                                     0,
                                                     6,
                                                   ),
-                                              child: AutoSizeText(
+                                              child: Text(
                                                 'Quiz Game',
-                                                minFontSize: 15,
+                                               
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: 16,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: 0.0,
                                                   color: Colors.black,
@@ -580,12 +632,16 @@ else{
                                               ),
                                             ),
                                           ),
-                                          Row(
+                                                                    LayoutBuilder(
+                                            builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+                                         return Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Container(
-                                                width: 75,
+                                                width: screenWidth * 0.4,
                                                 height: 25,
                                                 decoration: BoxDecoration(
                                                   color: Color(0xFFB555CB),
@@ -605,13 +661,13 @@ else{
                                                       letterSpacing: 0.0,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      fontSize: 16,
+                                                      fontSize: isSmallScreen?12:14,
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                              ElevatedButton(
-                                                onPressed: () =>openQuizGame(context),
+                                              TextButton(
+                                                onPressed: () =>openQuizGame1(context),
                                               // Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen( levels: levels)));
                                                 
                                                 style: ElevatedButton.styleFrom(
@@ -619,7 +675,7 @@ else{
                                                     0xFFB555CB,
                                                   ),
                                                   foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
+                                                  minimumSize: Size(screenWidth*0.4, 25),
                                                   padding: EdgeInsets.zero,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
@@ -629,7 +685,7 @@ else{
                                                   ),
                                                   textStyle:
                                                       GoogleFonts.poppins(
-                                                        fontSize: 14,
+                                                        fontSize: isSmallScreen?12:14,
                                                         fontWeight:
                                                             FontWeight.w600,
                                                         letterSpacing: 0.0,
@@ -638,7 +694,7 @@ else{
                                                 child: Text('Play Now'),
                                               ),
                                             ],
-                                          ),
+                                          );}),
                                         ],
                                       ),
                                     ),
@@ -693,11 +749,11 @@ else{
                                                     0,
                                                     6,
                                                   ),
-                                              child: AutoSizeText(
+                                              child: Text(
                                                 'Memorize Image',
-                                                minFontSize: 14,
+                                               
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: 16,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: 0.0,
                                                   color: Colors.black,
@@ -705,12 +761,16 @@ else{
                                               ),
                                             ),
                                           ),
-                                          Row(
+                                           LayoutBuilder(
+                                            builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+                                         return  Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Container(
-                                                width: 75,
+                                                width: screenWidth * 0.4,
                                                 height: 25,
                                                 decoration: BoxDecoration(
                                                   color: Color(0xFF64BDCF),
@@ -730,19 +790,20 @@ else{
                                                       letterSpacing: 0.0,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      fontSize: 16,
+                                                      fontSize: isSmallScreen?12:14,
                                                     ),
                                                   ),
                                                 ),
                                               ),
+                                              
                                               ElevatedButton(
-                                                onPressed: () =>openMemorizeGame(context),
+                                                onPressed: () =>openMemorizeGame1(context),
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(
                                                     0xFF64BDCF,
                                                   ),
                                                   foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
+                                                  minimumSize: Size(screenWidth*0.4, 25),
                                                   padding: EdgeInsets.zero,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
@@ -752,7 +813,7 @@ else{
                                                   ),
                                                   textStyle:
                                                       GoogleFonts.poppins(
-                                                        fontSize: 14,
+                                                        fontSize: isSmallScreen?12:14,
                                                         fontWeight:
                                                             FontWeight.w600,
                                                         letterSpacing: 0.0,
@@ -761,7 +822,7 @@ else{
                                                 child: Text('Play Now'),
                                               ),
                                             ],
-                                          ),
+                                          );}),
                                         ],
                                       ),
                                     ),
@@ -828,12 +889,17 @@ else{
                                               ),
                                             ),
                                           ),
+                                                                         LayoutBuilder(
+                                            builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+                                            return
                                           Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Container(
-                                                width: 75,
+                                                width: screenWidth * 0.4,
                                                 height: 25,
                                                 decoration: BoxDecoration(
                                                   color: Color(0xFF58B878),
@@ -853,19 +919,19 @@ else{
                                                       letterSpacing: 0.0,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      fontSize: 16,
+                                                     fontSize: isSmallScreen ? 12 : 14,
                                                     ),
                                                   ),
                                                 ),
                                               ),
                                               ElevatedButton(
-                                                onPressed: () =>openFlagGame(context),
+                                                onPressed: () =>openFlagGame1(context),
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Color(
                                                     0xFF58B878,
                                                   ),
                                                   foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
+                                                  minimumSize: Size(screenWidth*0.4, 25),
                                                   padding: EdgeInsets.zero,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
@@ -875,7 +941,7 @@ else{
                                                   ),
                                                   textStyle:
                                                       GoogleFonts.poppins(
-                                                        fontSize: 14,
+                                                        fontSize: isSmallScreen ? 12 : 14,
                                                         fontWeight:
                                                             FontWeight.w600,
                                                         letterSpacing: 0.0,
@@ -884,7 +950,7 @@ else{
                                                 child: Text('Play Now'),
                                               ),
                                             ],
-                                          ),
+                                          );}),
                                         ],
                                       ),
                                     ),
@@ -943,7 +1009,7 @@ else{
                                                 'Connect Puzzel',
                                                 minFontSize: 14,
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: 16,
+                                                 
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: 0.0,
                                                   color: Colors.black,
@@ -951,70 +1017,75 @@ else{
                                               ),
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFCFC33B),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
-                                                        0,
-                                                        0,
+                                          LayoutBuilder(
+                                            builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+                                            return Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Container(
+                                                  width: screenWidth * 0.4,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFCFC33B),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                          0,
+                                                          0,
+                                                        ),
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.white,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontSize: isSmallScreen ? 12 : 14,
                                                       ),
-                                                  child: Text(
-                                                    '12 / 100',
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.white,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: 16,
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () {
-
-                                                  Navigator .push(context, MaterialPageRoute(builder: (context)=> GameWidget(game: MatchGame())));
-                                                  // showLoaderAndNavigateByRoute(
-                                                  //   context,
-                                                  //   AppRoutes.quizScreen,
-                                                  // );
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Color(
-                                                    0xFFCFC33B,
-                                                  ),
-                                                  foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
-                                                  padding: EdgeInsets.zero,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          18,
+                                                ElevatedButton(
+                                                  onPressed: () {
+                                            
+                                                    Navigator .push(context, MaterialPageRoute(builder: (context)=> GameWidget(game: MatchGame())));
+                                                    // showLoaderAndNavigateByRoute(
+                                                    //   context,
+                                                    //   AppRoutes.quizScreen,
+                                                    // );
+                                                  },
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Color(
+                                                      0xFFCFC33B,
+                                                    ),
+                                                    foregroundColor: Colors.white,
+                                                    minimumSize:  Size(screenWidth * 0.4, 25),
+                                                    padding: EdgeInsets.zero,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            18,
+                                                          ),
+                                                    ),
+                                                    textStyle:
+                                                        GoogleFonts.poppins(
+                                                         fontSize: isSmallScreen ? 12 : 14,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          letterSpacing: 0.0,
                                                         ),
                                                   ),
-                                                  textStyle:
-                                                      GoogleFonts.poppins(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        letterSpacing: 0.0,
-                                                      ),
+                                                  child: Text('Play Now'),
                                                 ),
-                                                child: Text('Play Now'),
-                                              ),
-                                            ],
-                                          ),
+                                              ],
+                                            );
+                               } ),
                                         ],
                                       ),
                                     ),
@@ -1070,7 +1141,7 @@ else{
                                                     6,
                                                   ),
                                               child: AutoSizeText(
-                                                'Shapes and Geometry',
+                                                'Bubble Game',
                                                 minFontSize: 14,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 16,
@@ -1081,68 +1152,54 @@ else{
                                               ),
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFC9874F),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      AlignmentDirectional(
-                                                        0,
-                                                        0,
-                                                      ),
-                                                  child: Text(
-                                                    '12 / 100',
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.white,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: 16,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () {
-                                                  showLoaderAndNavigateByRoute(
-                                                    context,
-                                                    AppRoutes.quizScreen,
-                                                  );
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Color(
-                                                    0xFFC9874F,
-                                                  ),
-                                                  foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
-                                                  padding: EdgeInsets.zero,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          18,
-                                                        ),
-                                                  ),
-                                                  textStyle:
-                                                      GoogleFonts.poppins(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        letterSpacing: 0.0,
-                                                      ),
-                                                ),
-                                                child: Text('Play Now'),
-                                              ),
-                                            ],
-                                          ),
+                                          LayoutBuilder(
+  builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Container(
+          width: screenWidth * 0.4, // Responsive width
+          height: 25,
+          decoration: BoxDecoration(
+            color: const Color(0xFFC9874F),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '12 / 100',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: isSmallScreen ? 12 : 14, // Adjust font size
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+           Navigator.push(context, MaterialPageRoute(builder: (context)=>BubbleGameview()));
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFC9874F),
+            foregroundColor: Colors.white,
+            minimumSize: Size(screenWidth * 0.4, 25), // Responsive button width
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            textStyle: GoogleFonts.poppins(
+              fontSize: isSmallScreen ? 12 : 14, // Adjust font size
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          child: const Text('Play Now'),
+        ),
+      ],
+    );
+  },
+),
                                         ],
                                       ),
                                     ),
@@ -1190,7 +1247,7 @@ else{
                                                 bottom: 6,
                                               ),
                                               child: AutoSizeText(
-                                                'Shapes and Geometry',
+                                                'Drag Game',
                                                 minFontSize: 14,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 16,
@@ -1201,65 +1258,74 @@ else{
                                               ),
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                width: 75,
-                                                height: 25,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFE0E3E7),
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: const Align(
-                                                  alignment: Alignment.center,
-                                                  child: Text(
-                                                    '12 / 100',
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      color: Color(0xFFF1F4F8),
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: 14,
-                                                      letterSpacing: 0.0,
+                                          LayoutBuilder(
+                                             builder: (context, constraints) {
+    final screenWidth = constraints.maxWidth;
+    final isSmallScreen = screenWidth < 360;
+                                            return Row(
+
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Container(
+                                                  width: screenWidth * 0.4,
+                                                  height: 25,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFE0E3E7),
+                                                    borderRadius:
+                                                        BorderRadius.circular(18),
+                                                  ),
+                                                  child: Align(
+                                                    alignment: Alignment.center,
+                                                    child: Text(
+                                                      '12 / 100',
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color: Color(0xFFF1F4F8),
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                       fontSize: isSmallScreen ? 12 : 14, 
+                                                        letterSpacing: 0.0,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () {
-                                                  showLoaderAndNavigateByRoute(
-                                                    context,
-                                                    AppRoutes.quizScreen,
-                                                  );
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Color(
-                                                    0xFFCA5C77,
-                                                  ),
-                                                  foregroundColor: Colors.white,
-                                                  minimumSize: Size(75, 25),
-                                                  padding: EdgeInsets.zero,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          18,
+                                                ElevatedButton(
+                                                  onPressed: () {
+
+                                                    Navigator.push(context,MaterialPageRoute(builder: (context)=>SeparateShapesVisualPage()
+                                                    ));
+                                                    // showLoaderAndNavigateByRoute(
+                                                    //   context,
+                                                    //   AppRoutes.quizScreen,
+                                                    // );
+                                                  },
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Color(
+                                                      0xFFCA5C77,
+                                                    ),
+                                                    foregroundColor: Colors.white,
+                                                    minimumSize:  Size(screenWidth * 0.4, 25),
+                                                    padding: EdgeInsets.zero,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            18,
+                                                          ),
+                                                    ),
+                                                    textStyle:
+                                                        GoogleFonts.poppins(
+                                                         fontSize: isSmallScreen ? 12 : 14, 
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          letterSpacing: 0.0,
                                                         ),
                                                   ),
-                                                  textStyle:
-                                                      GoogleFonts.poppins(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        letterSpacing: 0.0,
-                                                      ),
+                                                  child: Text('Play Now'),
                                                 ),
-                                                child: Text('Play Now'),
-                                              ),
-                                            ],
-                                          ),
+                                              ],
+                                            );
+                               } ),
                                         ],
                                       ),
                                     ),
@@ -1268,6 +1334,39 @@ else{
                               },
                             ),
                             SizedBox(height: 20),
+
+                               Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            ElevatedButton.icon(
+              onPressed: () {
+                // TODO: Implement VPN logic
+                Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
+                print("Apply VPN clicked");
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF4E9A9A),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: Icon(Icons.vpn_lock),
+              label: Text("Apply VPN"),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                // TODO: Show screen time data
+                Navigator.push(context,MaterialPageRoute(builder: (context)=>InstalledAppsList()));
+                print("View Screen Time clicked");
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF7E5BA0),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: Icon(Icons.timelapse),
+              label: Text("Screen Time"),
+            ),
+          ],
+        ),
+
                           ],
                         ),
                       ),
@@ -1329,6 +1428,54 @@ else{
                           ],
                         ),
                       ),
+                        InkWell(
+                        splashColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          showLoaderAndNavigateByRoute(
+                            context,
+                            AppRoutes.scratchCard,
+                          );
+                        },
+                        child: Container(
+                          width: 72,
+                          height: 50,
+                          decoration: BoxDecoration(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  0,
+                                  0,
+                                  0,
+                                  4,
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(0),
+                                  child: Image.asset(
+                                    'assets/images/img11.png',
+                                    width: 24,
+                                    height: 24,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Games',
+                                style: GoogleFonts.poppins(
+                                  color: Color(0xFFA9ABAD),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,
@@ -1377,54 +1524,7 @@ else{
                           ),
                         ),
                       ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.scratchCard,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img11.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Scratpad',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,

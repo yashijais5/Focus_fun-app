@@ -1,5 +1,5 @@
 buildscript {
-    val kotlin_version = "1.9.23"
+    val kotlin_version = "2.1.0"
     repositories {
         google()
         mavenCentral()
@@ -17,6 +17,8 @@ allprojects {
         mavenCentral()
     }
 }
+
+
 
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
 rootProject.layout.buildDirectory.value(newBuildDir)

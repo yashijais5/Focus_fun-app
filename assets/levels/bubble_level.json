@@ -1,0 +1,76 @@
+{
+  "levels": [
+    {
+      "instruction": "Tap all EVEN numbers!",
+      "rule": "even"
+    },
+    {
+      "instruction": "Tap numbers that are MULTIPLES of 3!",
+      "rule": "multiple",
+      "value": 3
+    },
+    {
+      "instruction": "Tap numbers that are MULTIPLES of 4!",
+      "rule": "multiple",
+      "value": 4
+    },
+    {
+      "instruction": "Tap numbers that are MULTIPLES of 5!",
+      "rule": "multiple",
+      "value": 5
+    },
+    {
+      "instruction": "Tap all ODD numbers!",
+      "rule": "odd"
+    },
+    {
+      "instruction": "Tap numbers LESS than 20!",
+      "rule": "less_than",
+      "value": 20
+    },
+    {
+      "instruction": "Tap numbers GREATER than 30!",
+      "rule": "greater_than",
+      "value": 30
+    },
+    {
+      "instruction": "Tap PRIME numbers!",
+      "rule": "prime"
+    },
+    {
+      "instruction": "Tap only numbers between 10 and 30!",
+      "rule": "range",
+      "min": 10,
+      "max": 30
+    },
+    {
+      "instruction": "Tap only numbers NOT divisible by 2 or 3!",
+      "rule": "not_multiple_of",
+      "values": [2, 3]
+    },
+    {
+      "instruction": "Tap only PERFECT SQUARES!",
+      "rule": "perfect_square"
+    },
+    {
+      "instruction": "Tap all numbers ending with digit 5!",
+      "rule": "ends_with",
+      "value": 5
+    },
+    {
+      "instruction": "Tap only SINGLE-DIGIT numbers!",
+      "rule": "less_than",
+      "value": 10
+    },
+    {
+      "instruction": "Tap only numbers in [7, 14, 21, 28, 35]!",
+      "rule": "custom_list",
+      "values": [7, 14, 21, 28, 35]
+    },
+    {
+      "instruction": "Tap all numbers divisible by BOTH 2 and 3!",
+      "rule": "multiple_of_all",
+      "values": [2, 3]
+    }
+  ]
+}

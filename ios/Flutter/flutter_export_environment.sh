@@ -1,7 +1,7 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=D:\all backcup\flutter_windows_3.19.5-stable\flutter"
-export "FLUTTER_APPLICATION_PATH=D:\Fun_App\focus_fun_app"
+export "FLUTTER_ROOT=D:\SEMESTER 8\eatrepeat\eatrepeate\flutter"
+export "FLUTTER_APPLICATION_PATH=D:\after_college\Focus_fun\Focus-fun-1"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_TARGET=lib\main.dart"
 export "FLUTTER_BUILD_DIR=build"

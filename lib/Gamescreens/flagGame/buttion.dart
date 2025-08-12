@@ -2,7 +2,6 @@
 import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
 import 'flag.dart'; // For FlagGame

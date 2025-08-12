@@ -27,6 +27,7 @@ class ProgressBar extends PositionComponent {
       size: Vector2(width, height),
       paint: Paint()..color = Colors.grey.shade300,
     );
+
     _fill = RectangleComponent(
       size: Vector2(width, height),
       paint: Paint()..color = Colors.green,
@@ -52,15 +53,26 @@ class ProgressBar extends PositionComponent {
     _fill.size = Vector2(width * progress, height);
   }
 
+  /// Starts the timer from 0
   void start() {
     elapsed = 0;
     running = true;
   }
 
+  /// Pauses the timer (no change to elapsed time)
   void stop() {
     running = false;
   }
 
-  void reset() {}
-}
+  /// Resumes the timer from where it was stopped
+  void resume() {
+    running = true;
+  }
 
+  /// Resets the timer to 0 and stops it
+  void reset() {
+    elapsed = 0;
+    running = false;
+    _fill.size = Vector2(width, height); // Reset full bar
+  }
+}

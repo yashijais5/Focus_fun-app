@@ -2,76 +2,431 @@
   "levels": [
     {
       "timer": 30,
+      "limit": 5,
       "leftItems": [
         {
           "id": 1,
           "image": "elephant.png",
-          "type": "animal"
+          "type": "animal",
+          "name": "Elephant"
         },
         {
           "id": 2,
           "image": "crab.png",
-          "type": "place"
+          "type": "place",
+          "name": "Crab"
         },
         {
           "id": 4,
           "image": "pants.png",
-          "type": "object"
+          "type": "object",
+          "name": "Pants"
         }
       ],
       "rightItems": [
         {
           "id": 6,
           "image": "cow.png",
-          "type": "animal"
+          "type": "animal",
+          "name": "Cow"
         },
         {
           "id": 3,
           "image": "fish.png",
-          "type": "place"
+          "type": "place",
+          "name": "Fish"
         },
         {
           "id": 5,
           "image": "soap.png",
-          "type": "object"
+          "type": "object",
+          "name": "Soap"
         }
       ],
       "connections": [
-        { "from": 1, "to": 6 },
-        { "from": 2, "to": 3 },
-        { "from": 4, "to": 5 }
-        
+        {
+          "from": 1,
+          "to": 6
+        },
+        {
+          "from": 2,
+          "to": 3
+        },
+        {
+          "from": 4,
+          "to": 5
+        }
       ]
     },
     {
       "timer": 25,
+      "limit": 4,
       "leftItems": [
         {
           "id": 1,
           "image": "dog.png",
-          "type": "animal"
+          "type": "animal",
+          "name": "Dog"
         },
         {
           "id": 2,
           "image": "park.png",
-          "type": "place"
+          "type": "place",
+          "name": "Park"
         }
       ],
       "rightItems": [
         {
           "id": 4,
           "image": "cat.png",
-          "type": "animal"
+          "type": "animal",
+          "name": "Cat"
         },
         {
           "id": 5,
           "image": "house.png",
-          "type": "place"
+          "type": "place",
+          "name": "House"
         }
       ],
       "connections": [
-        { "from": 1, "to": 4 },
-        { "from": 2, "to": 5 }
+        {
+          "from": 1,
+          "to": 4
+        },
+        {
+          "from": 2,
+          "to": 5
+        }
+      ]
+    },
+    {
+      "timer": 20,
+      "limit": 6,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "santa.png",
+          "type": "noun",
+          "name": "Santa"
+        },
+        {
+          "id": 2,
+          "image": "money_bag.png",
+          "type": "object",
+          "name": "Money Bag"
+        },
+        {
+          "id": 3,
+          "image": "men.png",
+          "type": "person",
+          "name": "Men"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 4,
+          "image": "credit.png",
+          "type": "object",
+          "name": "Credit"
+        },
+        {
+          "id": 5,
+          "image": "women.png",
+          "type": "person",
+          "name": "Women"
+        },
+        {
+          "id": 6,
+          "image": "christmas.png",
+          "type": "noun",
+          "name": "Christmas"
+        }
+      ],
+      "connections": [
+        {
+          "from": 1,
+          "to": 6
+        },
+        {
+          "from": 2,
+          "to": 4
+        },
+        {
+          "from": 3,
+          "to": 5
+        }
+      ]
+    },
+    {
+      "timer": 25,
+      "limit": 8,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "diamond.png",
+          "type": "items",
+          "name": "Diamond"
+        },
+        {
+          "id": 2,
+          "image": "laboware.png",
+          "type": "item",
+          "name": "Laboware"
+        },
+        {
+          "id": 3,
+          "image": "degree.png",
+          "type": "passout",
+          "name": "Degree"
+        },
+        {
+          "id": 4,
+          "image": "triangle_scale.png",
+          "type": "object",
+          "name": "Triangle Scale"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 5,
+          "image": "graduate.png",
+          "type": "passout",
+          "name": "Graduate"
+        },
+        {
+          "id": 6,
+          "image": "ring.png",
+          "type": "items",
+          "name": "Ring"
+        },
+        {
+          "id": 7,
+          "image": "scale.png",
+          "type": "object",
+          "name": "Scale"
+        },
+        {
+          "id": 8,
+          "image": "bolt.png",
+          "type": "item",
+          "name": "Bolt"
+        }
+      ],
+      "connections": [
+        {
+          "from": 1,
+          "to": 6
+        },
+        {
+          "from": 2,
+          "to": 8
+        },
+        {
+          "from": 4,
+          "to": 7
+        },
+        {
+          "from": 3,
+          "to": 5
+        }
+      ]
+    },
+    {
+      "timer": 25,
+      "limit": 6,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "tube.png",
+          "type": "tester",
+          "name": "Tube"
+        },
+        {
+          "id": 2,
+          "image": "shopping_bags.png",
+          "type": "item",
+          "name": "Shopping Bags"
+        },
+        {
+          "id": 3,
+          "image": "water_tab.png",
+          "type": "object",
+          "name": "Water Tap"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 4,
+          "image": "shower.png",
+          "type": "object",
+          "name": "Shower"
+        },
+        {
+          "id": 5,
+          "image": "vector.png",
+          "type": "tester",
+          "name": "Vector"
+        },
+        {
+          "id": 6,
+          "image": "shopping_cart.png",
+          "type": "item",
+          "name": "Shopping Cart"
+        }
+      ],
+      "connections": [
+        {
+          "from": 1,
+          "to": 5
+        },
+        {
+          "from": 2,
+          "to": 6
+        },
+        {
+          "from": 3,
+          "to": 4
+        }
+      ]
+    },
+    {
+      "timer": 30,
+      "limit": 9,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "apple.png",
+          "type": "fruit",
+          "name": "Apple"
+        },
+        {
+          "id": 2,
+          "image": "book.png",
+          "type": "object",
+          "name": "Book"
+        },
+        {
+          "id": 3,
+          "image": "sunn.png",
+          "type": "nature",
+          "name": "Sun"
+        }
+      ],
+      "centerItems": [
+        {
+          "id": 4,
+          "image": "christmas.png",
+          "type": "nature",
+          "name": "Christmas"
+        },
+        {
+          "id": 5,
+          "image": "pen.png",
+          "type": "object",
+          "name": "Pen"
+        },
+        {
+          "id": 6,
+          "image": "banana.png",
+          "type": "fruit",
+          "name": "Banana"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 7,
+          "image": "orange.png",
+          "type": "fruit",
+          "name": "Orange"
+        },
+        {
+          "id": 8,
+          "image": "pencil.png",
+          "type": "object",
+          "name": "Pencil"
+        },
+        {
+          "id": 9,
+          "image": "cloudd.png",
+          "type": "nature",
+          "name": "Cloud"
+        }
+      ],
+      "connections": [
+        {
+          "from": 1,
+          "to": 6,
+          "via": 4
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "via": 5
+        },
+        {
+          "from": 3,
+          "to": 9,
+          "via": 4
+        }
+      ]
+    },
+    {
+      "timer": 25,
+      "limit": 6,
+      "leftItems": [
+        {
+          "id": 1,
+          "image": "tube.png",
+          "type": "tester",
+          "name": "Tube"
+        },
+        {
+          "id": 2,
+          "image": "shopping_bags.png",
+          "type": "item",
+          "name": "Shopping Bags"
+        },
+        {
+          "id": 3,
+          "image": "water_tab.png",
+          "type": "object",
+          "name": "Water Tap"
+        }
+      ],
+      "rightItems": [
+        {
+          "id": 4,
+          "image": "shower.png",
+          "type": "object",
+          "name": "Shower"
+        },
+        {
+          "id": 5,
+          "image": "vector.png",
+          "type": "tester",
+          "name": "Vector"
+        },
+        {
+          "id": 6,
+          "image": "shopping_cart.png",
+          "type": "item",
+          "name": "Shopping Cart"
+        }
+      ],
+      "connections": [
+        {
+          "from": 1,
+          "to": 5
+        },
+        {
+          "from": 2,
+          "to": 6
+        },
+        {
+          "from": 3,
+          "to": 4
+        }
       ]
     }
   ]

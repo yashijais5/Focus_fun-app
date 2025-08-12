@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/app_controller/apps_screentimer_track/screen.dart';
+import 'package:focus_fun_app/app_controller/parent_control.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -199,9 +201,65 @@ class _ProfilePageState extends State<ProfilePage> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 padding: EdgeInsets.all(20),
+
+
                 child: Column(
+                  
+
+
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+
+
+                    Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+  child: Container(
+    decoration: BoxDecoration(
+      color: Colors.orange[100],
+      borderRadius: BorderRadius.circular(20),
+    ),
+    padding: const EdgeInsets.all(20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Parental Controls", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            ElevatedButton.icon(
+              onPressed: () {
+                // TODO: Implement VPN logic
+                Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
+                print("Apply VPN clicked");
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF4E9A9A),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: Icon(Icons.vpn_lock),
+              label: Text("Apply VPN"),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                // TODO: Show screen time data
+                Navigator.push(context,MaterialPageRoute(builder: (context)=>InstalledAppsList()));
+                print("View Screen Time clicked");
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF7E5BA0),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: Icon(Icons.timelapse),
+              label: Text("Screen Time"),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+),
+
                     Text("Personal Info", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
                     ...personalInfo.entries.map((entry) {
@@ -281,6 +339,54 @@ Align(
                           ),
                         ),
                       ),
+                        InkWell(
+                        splashColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          showLoaderAndNavigateByRoute(
+                            context,
+                            AppRoutes.scratchCard,
+                          );
+                        },
+                        child: Container(
+                          width: 72,
+                          height: 50,
+                          decoration: BoxDecoration(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            children: [
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  0,
+                                  0,
+                                  0,
+                                  4,
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(0),
+                                  child: Image.asset(
+                                    'assets/images/img11.png',
+                                    width: 24,
+                                    height: 24,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Games',
+                                style: GoogleFonts.poppins(
+                                  color: Color(0xFFA9ABAD),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,
@@ -329,54 +435,7 @@ Align(
                           ),
                         ),
                       ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.scratchCard,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img11.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Scratpad',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      
                       InkWell(
                         splashColor: Colors.transparent,
                         focusColor: Colors.transparent,

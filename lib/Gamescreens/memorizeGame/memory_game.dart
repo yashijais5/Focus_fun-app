@@ -691,6 +691,7 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/popup_screen.dart';
 import 'models/memory_game.dart';
 import '/Gamescreens/memorizeGame/constants.dart';
 import '/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
@@ -704,7 +705,7 @@ import 'dart:ui' as ui;
 enum GameState { memorizing, guessing, feedback }
 
 class MemoryGame extends FlameGame with TapDetector   {
-   late final BuildContext context;
+ BuildContext? _context;
    //final List<GameRound> rounds;
     final List<GameLevel> levels;
    final GameProgressController progressController;
@@ -740,12 +741,22 @@ void render(Canvas canvas) {
    ProgressBar? progressBar;
   TimerCircle? timerCircle;
   late TextComponent titleText;
+  late RoundedContainerComponent imageContainer;
   //late int roundIndex;
   late double memorizeDuration;
   late GameRound currentGame;
   late double guessDuration;
   late List<String> selectedImages;
+    late RectangleComponent appBar;
+  late SpriteComponent backButton;
+  late SpriteComponent resetButton;
 
+
+    // this will hold the Flutter context
+
+  void setContext(BuildContext context) {
+    _context = context;
+  }
    
 Future<void> loadCurrentGame() async {
   for (final card in cards) {
@@ -772,10 +783,10 @@ Future<void> loadCurrentGame() async {
 
   // 👉 Add white rounded container
   final containerMargin = 30.0;
-  final containerTop = 80.0;
+  final containerTop = 140.0;
   final containerHeight = size.y * 0.6;
   final containerWidth = size.x - 2 * containerMargin;
-
+  
   final imageContainer = RoundedContainerComponent(
     position: Vector2(containerMargin, containerTop),
     size: Vector2(containerWidth, containerHeight),
@@ -829,7 +840,7 @@ Future<void> loadCurrentGame() async {
   // Add progress bar at bottom
   progressBar?.removeFromParent();
   progressBar = ProgressBar(
-    position: Vector2(size.x / 2, size.y - 50),
+    position: Vector2(size.x / 2, size.y - 90),
     duration: memorizeDuration,
   );
   add(progressBar!);
@@ -847,6 +858,95 @@ Future<void> loadCurrentGame() async {
   @override
   Future<void> onLoad() async {
    await loadCurrentGame();
+      //final double height = 60;
+    //final Vector2 barSize = Vector2( size.x, height);
+   
+
+   final textTitleSprite = await loadSprite('memorize_text.png');
+
+// Centered position in the white bar
+final centerX = (size.x / 2) - 64; // assuming image width is 128
+final centerY = 10.0; // same vertical padding as buttons
+
+final textTitle = SpriteComponent(
+  sprite: textTitleSprite,
+  position: Vector2(centerX, centerY),
+  size: Vector2(128, 50), // adjust this to match your image size
+  priority: 2,
+);
+
+// Add the title image
+add(textTitle);
+    // Simulated gradient using two rectangles
+    // final backgroundTop = RectangleComponent(
+    //   size: barSize,
+    //   position: Vector2.zero(),
+    //   paint: Paint()..color = const Color(0xFFF9F9F9),
+    //   priority: 1,
+    // );
+
+    // final bottomShadow = RectangleComponent(
+    //   size: Vector2(barSize.x, 4),
+    //   position: Vector2(0, height),
+    //   paint: Paint()..color = Colors.black.withOpacity(0.1),
+    //   priority: 0,
+    // );
+
+    // addAll([backgroundTop, bottomShadow]);
+
+    // Load icon sprites
+    final backSprite = await loadSprite('arrow_back.png');
+    final resetSprite = await loadSprite('reset.png');
+
+    // Back button
+   final  backButton = ButtonComponent(
+    button: TappableSprite(sprite: backSprite, size:Vector2(32, 32), 
+    onPressed: () async{
+            print('Back button tapped');
+            // Handle navigation (or pause and pop screen externally)
+           onBackToHome();
+          },
+    
+    ),
+      
+      
+      position: Vector2(10, 14), // Padding
+      priority: 2,
+      size: Vector2(32, 32),
+          
+        );
+      
+   
+
+    // Reset button
+   final resetButton = ButtonComponent(
+
+
+    button: TappableSprite(sprite: resetSprite, size: Vector2(32, 32),
+    onPressed: () async {
+    print("Reset button tapped");
+     openSettings();
+      
+    //progressController.resetProgress();
+  
+    // onBackToHome();
+    // await  loadCurrentGame();
+    // resetGame();
+  },
+    
+    ),
+ 
+  position: Vector2(size.x - 42, 14),
+  size: Vector2(32, 32),
+  priority: 2,
+  
+  
+);
+ add(backButton);
+add(resetButton);
+  
+
+
     titleText = TextComponent(
       text: 'MEMORIZE IMAGES',
       textRenderer: TextPaint(
@@ -856,7 +956,7 @@ Future<void> loadCurrentGame() async {
           fontWeight: FontWeight.bold,
         ),
       ),
-      position: Vector2(size.x / 2, 30),
+      position: Vector2(size.x / 2, 70),
       anchor: Anchor.topCenter,
     );
     add(titleText);
@@ -889,7 +989,12 @@ Future<void> loadCurrentGame() async {
   }
 }
   }
-
+void closeSetting(){
+  progressBar?.resume();
+  children.where((c) => c.priority >= 10).toList().forEach((c) {
+      c.removeFromParent();
+    });
+}
 void startNextRound()  {
   final advanced = progressController.advanceRound();
   if (!advanced) {
@@ -929,9 +1034,11 @@ void startNextRound()  {
       selectedImages[targetIndex!],
       // GameConstants.imagePaths[targetIndex!],
     );
+    
+
     targetImage = SpriteComponent(
       sprite: targetSprite,
-      position: Vector2(185, 85),
+      position: Vector2(160, 140),
       size: Vector2(GameConstants.cardSize, GameConstants.cardSize),
     );
     add(targetImage!);
@@ -970,6 +1077,19 @@ void startNextRound()  {
       }
     }
     
+  }
+
+  void openSettings() {
+  pauseEngine();
+  
+  overlays.add('SettingsOverlay');
+}
+  void showSettingsPopup() {
+    showDialog(
+      context: _context!,
+      barrierDismissible: true, // Allows dismissal by tapping outside
+      builder: (_) =>  SettingsPopup(game: this,), // Replace 'null' with actual game instance if needed
+    );
   }
   void playCurrentRoundAgain()  {
   // Clear previous UI and game components
@@ -1319,6 +1439,9 @@ class FeedbackOverlay extends PositionComponent
     position = Vector2.zero();
 
     // Semi-transparent background box
+
+   
+
     add(
       RectangleComponent(
         position: Vector2(20, 100),
@@ -1426,4 +1549,25 @@ class FeedbackOverlay extends PositionComponent
     );
     add(homeButton);
   }
+}
+
+class TappableSprite extends SpriteComponent with TapCallbacks {
+   final VoidCallback onPressed;
+
+  TappableSprite({
+    required super.sprite,
+    
+    required super.size,
+    
+    required this.onPressed,
+    super.priority,
+    
+  });
+
+  @override
+  void onTapDown(TapDownEvent event) {
+    print('Back button tapped');
+    onPressed(); // Trigger your callback
+  }
+ 
 }

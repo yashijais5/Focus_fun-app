@@ -1,5 +1,6 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/popup_screen.dart';
 import 'models/memory_game.dart';
 //import '/Gamescreens/memorizeGame/controllers/loader.dart';
 import '/Gamescreens/memorizeGame/controllers/memory_game_controller.dart';
@@ -11,6 +12,7 @@ import '/screens/homepage.dart';
 class MemorizeGame extends StatefulWidget {
   final GameProgressController controller;
    final List<GameLevel> allLevels;
+  
   const MemorizeGame({
     Key? key,
     required this.controller,
@@ -22,36 +24,48 @@ class MemorizeGame extends StatefulWidget {
 }
 
 class _MemorizeGameState extends State<MemorizeGame> {
-  late final VoidCallback onBackToHome;
-
-  @override
-  Widget build(BuildContext context) {
-     final controller = widget.controller;
-
-  // Safety check to avoid out of range
-  final int safeLevelIndex = controller.currentLevel.clamp(0, widget.allLevels.length - 1);
-  final currentLevel = widget.allLevels[safeLevelIndex];
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Builder(
-        builder: (context) {
-          void onBackToHome() {
+  //late final VoidCallback onBackToHome;
+    void onBackToHome() {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (_) => Homepage()),
             );
           }
 
-          return GameWidget(
+  @override
+  Widget build(BuildContext context) {
+     final controller = widget.controller;
+     
+  // Safety check to avoid out of range
+  final int safeLevelIndex = controller.currentLevel.clamp(0, widget.allLevels.length - 1);
+  final currentLevel = widget.allLevels[safeLevelIndex];
+    final memoryGame = MemoryGame(
+    [currentLevel],
+    onBackToHome,
+    controller,
+  );
+
+  // ✅ Set context so it can show dialogs
+  memoryGame.setContext(context);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: 
+
+           GameWidget(
             game: MemoryGame(
               [currentLevel],
               onBackToHome,
               controller,
+
+              
             ),
-          );
-        },
-      ),
-    );
+             overlayBuilderMap: {
+    'SettingsOverlay': (context, MemoryGame game) {
+      return SettingsPopup(game: game ,);
+    },}
+          )
+        
+      );
+    
   }
 }

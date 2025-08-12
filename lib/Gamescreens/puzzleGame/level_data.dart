@@ -1,106 +1,74 @@
-// import 'dart:convert';
-// import 'package:flutter/services.dart' show rootBundle;
+class LevelData {
+  final int timer;
+  final int limit;
+  final List<ItemData>? leftItems;
+  final List<ItemData>? centerItems;
+  final List<ItemData>? rightItems;
+  final List<ConnectionData> connections;
 
-// class Item {
-//   final int id;
-//   final String image;
-//   final String type;
+  LevelData({
+    required this.timer,
+    required this.limit,
+    this.leftItems,
+    this.centerItems,
+    this.rightItems,
+    required this.connections,
+  });
 
-//   Item({required this.id, required this.image, required this.type});
+  factory LevelData.fromJson(Map<String, dynamic> json) {
+    return LevelData(
+      timer: json['timer'],
+      limit: json['limit'],
+      leftItems:
+          (json['leftItems'] as List?)
+              ?.map((item) => ItemData.fromJson(item))
+              .toList(),
+      centerItems:
+          (json['centerItems'] as List?)
+              ?.map((item) => ItemData.fromJson(item))
+              .toList(),
+      rightItems:
+          (json['rightItems'] as List?)
+              ?.map((item) => ItemData.fromJson(item))
+              .toList(),
+      connections:
+          (json['connections'] as List)
+              .map((c) => ConnectionData.fromJson(c))
+              .toList(),
+    );
+  }
+}
 
-//   factory Item.fromJson(Map<String, dynamic> json) {
-//     return Item(id: json['id'], image: json['image'], type: json['type']);
-//   }
-// }
-
-// class Connection {
-//   final int from;
-//   final int to;
-
-//   Connection({required this.from, required this.to});
-
-//   factory Connection.fromJson(Map<String, dynamic> json) {
-//     return Connection(from: json['from'], to: json['to']);
-//   }
-// }
-
-// class Level {
-//   List<ConnectItem> leftItems;
-//   List<ConnectItem> rightItems;
-//   List<Pair<int, int>> connections; // example: [(0, 2), (1, 1), ...]
-//   int timer;
-// }
-// Future<List<Level>> loadLevels() async {
-//   final String response = await rootBundle.loadString('assets/levels.json');
-//   final data = jsonDecode(response) as Map<String, dynamic>;
-//   return (data['levels'] as List).map((json) => Level.fromJson(json)).toList();
-// }
-import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
-
-class Item {
+class ItemData {
   final int id;
   final String image;
   final String type;
+  final String? name;
 
-  Item({required this.id, required this.image, required this.type});
+  ItemData({
+    required this.id,
+    required this.image,
+    required this.type,
+    this.name,
+  });
 
-  factory Item.fromJson(Map<String, dynamic> json) {
-    return Item(
+  factory ItemData.fromJson(Map<String, dynamic> json) {
+    return ItemData(
       id: json['id'],
       image: json['image'],
       type: json['type'],
+      name: json['name'] as String?,
     );
   }
 }
 
-class Connection {
+class ConnectionData {
   final int from;
   final int to;
+  final int? via;
 
-  Connection({required this.from, required this.to});
+  ConnectionData({required this.from, required this.to, this.via});
 
-  factory Connection.fromJson(Map<String, dynamic> json) {
-    return Connection(
-      from: json['from'],
-      to: json['to'],
-    );
-  }
-}
-
-class Level {
-  final List<Item> leftItems;
-  final List<Item> rightItems;
-  final List<({int left, int right})> connections;
-  final int timer;
-
-  Level({
-    required this.leftItems,
-    required this.rightItems,
-    required this.connections,
-    required this.timer,
-  });
-
-  factory Level.fromJson(Map<String, dynamic> json) {
-    return Level(
-      leftItems: (json['leftItems'] as List)
-          .map((item) => Item.fromJson(item))
-          .toList(),
-      rightItems: (json['rightItems'] as List)
-          .map((item) => Item.fromJson(item))
-          .toList(),
-      connections: (json['connections'] as List)
-    .map((conn) => (left: conn['from'] as int, right: conn['to'] as int))
-    .toList(),
-      timer: json['timer'] ?? 60,
-    );
-  }
-}
-
-Future<List<Level>> loadLevels() async {
-  final String response = await rootBundle.loadString('assets/levels.json');
-  final data = jsonDecode(response) as Map<String, dynamic>;
-  return (data['levels'] as List)
-      .map((json) => Level.fromJson(json))
-      .toList();
+  factory ConnectionData.fromJson(Map<String, dynamic> json) =>
+      ConnectionData(from: json['from'], to: json['to'], via: json['via']);
 }

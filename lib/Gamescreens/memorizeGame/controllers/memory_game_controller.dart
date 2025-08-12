@@ -67,6 +67,15 @@ bool isLastRound() {
     await prefs.setInt(_roundKey, currentRound);
     await prefs.setBool(_gameCompletedKey, false); // reset completion
   }
+
+
+  bool isUnlocked(int index) {
+    return index <= currentLevel;
+  }
+
+  bool isCompleted(int index) {
+    return index < currentLevel;
+  }
 }
 
 

@@ -1,0 +1,143 @@
+{
+  "project_info": {
+    "project_number": "323329038731",
+    "firebase_url": "https://firseay-default-rtdb.firebaseio.com",
+    "project_id": "firseay",
+    "storage_bucket": "firseay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:323329038731:android:19b012f7e7d6c09be4378e",
+        "android_client_info": {
+          "package_name": "com.adsservice.focusfun"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "323329038731-kq02666ktji0s3sg2u87t7l2q4u93k5q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.adsservice.focusfun",
+            "certificate_hash": "3b95765a123f48759b993e02c91265a6b0827aed"
+          }
+        },
+        {
+          "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUZ5r8dGTQlE9qz4wtZurvdbYOxpRw_Yk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "323329038731-dd0cpiqa6uoud6r0pglc9741ll3rvlm8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.focusFunApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:323329038731:android:e4b0688937aa4cbde4378e",
+        "android_client_info": {
+          "package_name": "com.example.flufirse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "323329038731-n1coidnrabgt3mtodsdvdf8fd8kfspj0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flufirse",
+            "certificate_hash": "3b95765a123f48759b993e02c91265a6b0827aed"
+          }
+        },
+        {
+          "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUZ5r8dGTQlE9qz4wtZurvdbYOxpRw_Yk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "323329038731-dd0cpiqa6uoud6r0pglc9741ll3rvlm8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.focusFunApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:323329038731:android:5928e0ba10ea678ae4378e",
+        "android_client_info": {
+          "package_name": "com.example.repairstore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "323329038731-rnnjdsdlav74160t493sq0ighhcb5oeb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.repairstore",
+            "certificate_hash": "3b95765a123f48759b993e02c91265a6b0827aed"
+          }
+        },
+        {
+          "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUZ5r8dGTQlE9qz4wtZurvdbYOxpRw_Yk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "323329038731-77r86gnlnibtgjr8sekbocdhiv2cpukg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "323329038731-dd0cpiqa6uoud6r0pglc9741ll3rvlm8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.focusFunApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

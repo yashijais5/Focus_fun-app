@@ -1,0 +1,131 @@
+{
+  "Focus_quiz": {
+    "version": "1.0",
+    "updatedOn": "2025-08-04",
+    "subjects": [
+      {
+        "subjectId": "math001",
+        "name": "Mathematics",
+        "description": "Fun with numbers",
+        "icon": "math_icon.png",
+        "chapters": [
+          {
+            "chapterId": "math_add_001",
+            "name": "Addition",
+            "description": "Learn basic addition skills",
+            "exercises": [
+              {
+                "exerciseId": "math_add_ez_01",
+                "name": "Add Up Basics",
+                "classLevels": [1, 2],
+                "recommendedAge": "5-7",
+                "difficultyLevels": [
+                  {
+                    "difficulty": "easy",
+                    "levels": [
+                      {
+                        "levelId": "lvl1_easy",
+                        "name": "Addition Starter",
+                        "timeLimit": 60,
+                        "rounds": [
+                          {
+                            "roundId": "r1",
+                            "roundNumber": 1,
+                            "qTimer": 10,
+                            "questions": [
+                              {
+                                "questionId": "q1",
+                                "type": "mcq",
+                                "question": "What is 1 + 1?",
+                                "options": ["1", "2", "3", "4"],
+                                "answer": "2",
+                                "points": 10,
+                                "questionTimer": 10,
+                                "media": {
+                                  "image": "images/q1_addition.png",
+                                  "audio": null
+                                },
+                                "explanation": "1 + 1 = 2"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "difficulty": "medium",
+                    "levels": [
+                      {
+                        "levelId": "lvl1_med",
+                        "name": "Add & Think",
+                        "timeLimit": 90,
+                        "rounds": [
+                          {
+                            "roundId": "r2",
+                            "roundNumber": 2,
+                            "qTimer": 10,
+                            "questions": [
+                              {
+                                "questionId": "q2",
+                                "type": "mcq",
+                                "question": "What is 12 + 8?",
+                                "options": ["20", "21", "19", "18"],
+                                "answer": "20",
+                                "points": 20,
+                                "questionTimer": 10,
+                                "media": {
+                                  "image": "images/q2_addition.png",
+                                  "audio": null
+                                },
+                                "explanation": "12 + 8 = 20"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "difficulty": "hard",
+                    "levels": [
+                      {
+                        "levelId": "lvl1_hard",
+                        "name": "Advanced Additions",
+                        "timeLimit": 120,
+                        "rounds": [
+                          {
+                            "roundId": "r3",
+                            "roundNumber": 3,
+                            "qTimer": 10,
+                            "questions": [
+                              {
+                                "questionId": "q3",
+                                "type": "mcq",
+                                "question": "What is 56 + 44?",
+                                "options": ["100", "98", "110", "99"],
+                                "answer": "100",
+                                "points": 30,
+                                "questionTimer": 10,
+                                "media": {
+                                  "image": "images/q3_addition.png",
+                                  "audio": null
+                                },
+                                "explanation": "56 + 44 = 100"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+

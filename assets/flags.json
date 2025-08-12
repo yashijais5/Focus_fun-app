@@ -1,38 +1,49 @@
 [
   {
-    "country": "Argentina",
-    "segments": [
-      {"name": "top", 
+  "country": "Argentina",
+  "image": "argentina.png",
+  "segments": [
+    {
+      "name": "top",
       "shape": "rectangle",
-       "x": 0, "y": 0, 
-       "width": 150, 
-       "height": 33},
-      {"name":  "middle",
-       "shape": "rectangle",
-       "x": 0, 
-       "y": 33,
-        "width": 150, 
-       "height": 33},
-      {"name": "bottom",
-       "shape": "rectangle",
-        "x": 0, 
-        "y": 66, 
-        "width": 150,
-         "height": 33},
-      {"name": "sun_emblem",
-       "shape": "circle", 
-       "cx": 75,
-        "cy": 50, 
-        "r": 15
-      }
-    ],
-    "colors": ["#74ACDF", "#FFFFFF", "#74ACDF", "#FFD700"]
-  },
+      "x": 0,
+      "y": 0,
+      "width": 150,
+      "height": 33
+    },
+    {
+      "name": "middle",
+      "shape": "rectangle",
+      "x": 0,
+      "y": 33,
+      "width": 150,
+      "height": 33
+    },
+    {
+      "name": "bottom",
+      "shape": "rectangle",
+      "x": 0,
+      "y": 66,
+      "width": 150,
+      "height": 33
+    },
+    {
+      "name": "sun_emblem",
+      "shape": "circle",
+      "cx": 75,
+      "cy": 50,
+      "r": 15
+    }
+  ],
+  "colors": ["#74ACDF", "#FFFFFF", "#74ACDF", "#FFD700"]
+},
+
 
 
 
   {
     "country": "France",
+    "image": "france.png",
     "segments": [
       {
         "name": "left",
@@ -67,6 +78,7 @@
   },
   {
     "country": "Germany",
+    "image": "germany.png",
     "segments": [
       {
         "name": "top",
@@ -101,6 +113,8 @@
   },
   {
     "country": "Italy",
+    "image": "italy.png",
+
     "segments": [
       {
         "name": "left",
@@ -135,6 +149,7 @@
   },
   {
     "country": "India",
+    "image": "india.png",
     "segments": [
       {
         "name": "top",
@@ -169,6 +184,7 @@
   },
   {
     "country": "Russia",
+    "image": "russia.png",
     "segments": [
       {
         "name": "top",
@@ -203,6 +219,7 @@
   },
   {
     "country": "Ireland",
+    "image": "ireland.png",
     "segments": [
       {
         "name": "left",
@@ -237,6 +254,7 @@
   },
   {
     "country": "Belgium",
+    "image": "belgium.png",
     "segments": [
       {
         "name": "left",
@@ -271,6 +289,7 @@
   },
   {
     "country": "Netherlands",
+    "image": "netherlands.png",
     "segments": [
       {
         "name": "top",
@@ -305,6 +324,7 @@
   },
   {
     "country": "Romania",
+    "image": "romania.png",
     "segments": [
       {
         "name": "left",
@@ -339,6 +359,7 @@
   },
   {
     "country": "Chad",
+    "image": "chad.png",
     "segments": [
       {
         "name": "left",
