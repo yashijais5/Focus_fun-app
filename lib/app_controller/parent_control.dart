@@ -607,102 +607,176 @@
 // }
 
 
-import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:installed_apps/installed_apps.dart';
 import 'package:installed_apps/app_info.dart';
+import 'package:blackhole_vpn/blackhole_vpn.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-
-
-
-class AppListPagess extends StatefulWidget {
+class VpnAppPage extends StatefulWidget {
   @override
-  _AppListPageStatess createState() => _AppListPageStatess();
+  _VpnAppPageState createState() => _VpnAppPageState();
 }
 
-class _AppListPageStatess extends State<AppListPagess> {
-  static const platform = MethodChannel('com.adsservice.focusfun');
+class _VpnAppPageState extends State<VpnAppPage> {
+  final blackholeVpn = BlackholeVpnPlatform.instance;
+  final connectivity = Connectivity();
 
   List<AppInfo> allApps = [];
-  Set<String> selectedAppPackages = Set<String>();
+  Set<String> selectedAppPackages = {};
   bool isVpnOn = false;
+  ConnectivityResult connectionStatus = ConnectivityResult.none;
+  late StreamSubscription<ConnectivityResult> connectivitySub;
 
   @override
   void initState() {
     super.initState();
-    loadApps();
-    loadSelectedApps();
+    _init();
   }
 
-  Future<void> loadApps() async {
-    List<AppInfo> apps = await InstalledApps.getInstalledApps(true, true);
-    apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    setState(() {
-      allApps = apps;
-    });
+  Future<void> _init() async {
+    await _handlePermissionWithDialog();
+    await _loadAppsAndState();
+
+    connectivitySub = connectivity.onConnectivityChanged.listen((result) {
+      setState(() => connectionStatus = result as ConnectivityResult);
+    }) as StreamSubscription<ConnectivityResult>;
+
+    final active = await blackholeVpn.isActive();
+    setState(() => isVpnOn = active);
   }
 
-  Future<void> loadSelectedApps() async {
+  Future<void> _handlePermissionWithDialog() async {
+    final prefs = await SharedPreferences.getInstance();
+    final dialogShown = prefs.getBool('permissionDialogShown') ?? false;
+
+    if (!dialogShown) {
+      await showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text('Permissions Required'),
+          content: Text('This app needs permissions to function correctly. Please grant them.'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                openAppSettings();
+                Navigator.pop(context);
+              },
+              child: Text('Go to Settings'),
+            ),
+          ],
+        ),
+      );
+      await prefs.setBool('permissionDialogShown', true);
+    }
+
+    await [
+      Permission.ignoreBatteryOptimizations,
+      Permission.location,
+      Permission.systemAlertWindow,
+    ].request();
+  }
+
+  Future<void> _loadAppsAndState() async {
     final prefs = await SharedPreferences.getInstance();
     final savedList = prefs.getStringList('selectedApps') ?? [];
-    setState(() {
-      selectedAppPackages = savedList.toSet();
-    });
-  }
-
-  Future<void> saveSelectedApps() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('selectedApps', selectedAppPackages.toList());
-  }
-
-  void toggleSelection(String packageName) {
-    setState(() {
-      if (selectedAppPackages.contains(packageName)) {
-        selectedAppPackages.remove(packageName);
-      } else {
-        selectedAppPackages.add(packageName);
-      }
-    });
-    saveSelectedApps();
-  }
-
-  Future<void> toggleVpn(bool value) async {
-    setState(() {
-      isVpnOn = value;
-    });
+    final savedVpn = prefs.getBool('isVpnOn') ?? false;
 
     try {
+      final apps = await InstalledApps.getInstalledApps(true, true);
+      apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+      setState(() {
+        allApps = apps;
+        selectedAppPackages = savedList.toSet();
+        isVpnOn = savedVpn;
+      });
+    } catch (e) {
+      debugPrint('Error loading apps: $e');
+    }
+  }
+
+  Future<void> _saveSelectionAndState() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('selectedApps', selectedAppPackages.toList());
+    await prefs.setBool('isVpnOn', isVpnOn);
+  }
+
+  void _toggleAppSelection(String pkg, bool value) {
+    setState(() {
+      if (value) selectedAppPackages.add(pkg);
+      else selectedAppPackages.remove(pkg);
+    });
+    _saveSelectionAndState();
+  }
+
+  Future<void> _toggleVpn(bool value) async {
+    setState(() {
+      isVpnOn = value;
       if (isVpnOn) {
-        final result = await platform.invokeMethod('startVPN', {
-          'apps': selectedAppPackages.toList(),
-        });
-        print(result);
+        selectedAppPackages = allApps.map((a) => a.packageName).toSet();
       } else {
-        final result = await platform.invokeMethod('stopVPN');
-        print(result);
+        selectedAppPackages.clear();
       }
-    } on PlatformException catch (e) {
-      print("Failed to toggle VPN: '${e.message}'.");
+    });
+    await _saveSelectionAndState();
+
+    if (isVpnOn) {
+      final activated = await blackholeVpn.runVpnService(selectedAppPackages.toList());
+      if (!activated) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("VPN permission not granted")));
+        setState(() => isVpnOn = false);
+        await _saveSelectionAndState();
+      }
+    } else {
+      await blackholeVpn.stopVpnService();
     }
   }
 
   @override
+  void dispose() {
+    connectivitySub.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+   // final isConnected = connectionStatus != ConnectivityResult.none;
+   // final hasInternetBadge = isConnected ? 'Online' : 'Offline';
+
     return Scaffold(
-      appBar: AppBar(title: Text('Installed Apps')),
+      appBar: AppBar(
+        title: Text('Internet Blocker '),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.all(10),
+            padding: EdgeInsets.all(16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('VPN', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                Switch(
-                  value: isVpnOn,
-                  onChanged: (val) => toggleVpn(val),
+                Row(children: [
+                  Icon(Icons.vpn_lock, color: isVpnOn ? Colors.green : Colors.grey, size: 30),
+                  SizedBox(width: 10),
+                  Text('Internet Controller', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                ]),
+                AnimatedContainer(
+                  duration: Duration(milliseconds: 300),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: isVpnOn
+                        ? [BoxShadow(color: Colors.greenAccent, blurRadius: 3, spreadRadius: 1)]
+                        : [],
+                  ),
+                  child: Switch(
+                    value: isVpnOn,
+                    onChanged: _toggleVpn,
+                    activeColor: Colors.green,
+                  ),
                 ),
               ],
             ),
@@ -711,37 +785,44 @@ class _AppListPageStatess extends State<AppListPagess> {
             child: allApps.isEmpty
                 ? Center(child: CircularProgressIndicator())
                 : ListView.builder(
-                    padding: EdgeInsets.all(10),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     itemCount: allApps.length,
-                    itemBuilder: (context, index) {
-                      final app = allApps[index];
-                      final isSelected = selectedAppPackages.contains(app.packageName);
-
+                    itemBuilder: (_, idx) {
+                      final app = allApps[idx];
+                      final isSel = selectedAppPackages.contains(app.packageName);
                       return Container(
                         margin: EdgeInsets.symmetric(vertical: 6),
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          border: Border.all(color: Colors.black),
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.grey.withOpacity(0.4),
+                              color: Colors.grey.shade200,
                               blurRadius: 6,
-                              offset: Offset(2, 4),
+                              offset: Offset(2, 2),
                             ),
                           ],
                         ),
-                        child: ListTile(
-                          leading: app.icon != null
-                              ? Image.memory(app.icon!, width: 40, height: 40)
-                              : Icon(Icons.android),
-                          title: Text(app.name, style: TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(app.packageName, style: TextStyle(fontSize: 12, color: Colors.grey)),
-                          trailing: Checkbox(
-                            value: isSelected,
-                            onChanged: (_) => toggleSelection(app.packageName),
-                          ),
-                          onTap: () => toggleSelection(app.packageName),
+                        child: Row(
+                          children: [
+                            app.icon != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.memory(app.icon!, width: 40, height: 40),
+                                  )
+                                : Icon(Icons.android, size: 40),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(app.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                            ),
+                            Switch(
+                              value: isSel,
+                              onChanged: (val) => _toggleAppSelection(app.packageName, val),
+                              activeColor: Colors.green,
+                            )
+                          ],
                         ),
                       );
                     },

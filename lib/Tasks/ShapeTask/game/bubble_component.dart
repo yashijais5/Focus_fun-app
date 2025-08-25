@@ -2,6 +2,8 @@
 // import 'dart:math';
 // import 'dart:ui' as ui;
 
+import 'dart:ui' as ui;
+
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
@@ -593,14 +595,18 @@ import 'bubble_game.dart';
 
 class BubbleComponent extends CircleComponent
     with TapCallbacks, HasGameRef<BubbleGame> {
-  final int number;
+  final int? number;
+  final String? imagePath; // number OR image bubble
   final bool isCorrect;
-  late TextComponent label;
+
+  TextComponent? label;
+  SpriteComponent? sprite;
   final Vector2 velocity;
   bool _tapped = false;
 
   BubbleComponent({
-    required this.number,
+    this.number,
+    this.imagePath,
     required this.isCorrect,
     required Vector2 position,
   })  : velocity = (Vector2.random() - Vector2.random()) * 80,
@@ -608,62 +614,106 @@ class BubbleComponent extends CircleComponent
           radius: 40,
           position: position,
           anchor: Anchor.center,
-          paint: Paint()..color = Colors.primaries[number % Colors.primaries.length],
+          paint: Paint()
+            ..shader = ui.Gradient.radial(
+              const Offset(40, 40),
+              40,
+              [
+                Colors.white.withOpacity(0.6),
+                Colors.blueAccent.withOpacity(0.6),
+                Colors.black.withOpacity(0.2),
+              ],
+              [0.2, 0.7, 1.0],
+            ),
         );
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
 
-    // Add pulsing animation
+    // Pulsing animation
     add(
       SequenceEffect(
         [
-          ScaleEffect.to(Vector2.all(1.1), EffectController(duration: 0.5)),
-          ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.5)),
+          ScaleEffect.to(Vector2.all(1.1), EffectController(duration: 0.6)),
+          ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.6)),
         ],
         infinite: true,
       ),
     );
 
-    // Add number text
-    label = TextComponent(
-      text: number.toString(),
-      anchor: Anchor.center,
-      position: Vector2.zero(),
-      textRenderer: TextPaint(
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          color: Colors.blueAccent,
+    // Choose number or image
+    if (imagePath != null) {
+      final spriteImage = await gameRef.loadSprite(imagePath!);
+      sprite = SpriteComponent(
+        sprite: spriteImage,
+        size: Vector2.all(radius * 1.5),
+        anchor: Anchor.center,
+        position: Vector2.zero(),
+      );
+      add(sprite!);
+    } else if (number != null) {
+      label = TextComponent(
+        text: number.toString(),
+        anchor: Anchor.center,
+        position: Vector2.zero(),
+        textRenderer: TextPaint(
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            shadows: [
+              Shadow(
+                blurRadius: 4,
+                color: Colors.black54,
+                offset: Offset(1, 1),
+              )
+            ],
+          ),
         ),
-      ),
-    );
-    add(label);
+      );
+      add(label!);
+    }
   }
 
   @override
   void update(double dt) {
     super.update(dt);
+
     position += velocity * dt;
+    final r = radius;
 
-    final radius = size.x / 2;
-
-    // Bounce from edges
-    if (position.x - radius < 0) {
-      position.x = radius;
+    // Bounce from walls
+    if (position.x - r < 0) {
+      position.x = r;
       velocity.x *= -1;
-    } else if (position.x + radius > gameRef.size.x) {
-      position.x = gameRef.size.x - radius;
+    } else if (position.x + r > gameRef.size.x) {
+      position.x = gameRef.size.x - r;
       velocity.x *= -1;
     }
 
-    if (position.y - radius < 0) {
-      position.y = radius;
+    if (position.y - r < 0) {
+      position.y = r;
       velocity.y *= -1;
-    } else if (position.y + radius > gameRef.size.y) {
-      position.y = gameRef.size.y - radius;
+    } else if (position.y + r > gameRef.size.y) {
+      position.y = gameRef.size.y - r;
       velocity.y *= -1;
+    }
+
+    // Naive collision resolution
+    for (final other in gameRef.children.query<BubbleComponent>()) {
+      if (other == this) continue;
+      final dist = position.distanceTo(other.position);
+      final minDist = radius + other.radius;
+      if (dist < minDist) {
+        final overlap = minDist - dist;
+        final push = (position - other.position).normalized() * (overlap / 2);
+        position += push;
+        other.position -= push;
+
+        velocity.setValues(-velocity.x, -velocity.y);
+        other.velocity.setValues(-other.velocity.x, -other.velocity.y);
+      }
     }
   }
 
@@ -674,21 +724,24 @@ class BubbleComponent extends CircleComponent
 
     if (isCorrect) {
       FlameAudio.play('correct.mp3');
-      gameRef.increaseScore();
-      gameRef.spawnCheeringMonkey(position.clone());
-      gameRef.showConfettiAt(position.clone());
-
-      // Fade out and remove
+        gameRef.showConfettiAt(position);
+      // 🎈 POP animation: scale up + fade out
+      final popController = EffectController(duration: 0.4);
       add(
-        OpacityEffect.to(
-          0,
-          EffectController(duration: 0.4),
-          onComplete: () => removeFromParent(),
-        ),
+        ScaleEffect.to(Vector2.all(1.5), popController),
       );
+      add(
+        OpacityEffect.to(0.0, popController, onComplete: () {
+          removeFromParent(); // remove after animation
+        }),
+      );
+      
+      gameRef.correctAnswer(this); // notify game
     } else {
       FlameAudio.play('click.mp3');
-      // Shake effect for wrong answer (optional)
+      gameRef.wrongAnswer(this); // deduct a life
+
+      // ❌ Shake animation for wrong bubble
       add(
         MoveEffect.by(Vector2(5, 0), EffectController(duration: 0.05))
           ..onComplete = () {
@@ -697,54 +750,8 @@ class BubbleComponent extends CircleComponent
       );
     }
   }
-
-
-  // void _playPopEffect() {
-  //   gameRef.spawnCheeringMonkey(position.clone());
-  //   gameRef.showConfettiAt(position.clone());
-  //   _spawnSparkle();
-
-  //   add(
-  //     SequenceEffect([
-  //       ScaleEffect.to(Vector2.all(1.5), EffectController(duration: 0.2)),
-  //       OpacityEffect.to(0, EffectController(duration: 0.2)),
-  //     ], onComplete: () {
-  //       removeFromParent();
-  //     }),
-  //   );
-  // }
-
-  // void _playWrongEffect() {
-  //   add(
-  //     MoveEffect.by(
-  //       Vector2(10, 0),
-  //       EffectController(
-  //         duration: 0.05,
-  //         reverseDuration: 0.05,
-  //         repeatCount: 2,
-  //         alternate: true,
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // void _spawnSparkle() {
-  //   final sparkle = CircleComponent(
-  //     position: position.clone(),
-  //     radius: 5,
-  //     paint: Paint()..color = Colors.yellowAccent,
-  //   );
-
-  //   gameRef.add(sparkle);
-
-  //   sparkle.addAll([
-  //     ScaleEffect.to(Vector2.all(5), EffectController(duration: 0.3)),
-  //     OpacityEffect.to(0, EffectController(duration: 0.3), onComplete: () {
-  //       sparkle.removeFromParent();
-  //     }),
-  //   ]);
-  // }
 }
+
 
 
 

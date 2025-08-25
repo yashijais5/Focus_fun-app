@@ -872,6 +872,7 @@
 // }
 
 import 'dart:convert';
+import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -879,7 +880,7 @@ import 'package:flame/input.dart';
 import 'package:flame/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:focus_fun_app/Gamescreens/flagGame/buttion.dart';
+
 import 'package:focus_fun_app/Gamescreens/flagGame/progressbar.dart';
 import 'package:ordered_set/read_only_ordered_set.dart';
 
@@ -960,25 +961,16 @@ late Sprite gearSprite;
 
     // Settings icon (top-right)
      // Settings button with sprite icon
-    final settingsButton = ButtonComponent(
-      position: Vector2(size.x - 60, 20),
-      size: Vector2(40, 40),
-      button: RectangleComponent(
-        size: Vector2(40, 40),
-        paint: Paint()..color = Colors.blueGrey,
-      ),
-      onPressed: openSettings,
-    );
+    final settingsButton = await SettingsButton.create(
+    images,
+    size, // game size
+    () {
+      // Open your settings popup here
+     openSettings();
+    },
+  );
 
-    final icon = SpriteComponent(
-      sprite: gearSprite,
-      size: Vector2(24, 24),
-      position: Vector2(20, 20), // center inside 40x40 button
-      anchor: Anchor.center,
-    );
-
-    settingsButton.add(icon);
-    add(settingsButton);
+  add(settingsButton);
 
     await _loadFlagData();
 
@@ -1107,157 +1099,65 @@ if (countryLabel == null) {
     progressBar.start();
   }
 
-  void checkFlagCompleted() {
-    if (!isInteractive) return;
+void checkFlagCompleted() {
+  if (!isInteractive) return;
 
-    if (segmentComponents.every((c) => c.isCorrect())) {
-      gameOver = true;
-      progressBar.stop();
-      flagImage.removeFromParent();
+  // 1️⃣ Check if all segments are filled
+  bool allFilled = segmentComponents.every((c) => c.isFilled);
 
-      showMessage("You are right", Colors.green, position: Vector2(size.x / 2, progressBar.position.y + 90));
+  if (!allFilled) return; // wait until all are filled
 
-      Future.delayed(const Duration(seconds: 2), () {
-        currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
-        loadFlag(currentFlagIndex);
-      });
-    }
+  // 2️⃣ Check correctness
+  bool allCorrect = segmentComponents.every((c) => c.isCorrect());
+
+  if (allCorrect) {
+    showWinOverlay(); // 🎉
+  } else {
+    showLoseOverlay(); // 💀
   }
+}
 
   void onTimeUp() {
     if (!isInteractive) return;
-    gameOver = true;
-    progressBar.stop();
+    showTimesUpOverlay();
 
-    add(FeedbackOverlay(
-      size: size,
-      spritePath: null,
-      message: "Time's up!",
-      onPlayAgain: () {
-               loadFlag(currentFlagIndex);
-      },
-      onNEXT: () {
-        currentFlagIndex = (currentFlagIndex + 1) % allFlags.length;
-        loadFlag(currentFlagIndex);
-      },
-    ));
+  
   }
 
-  void showMessage(String text, Color color, {required Vector2 position}) {
-    messageText?.removeFromParent();
-    messageText = TextComponent(
-      text: text,
-      anchor: Anchor.center,
-      position: position,
-      textRenderer: TextPaint(
-        style: TextStyle(
-          fontSize: 36,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
-      ),
-    );
-    add(messageText!);
-  }
+  
 
   void openSettings() {
 
     pauseEngine();
     overlays.add('SettingsOverlay');
-    // if (isPaused) return;
-
-    // isPaused = true;
-    // progressBar.stop();
-
-    // final overlayBg = RectangleComponent(
-    //   size: size,
-    //   paint: Paint()..color = const Color(0xAA000000),
-    //   priority: 10,
-    // );
-
-    // final boxWidth = 250.0;
-    // final boxHeight = 180.0;
-    // final box = RectangleComponent(
-    //   size: Vector2(boxWidth, boxHeight),
-    //   position: Vector2((size.x - boxWidth) / 2, (size.y - boxHeight) / 2),
-    //   paint: Paint()..color = Colors.white,
-    //   priority: 11,
-    // );
-
-    // final soundText = TextComponent(
-    //   text: soundOn ? '🔊 Sound On' : '🔇 Sound Off',
-    //   anchor: Anchor.center,
-    //   position: Vector2(size.x / 2, size.y / 2 - 40),
-    //   textRenderer: TextPaint(
-    //     style: const TextStyle(fontSize: 20, color: Colors.black),
-    //   ),
-    //   priority: 12,
-    // );
-
-    // final soundButton = ButtonComponent(
-    //   position: Vector2((size.x - 140) / 2, size.y / 2 - 60),
-    //   size: Vector2(140, 30),
-    //   priority: 12,
-    //   button: RectangleComponent(
-    //     size: Vector2(140, 30),
-    //     paint: Paint()..color = Colors.blue,
-    //   ),
-    //   onPressed: () {
-    //     soundOn = !soundOn;
-    //     soundText.text = soundOn ? '🔊 Sound On' : '🔇 Sound Off';
-    //   },
-    // );
-
-    // final resetButton = ButtonComponent(
-    //   position: Vector2((size.x - 140) / 2, size.y / 2),
-    //   size: Vector2(140, 30),
-    //   priority: 12,
-    //   button: RectangleComponent(
-    //     size: Vector2(140, 30),
-    //     paint: Paint()..color = Colors.red,
-    //     children: [
-    //       TextComponent(
-    //         text: '🔄 Reset',
-    //         anchor: Anchor.center,
-    //         position: Vector2(70, 15),
-    //         textRenderer: TextPaint(
-    //           style: const TextStyle(fontSize: 18, color: Colors.white),
-    //         ),
-    //       )
-    //     ],
-    //   ),
-    //   onPressed: () {
-    //     closeSettings();
-    //     loadFlag(currentFlagIndex);
-    //   },
-    // );
-
-    // final closeButton = ButtonComponent(
-    //   position: Vector2((size.x - 140) / 2, size.y / 2 + 50),
-    //   size: Vector2(140, 30),
-    //   priority: 12,
-    //   button: RectangleComponent(
-    //     size: Vector2(140, 30),
-    //     paint: Paint()..color = Colors.green,
-    //     children: [
-    //       TextComponent(
-    //         text: '✖ Close',
-    //         anchor: Anchor.center,
-    //         position: Vector2(70, 15),
-    //         textRenderer: TextPaint(
-    //           style: const TextStyle(fontSize: 18, color: Colors.white),
-    //         ),
-    //       )
-    //     ],
-    //   ),
-    //   onPressed: () {
-    //     closeSettings();
-    //   },
-    // );
-
-    // addAll([overlayBg, box, soundButton, soundText, resetButton, closeButton]);
+  
+  }
+    void showWinOverlay() {
+    gameOver = true;
+    progressBar.stop();
+    flagImage.removeFromParent();
+    overlays.add('WinOverlay');
   }
 
+  void showLoseOverlay() {
+    gameOver = true;
+    progressBar.stop();
+    flagImage.removeFromParent();
+    overlays.add('LoseOverlay');
+  }
+
+  void showTimesUpOverlay() {
+    gameOver = true;
+    progressBar.stop();
+    overlays.add('TimesUpOverlay');
+  }
+
+  void showFeedbackOverlay() {
+    // Only if you keep a generic feedback overlay
+    gameOver = true;
+    progressBar.stop();
+    overlays.add('FeedbackOverlay');
+  }
   void closeSettings() {
     isPaused = false;
     progressBar.resume();
@@ -1272,4 +1172,32 @@ if (countryLabel == null) {
 // Dummy extension as per original
 extension on ReadOnlyOrderedSet<Component> {
   void clear() {}
+}
+
+class SettingsButton extends SpriteButtonComponent {
+  SettingsButton({
+    required Sprite sprite,
+    required Vector2 position,
+    required VoidCallback onPressed,
+  }) : super(
+          button: sprite,
+          buttonDown: sprite,
+          position: position,
+          size: Vector2.all(48), // Adjust size of button
+          onPressed: onPressed,
+        );
+
+  static Future<SettingsButton> create(
+    Images images,
+    Vector2 gameSize,
+    VoidCallback onPressed,
+  ) async {
+    final sprite = await Sprite.load('gear.png', images: images);
+    return SettingsButton(
+      sprite: sprite,
+      // 🔧 top-right corner placement
+      position: Vector2(gameSize.x - 60, 20),
+      onPressed: onPressed,
+    );
+  }
 }

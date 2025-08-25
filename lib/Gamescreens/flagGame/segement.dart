@@ -163,25 +163,26 @@ class SegmentComponent extends PositionComponent
 
   late final Paint _paint;
   late final Paint outlinePaint;
+  static const Color emptyColor = Color(0xFFCCCCCC);
 
+Color currentColor;
   Color originalColor = const Color(0xFFCCCCCC); // for restoring after hint
   bool isShowingHint = false;
 
   SegmentComponent({
-    required this.segment,
-    required this.correctColor,
-    required Color initialColor,
-    required this.onColorFill,
-    required this.onTapCallback,
-    this.logoPath,
-  }) {
-    _paint = Paint()..color = initialColor;
-    originalColor = initialColor;
+  required this.segment,
+  required this.correctColor,
+  required Color initialColor,
+  required this.onColorFill,
+  required this.onTapCallback,
+  this.logoPath,
+}) : currentColor = initialColor {
+  _paint = Paint()..color = initialColor;
+  outlinePaint = Paint()
+    ..color = Colors.black
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.0;
 
-    outlinePaint = Paint()
-      ..color = Colors.black
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
 
     // Set size and position
     if (segment.shape == 'rectangle') {
@@ -211,16 +212,15 @@ class SegmentComponent extends PositionComponent
   }
 
   @override
-  void onTapDown(TapDownEvent event) {
-    // ✅ Prevent interaction if time is up or flag is completed
-    if (!gameRef.isInteractive) return;
+void onTapDown(TapDownEvent event) {
+  if (!gameRef.isInteractive) return;
 
-    if (logoPath == null && !isShowingHint) {
-      originalColor = onColorFill(); // store color
-      _paint.color = originalColor;
-      onTapCallback();
-    }
+  if (logoPath == null && !isShowingHint) {
+    currentColor = onColorFill(); // store selected
+    _paint.color = currentColor;
+    onTapCallback();
   }
+}
 
   /// Temporarily show correct color for 2 seconds, then revert to original
   void showHintTemporarily() {
@@ -240,7 +240,7 @@ class SegmentComponent extends PositionComponent
     if (logoPath != null) return true;
     return _paint.color.value == correctColor.value;
   }
-
+   bool get isFilled => _paint.color.value != emptyColor.value;
   @override
   void render(Canvas canvas) {
     super.render(canvas);

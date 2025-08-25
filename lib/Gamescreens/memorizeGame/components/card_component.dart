@@ -10,7 +10,7 @@ class CardComponent extends SpriteComponent with CollisionCallbacks {
   final Sprite cardBackSprite;
   Sprite? imageSprite; // Changed from late to nullable
   bool isShowingImage = false;
-
+  bool animate = true;
   CardComponent({
     required Vector2 position,
     required this.index,
@@ -38,19 +38,24 @@ class CardComponent extends SpriteComponent with CollisionCallbacks {
     ));
   }
 
-  void hideImage() {
+  void hideImage( {bool animate = true}) {
     isShowingImage = false;
-    add(ScaleEffect.to(
-      Vector2(0.0, 1.0),
-      EffectController(duration: 0.5, curve: Curves.easeInOut),
-      onComplete: () {
-        sprite = cardBackSprite;
-        add(ScaleEffect.to(
-          Vector2(1.0, 1.0),
-          EffectController(duration: 0.5, curve: Curves.easeInOut),
-        ));
-      },
-    ));
+    if (!animate) {
+    sprite = cardBackSprite; // directly cover without scaling
+    return;
+  }
+
+  add(ScaleEffect.to(
+    Vector2(0.0, 1.0),
+    EffectController(duration: 0.5, curve: Curves.easeInOut),
+    onComplete: () {
+      sprite = cardBackSprite;
+      add(ScaleEffect.to(
+        Vector2(1.0, 1.0),
+        EffectController(duration: 0.5, curve: Curves.easeInOut),
+      ));
+    },
+  ));
   }
 
   void flipToShow() {

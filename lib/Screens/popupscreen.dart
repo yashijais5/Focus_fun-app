@@ -28,7 +28,7 @@ class PopupScreen extends StatefulWidget {
 }
 
 class _PopupScreenState extends State<PopupScreen> {
-  final List<int> timerOptions = [60, 150, 300, 600]; // seconds
+  final List<int> timerOptions = [60, 15, 30, 40]; // seconds
   late int selectedTimerSec;
   static const platform = MethodChannel("com.adsservice.focusfun");
   final Map<String, String> gameNameMap = {
@@ -115,37 +115,49 @@ class _PopupScreenState extends State<PopupScreen> {
       return false;
     }
   }
+        
+   Future<void> _startLoop() async {
+  final granted = await checkAndRequestPermissions(context);
+  if (!granted) return;
 
-  Future<void> _startLoop() async {
-    final granted = await checkAndRequestPermissions(context);
-    if (!granted) return;
-
-    final chosen = <String>[];
-    if (gameSource == 'Default') {
-      for (int i = 0; i < defaultGames.length; i++) {
-        if (selected[i]) chosen.add(defaultGames[i]);
-      }
-    } else {
-      chosen.addAll(selectedGamesFromPage);
+  // Build the chosen game list
+  final chosen = <String>[];
+  if (gameSource == 'Default') {
+    for (int i = 0; i < defaultGames.length; i++) {
+      if (selected[i]) chosen.add(defaultGames[i]);
     }
-
-    if (chosen.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick at least one game.')),
-      );
-      return;
-    }
-
-    try {
-      await platform.invokeMethod('scheduleGameLoop', {
-        'games': chosen,
-        'intervalSeconds': selectedTimerSec,
-      });
-      await platform.invokeMethod('minimizeApp');
-    } catch (e) {
-      debugPrint("Error calling native scheduleGameLoop: $e");
-    }
+  } else {
+    chosen.addAll(selectedGamesFromPage);
   }
+
+  if (chosen.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Pick at least one game.')),
+    );
+    return;
+  }
+
+  // For now: every game uses same timer; could be expanded for per-game times
+  final durations = List<int>.filled(chosen.length, selectedTimerSec);
+  const pauseSeconds = 15; // pause between games before reopening
+
+  try {
+    await platform.invokeMethod('scheduleGameLoop', {
+      'games': chosen,
+      'durations': durations,
+      'pauseSeconds': pauseSeconds,
+    });
+
+    // Immediately minimize after scheduling
+    await platform.invokeMethod('minimizeApp');
+   
+  } catch (e) {
+    debugPrint("Error calling native scheduleGameLoop: $e");
+  }
+}
+
+
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(

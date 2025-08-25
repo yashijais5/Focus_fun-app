@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '/Routes/route.dart';
 
+
+import 'package:flutter_spinkit/flutter_spinkit.dart';
+
+
 void showLoaderAndNavigateByRoute(BuildContext context, String routeName, {Duration duration = const Duration(milliseconds: 1500)}) {
   final builder = AppRoutes.routes[routeName];
 
@@ -36,15 +40,19 @@ void showLoaderAndNavigateByRoute1(
   final builder = AppRoutes.routes[routeName];
 
   if (builder != null) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      },
-    );
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext dialogContext) {
+      return const Center(
+        child: SpinKitWave(
+          color: Colors.white10, // You can change the color
+          size: 50.0,
+        ),
+      );
+    },
+  );
+
 
     Future.delayed(duration, () {
       Navigator.of(context).pop(); // Remove loader

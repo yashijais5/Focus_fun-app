@@ -1,5 +1,6 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/components/overelay_component.dart';
 import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/popup_screen.dart';
 import 'models/memory_game.dart';
 //import '/Gamescreens/memorizeGame/controllers/loader.dart';
@@ -51,19 +52,42 @@ class _MemorizeGameState extends State<MemorizeGame> {
       debugShowCheckedModeBanner: false,
       home: 
 
-           GameWidget(
-            game: MemoryGame(
-              [currentLevel],
-              onBackToHome,
-              controller,
-
-              
-            ),
-             overlayBuilderMap: {
-    'SettingsOverlay': (context, MemoryGame game) {
-      return SettingsPopup(game: game ,);
-    },}
-          )
+           SafeArea(
+             child: GameWidget(
+              game: MemoryGame(
+                [currentLevel],
+                onBackToHome,
+                controller,
+             
+                
+              ),
+               overlayBuilderMap: {
+                 'SettingsOverlay': (context, MemoryGame game) {
+                   return SettingsPopup(game: game ,);
+                 },
+                 'RightAnswerOverlay': (context, MemoryGame game) => RightAnswerOverlay(
+               onNext: game.onOverlayNext, // go to next target
+             ),
+             
+             'WrongAnswerOverlay': (context, MemoryGame game) => WrongAnswerOverlay(
+               onNext: game.onOverlayNext,       // skip to next target
+               onRetry: game.onOverlayRetry,     // replay round
+             ),
+             
+             'TimesUpOverlay': (context, MemoryGame game) => TimesUpOverlay(
+               onNext: game.onOverlayNext,       // skip to next target
+               onRetry: game.onOverlayRetry,     // replay round
+             ),
+             
+             'FeedbackOverlay': (context, MemoryGame game) => FeedbackOverlay1(
+               score: game.correctCount,         // or pass both correct/wrong if your UI supports it
+               onNext: game.onOverlayNextRound,  // advance to next round
+               onRetry: game.onOverlayRetry,     // replay round
+             ), 
+             
+                 }
+                       ),
+           )
         
       );
     

@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
 import 'package:focus_fun_app/screens/game_selction.dart';
 //import '/screens/tracepath.dart';
 //import 'package:flutter/services.dart';
@@ -56,7 +57,7 @@ class AppRoutes {
   //static const String memorize_game = '/memorize';
   static const String time_screen = '/timer';
   static const String start_screen='/quiz1';
-
+  static const String bubble_game='/bubble';
   static Map<String, WidgetBuilder> routes = {
     
     welcome: (context) => WelcomeScreen(), 
@@ -74,7 +75,7 @@ class AppRoutes {
     signup: (context) => SignupScreen(),
     
     game1_screen: (context) => LoadingScreen(),
-    //memorize_game: (context) => MemorizeGame(),
+    bubble_game: (context) => BubbleGameview(),
     time_screen: (context) => TimerScreen(),
     
   };

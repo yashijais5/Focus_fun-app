@@ -48,12 +48,14 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
   late double circleSize;
   late double circleGap;
   static const int levelsPerSet = 5;
-  static const double navBarHeight = 80.0; // Navbar height in pixels
+  static const double navBarHeight = 70.0; // Navbar height in pixels
+  static const double verticalOffset =
+      20.0; // Added offset to shift elements down
 
   @override
   Future<void> onLoad() async {
     itemGap = 40.0; // Pixel value for item gap
-    progressBarY = 150.0; // Moved up near level indicators
+    progressBarY = 180.0 + verticalOffset; // Shift progress bar down
     circleSize = 32.0; // Pixel value for circle size
     circleGap = 16.0; // Pixel value for circle gap
 
@@ -82,8 +84,14 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
     final background = await loadSprite('background.png');
     final backgroundComponent = SpriteComponent(
       sprite: background,
-      size: size,
-      position: Vector2.zero(),
+      size: Vector2(
+        size.x,
+        size.y - navBarHeight + verticalOffset,
+      ), // Adjust size with offset
+      position: Vector2(
+        0,
+        navBarHeight - verticalOffset,
+      ), // Shift background down
       priority: -1,
     );
     add(backgroundComponent);
@@ -147,7 +155,7 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
     final double itemSize = 80.0; // Pixel value for item size
     final double xPos =
         isLeft ? size.x * 0.25 : (isCenter ? size.x * 0.5 : size.x * 0.75);
-    final double startY = 300.0; // Adjusted upwards to match new layout
+    final double startY = 300.0 + verticalOffset; // Shift items down
     final int itemCount = items.length;
 
     for (int i = 0; i < itemCount; i++) {
@@ -181,7 +189,6 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
     );
 
     if (existingConnectionIndex != -1 && selectedId != null) {
-      //final pair = userConnections[existingConnectionIndex];
       _removeConnection(existingConnectionIndex);
       userConnections.add((id, selectedId!));
       remainingMoves--;
@@ -461,7 +468,7 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
 
     renderLevelIndicators(canvas);
 
-    const double progressWidthMax = 230.0;
+    const double progressWidthMax = 220.0;
     final double progressWidth = (progressWidthMax * (remainingTime / maxTime))
         .clamp(0, progressWidthMax);
     final double centerX = (size.x - progressWidthMax) / 2;
@@ -503,8 +510,8 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
     movesText.layout();
     movesText.paint(
       canvas,
-      const Offset(10.0, 90.0),
-    ); // Below navbar (80px + 10px)
+      Offset(10.0, navBarHeight + verticalOffset),
+    ); // Shift down with offset
 
     for (final line in lineComponents) line.render(canvas);
 
@@ -554,8 +561,10 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
 
   void renderLevelIndicators(Canvas canvas) {
     final double startX =
-        (size.x - ((circleSize + circleGap) * levelsPerSet - circleGap)) / 2;
-    final double levelY = progressBarY + -50.0; // 20px below progress bar
+        (size.x - ((circleSize + circleGap) * levelsPerSet - circleGap)) / 2 -
+        -15;
+    final double levelY =
+        progressBarY + -60.0 + verticalOffset; // Shift down with extra gap
 
     final startLevel = (currentLevelIndex ~/ levelsPerSet) * levelsPerSet;
     final endLevel = math.min(startLevel + levelsPerSet, totalLevels);
@@ -648,7 +657,7 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
     itemGap = 40.0;
-    progressBarY = 155.0;
+    progressBarY = 180.0 + verticalOffset; // Adjust for gap
     circleSize = 32.0;
     circleGap = 16.0;
 

@@ -1,7 +1,9 @@
 
 class GameConstants {
   static const int numberOfCards = 6;
-  static const double cardSize = 80.0;
+  static const double cardSize = 80;
+static const double targetPreviewSize = 120;
+  //static const double cardSize = 80.0;
   static const double spacing = 10.0;
   static const double memorizeDuration = 7.0; // seconds to memorize
   static const double guessDuration = 7.0; // seconds to guess

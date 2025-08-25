@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/app_controller/parent_control.dart';
+//import 'package:focus_fun_app/app_controller/parent_control.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,26 +45,9 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
     );
   }
 
-@override
-void initState() {
-  super.initState();
-  checkIfProfileExists();
-}
 
-Future<void> checkIfProfileExists() async {
-  final prefs = await SharedPreferences.getInstance();
-  final name = prefs.getString('name') ?? '';
-  final email = prefs.getString('email') ?? '';
-  final childName = prefs.getString('childName') ?? '';
-  final age = prefs.getString('age') ?? '';
 
-  if (name.isNotEmpty && email.isNotEmpty && childName.isNotEmpty && age.isNotEmpty) {
-    // Navigate to profile if all fields are already set
-    Future.microtask(() {
-      Navigator.push(context, MaterialPageRoute(builder:(context)=>ProfilePage() ));
-    });
-  }
-}
+
 
 
   Future<void> _pickDate() async {
@@ -96,30 +79,30 @@ Future<void> checkIfProfileExists() async {
           ),
         
 
-             Align(
-               child: Positioned(
-                           top: 10.0, // Adjust these values for desired padding
-                           right: 10.0, // Adjust these values for desired padding
-                           child: SafeArea( // Wrap with SafeArea to avoid system UI overlap
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Your button's action goes here
-                    Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
-                    print('Skip button pressed!');
-                    // Example: Navigator.of(context).pushReplacementNamed('/home');
-                  },
-                  child: const Text(
-                    'Parent Control', // Your button text
-                    style: TextStyle(
-                      color: Colors.orange, // Choose a color that stands out
-                      fontSize: 16.0,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                           ),
-                         ),
-             ),
+            //  Align(
+            //    child: Positioned(
+            //                top: 10.0, // Adjust these values for desired padding
+            //                right: 10.0, // Adjust these values for desired padding
+            //                child: SafeArea( // Wrap with SafeArea to avoid system UI overlap
+            //     child: ElevatedButton(
+            //       onPressed: () {
+            //         // Your button's action goes here
+            //         Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
+            //         print('Skip button pressed!');
+            //         // Example: Navigator.of(context).pushReplacementNamed('/home');
+            //       },
+            //       child: const Text(
+            //         'Parent Control', // Your button text
+            //         style: TextStyle(
+            //           color: Colors.orange, // Choose a color that stands out
+            //           fontSize: 16.0,
+            //           fontWeight: FontWeight.bold,
+            //         ),
+            //       ),
+            //     ),
+            //                ),
+            //              ),
+            //  ),
           SafeArea(
 
 
@@ -131,7 +114,7 @@ Future<void> checkIfProfileExists() async {
                   SizedBox(height: 10),
                   Center(
                     child: Text(
-                      'Create Profile',
+                      'Edit Profile',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -281,7 +264,7 @@ Future<void> checkIfProfileExists() async {
                             onPressed: saveData,
                             child: Center(
                               child: Text(
-                                'Submit',
+                                'Edit',
                                 style: TextStyle(
                                   fontSize: 18,
                                   color: Colors.yellow[100],
@@ -335,7 +318,7 @@ Future<void> checkIfProfileExists() async {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(0),
                                   child: Image.asset(
-                                    'assets/images/img9.png',
+                                    'assets/images/home_off.png',
                                     width: 24,
                                     height: 24,
                                     fit: BoxFit.cover,
@@ -345,7 +328,7 @@ Future<void> checkIfProfileExists() async {
                               Text(
                                 'Home',
                                 style: GoogleFonts.poppins(
-                                  color: Color(0xFF4B39EF),
+                                  color: Color(0xFFA9ABAD),
                                   letterSpacing: 0.0,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,
@@ -460,7 +443,7 @@ Future<void> checkIfProfileExists() async {
                         onTap: () {
                           showLoaderAndNavigateByRoute(
                             context,
-                            AppRoutes.createProfile,
+                            AppRoutes.profile,
                           );
                         },
                         child: Container(
@@ -481,7 +464,7 @@ Future<void> checkIfProfileExists() async {
                                   borderRadius: BorderRadius.circular(0),
                                   child:Icon(
                                     Icons.person,
-                                    color: Color.fromARGB(255, 152, 153, 155),
+                                    color: Color.fromARGB(255, 31, 12, 196),
                                     size: 24,
                                   ),
                                   // child: Image.network(
@@ -496,7 +479,7 @@ Future<void> checkIfProfileExists() async {
                                 'Profile',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
-                                  color: Color(0xFFA9ABAD),
+                                  color: Color.fromARGB(255, 10, 13, 190),
                                   letterSpacing: 0.0,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,

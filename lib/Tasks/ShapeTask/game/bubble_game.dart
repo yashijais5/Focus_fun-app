@@ -1,4 +1,5 @@
 import 'dart:math';
+//import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
@@ -7,220 +8,238 @@ import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flame/particles.dart';
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/Screens/homepage.dart';
-import 'package:focus_fun_app/screens/timer_screen.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'bubble_component.dart';
 import 'level_manager.dart';
 import '../models/level_model.dart';
 
-class BubbleGame extends FlameGame with TapCallbacks  {
+
+
+
+
+class BubbleGame extends FlameGame with TapCallbacks {
+  // --- config ---
+  static const int _winScore = 20; // ✅ win at 20 points
+
   late LevelModel currentLevel;
   final VoidCallback onback;
-  BubbleGame(this.onback);
-  int score = 0;
-  int timeLeft = 30;
 
-  late TextComponent instructionText;
-  late TextComponent scoreText;
-  late TextComponent timerText;
+  BubbleGame(this.onback);
+
+  int score = 0;
+  int timeLeft = 10;
+  int lives = 3;
+
+  late TextComponent hintLabel;
+  late TextComponent scoreLabel;
+  late TextComponent livesLabel;
+  late TextComponent timerLabel;
+
   late Timer countdownTimer;
-  
   late SpriteComponent background;
- 
+
   @override
   Future<void> onLoad() async {
-    // Set your background
-     final double height = 60;
-
-     final Vector2 barSize = Vector2( size.x, height);
-
-     final textTitleSprite = await loadSprite('bubble_title.png');
-
-// Centered position in the white bar
-final centerX = (size.x / 2) - 64; // assuming image width is 128
-final centerY = 10.0; // same vertical padding as buttons
-
-final textTitle = SpriteComponent(
-  sprite: textTitleSprite,
-  position: Vector2(centerX, centerY),
-  size: Vector2(128, 50), // adjust this to match your image size
-  priority: 2,
-);
-
-// Add the title image
-add(textTitle);
-
-    // Simulated gradient using two rectangles
-    // final backgroundTop = RectangleComponent(
-    //   size: barSize,
-    //   position: Vector2.zero(),
-    //   paint: Paint()..color = const Color(0xFFF9F9F9),
-    //   priority: 1,
-    // );
-
-    // final bottomShadow = RectangleComponent(
-    //   size: Vector2(barSize.x, 4),
-    //   position: Vector2(0, height),
-    //   paint: Paint()..color = Colors.black.withOpacity(0.1),
-    //   priority: 0,
-    // );
-
-    // addAll([backgroundTop, bottomShadow]);
-
-    // Load icon sprites
-    final backSprite = await loadSprite('arrow_back.png');
-    final resetSprite = await loadSprite('reset.png');
-
-    // Back button
-   final  backButton = ButtonComponent(
-    button: TappableSprite(sprite: backSprite, size:Vector2(32, 32), 
-    onPressed: () async{
-            print('Back button tapped');
-            onback();
-            // Handle navigation (or pause and pop screen externally)
-       
-          },
-    
-    ),
-      
-      
-      position: Vector2(10, 14), // Padding
-      priority: 2,
-      size: Vector2(32, 32),
-          
-        );
-      
-   
-
-    // Reset button
-   final resetButton = ButtonComponent(
-
-
-    button: TappableSprite(sprite: resetSprite, size: Vector2(32, 32),
-    onPressed: () async {
-    print("Reset button tapped");
-     opensettings();
-      
-    //progressController.resetProgress();
-  
-    // onBackToHome();
-    // await  loadCurrentGame();
-    // resetGame();
-  },
-    
-    ),
- 
-  position: Vector2(size.x - 42, 14),
-  size: Vector2(32, 32),
-  priority: 2,
-  
-  
-);
- add(backButton);
-add(resetButton);
-  
-    await loadSprite('cheer_monkey.png');
-    final bgSprite = await loadSprite('bubble_back.png'); // ✅ Use your light background image
+    final bgSprite = await loadSprite('bubble_back.png');
     background = SpriteComponent(
       sprite: bgSprite,
       size: size,
       anchor: Anchor.topLeft,
+      priority: 0,
     );
     add(background);
+
+    // Title centered top
+    final title = await loadSprite('bubble_title.png');
+    add(SpriteComponent(
+      sprite: title,
+      position: Vector2(size.x / 2, 10),
+      size: Vector2(180, 60),
+      anchor: Anchor.topCenter,
+      priority: 2,
+    ));
+
+    // Back & Settings
+    final backSprite = await loadSprite('arrow_back.png');
+    final resetSprite = await loadSprite('setting.png');
+    add(ButtonComponent(
+      position: Vector2(14, 14),
+      size: Vector2(36, 36),
+      priority: 3,
+      button: TappableSprite(
+        sprite: backSprite,
+        size: Vector2(36, 36),
+        onPressed: () => onback(),
+      ),
+    ));
+    add(ButtonComponent(
+      position: Vector2(size.x - 14, 14),
+      anchor: Anchor.topRight,
+      size: Vector2(36, 36),
+      priority: 3,
+      button: TappableSprite(
+        sprite: resetSprite,
+        size: Vector2(36, 36),
+        onPressed: () => opensettings(),
+      ),
+    ));
+
+    // --- HUD: text-only, placed just under the title ---
+    final hudTop = 70.0;
+    final hintSprite = await loadSprite('hint.png'); // add your hint icon
+add(ButtonComponent(
+  position: Vector2(size.x / 2, hudTop + 40), // under title, center
+  size: Vector2(40, 40),
+  anchor: Anchor.topCenter,
+  priority: 30,
+  button: TappableSprite(
+    sprite: hintSprite,
+    size: Vector2(40, 40),
+    onPressed: () {
+      pauseEngine();
+      overlays.add('HintOverlay');
+    },
+  ),
+));
+    hintLabel = TextComponent(
+      text: "Instruction: …",
+      anchor: Anchor.topCenter,
+      position: Vector2(size.x / 2, hudTop),
+      priority: 20,
+      textRenderer: TextPaint(
+        style: GoogleFonts.fredoka(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.deepPurple.shade900,
+          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+        ),
+      ),
+    );
+    add(hintLabel);
+
+    // Score - left
+    scoreLabel = TextComponent(
+      text: "⭐ Score: 0",
+      anchor: Anchor.topLeft,
+      position: Vector2(16, hudTop + 40),
+      priority: 20,
+      textRenderer: TextPaint(
+        style: GoogleFonts.chewy(
+          fontSize: 16,
+          color: Colors.orange.shade900,
+          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+        ),
+      ),
+    );
+    add(scoreLabel);
+
+    // Lives - left (below score) — shows three heart icons
+    livesLabel = TextComponent(
+      text: _hearts(3), // ✅ "❤️❤️❤️"
+      anchor: Anchor.topLeft,
+      position: Vector2(16, hudTop + 72),
+      priority: 20,
+      textRenderer: TextPaint(
+        style: GoogleFonts.comicNeue(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: Colors.red.shade800,
+          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+        ),
+      ),
+    );
+    add(livesLabel);
+
+    // Timer - right, aligned with score
+    timerLabel = TextComponent(
+      text: "⏰ 10s",
+      anchor: Anchor.topRight,
+      position: Vector2(size.x - 16, hudTop + 40),
+      priority: 20,
+      textRenderer: TextPaint(
+        style: GoogleFonts.fredoka(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: Colors.blue.shade900,
+          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+        ),
+      ),
+    );
+    add(timerLabel);
 
     await LevelManager.loadLevels();
     startLevel();
   }
 
   void startLevel() {
+    for (final b in children.query<BubbleComponent>()) {
+      b.removeFromParent();
+    }
+    
     score = 0;
-    timeLeft = 30;
-    countdownTimer = Timer(1, onTick: _tickTimer, repeat: true)..start();
+    timeLeft = 10;
+    lives = 3;
 
+    countdownTimer = Timer(1, onTick: _tickTimer, repeat: true)..start();
     currentLevel = LevelManager.getRandomLevel();
 
-    // 📝 Add instruction
-    instructionText = TextComponent(
-      text: currentLevel.instruction,
-      position: Vector2(10, 60),
-      priority: 10,
-      textRenderer: TextPaint(
-        style:  TextStyle(
-          fontSize: 20,
-          color: const Color.fromARGB(255, 183, 139, 58), // ✅ Kid-friendly color
-          fontWeight: FontWeight.w900,
-          fontFamily: GoogleFonts.comicNeue().fontFamily, // ✅ Use a playful font like 'ComicNeue'
-        ),
-      ),
+    hintLabel.text = "Instruction: ${currentLevel.instruction}";
+    scoreLabel.text = '⭐ Score: $score';
+    livesLabel.text = _hearts(lives); // ✅ show three hearts
+    timerLabel.text = '⏰ ${timeLeft}s';
+
+    // little bounce for hint
+    hintLabel.scale = Vector2.all(0.85);
+    hintLabel.add(
+      ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.3, curve: Curves.easeOutBack)),
     );
 
-    // ✅ Score text
-    scoreText = TextComponent(
-      text: 'Score: $score',
-      position: Vector2(20, 90),
-      priority: 10,
-      textRenderer: TextPaint(
-        style: const TextStyle(
-          fontSize: 22,
-          color: Colors.indigo,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-
-    // ✅ Timer text
-    timerText = TextComponent(
-       text: 'Time: $timeLeft',
-      position: Vector2(size.x - 170, 20),
-      priority: 10,
-      textRenderer: TextPaint(
-        style: const TextStyle(
-          fontSize: 5,
-          color: Colors.redAccent,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-
-    addAll([instructionText, scoreText, timerText]);
     spawnBubbles();
   }
-  void opensettings(){
-    
-    overlays.add('SettingsOverlay'); 
-    pauseEngine();
-  }
+
   void spawnBubbles() {
     final rand = Random();
-    final used = <int>{};
-    for (int i = 0; i < 8; i++) {
-      int value;
-      do {
-        value = rand.nextInt(50);
-      } while (used.contains(value));
-      used.add(value);
 
-      final bubble = BubbleComponent(
-        number: value,
-        isCorrect: currentLevel.checkAnswer(value),
-        position: Vector2(
-          4 + rand.nextDouble() * (size.x - 8 - 100), // ✅ Maintain 4–5px margin
-          4 + rand.nextDouble() * (size.y - 8 - 150) + 100,
-        ),
-      );
-      add(bubble);
+    if (currentLevel.type == "number") {
+      final used = <int>{};
+      for (int i = 0; i < 8; i++) {
+        int value;
+        do {
+          value = rand.nextInt(100);
+        } while (used.contains(value));
+        used.add(value);
+
+        final isCorrect = currentLevel.checkAnswer(value);
+        add(BubbleComponent(
+          number: value,
+          isCorrect: isCorrect,
+          position: Vector2(
+            40 + rand.nextDouble() * (size.x - 100),
+            150 + rand.nextDouble() * (size.y - 200),
+          ),
+        ));
+      }
+    } else if (currentLevel.type == "image") {
+      final images = currentLevel.images ?? [];
+      for (final img in images) {
+        final isCorrect = currentLevel.checkImage(img);
+        add(BubbleComponent(
+          imagePath: img,
+          isCorrect: isCorrect,
+          position: Vector2(
+            40 + rand.nextDouble() * (size.x - 100),
+            150 + rand.nextDouble() * (size.y - 200),
+          ),
+        ));
+      }
     }
   }
 
   void _tickTimer() {
     timeLeft--;
-    timerText.text = timeLeft.toString();
-    if (timeLeft <= 0) {
-      countdownTimer.stop();
-      overlays.add('LevelUp');
-      pauseEngine();
-    }
+    timerLabel.text = '⏰ ${timeLeft}s';
+    if (timeLeft <= 0) gameOver();
   }
 
   @override
@@ -229,60 +248,91 @@ add(resetButton);
     countdownTimer.update(dt);
   }
 
-  void increaseScore() {
+  void correctAnswer(BubbleComponent bubble) {
     score += 10;
-    scoreText.text = 'Score: $score';
+    scoreLabel.text = '⭐ Score: $score';
+    timeLeft += 1;
+    timerLabel.text = '⏰ ${timeLeft}s';
+
+    // feedback anim
+    scoreLabel.add(
+      SequenceEffect([
+        ScaleEffect.to(Vector2.all(1.2), EffectController(duration: 0.12)),
+        ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.12)),
+      ]),
+    );
+
+    showConfettiAt(bubble.position);
+    bubble.removeFromParent();
+
+    
+    if (score >= _winScore) {
+      gameWin();
+    }
+    if(score==10 && currentLevel.type=='image'){
+      gameWin();
+    }
   }
 
-  void nextLevel() {
-    children.whereType<Component>().forEach((c) => c.removeFromParent());
-    currentLevel = LevelManager.getRandomLevel();
-    startLevel();
-    resumeEngine();
+  void wrongAnswer(BubbleComponent bubble) {
+    lives = (lives - 1).clamp(0, 3);
+    livesLabel.text = _hearts(lives); // ✅ update visual hearts (e.g., "❤️❤️")
+
+    // hit feedback
+    livesLabel.add(
+      SequenceEffect([
+        ScaleEffect.to(Vector2.all(0.85), EffectController(duration: 0.1)),
+        ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.15)),
+      ]),
+    );
+
+    if (lives <= 0) gameOver();
   }
 
-  void spawnCheeringMonkey(Vector2 position) {
-  final monkey = SpriteComponent()
-    ..sprite = Sprite(images.fromCache('cheer_monkey.png'))
-    ..size = Vector2(50, 50)
-    ..anchor = Anchor.center
-    ..position = position;
+  void gameOver() {
+    countdownTimer.stop();
+    pauseEngine();
+    overlays.add('GameOverOverlay');
+  }
 
-  add(monkey);
+  void gameWin() {
+    countdownTimer.stop();
+    pauseEngine();
+    overlays.add('WinOverlay');
+  }
 
-  monkey.addAll([
-    ScaleEffect.to(Vector2.all(1.5), EffectController(duration: 0.3)),
-    OpacityEffect.to(0, EffectController(duration: 0.6), onComplete: () {
-      monkey.removeFromParent();
-    }),
-  ]);
-}
-
-
+  void opensettings() {
+    overlays.add('SettingsOverlay');
+    pauseEngine();
+  }
 
   void showConfettiAt(Vector2 position) {
-  final particle = ParticleSystemComponent(
-    position: position,
-    particle: Particle.generate(
-      count: 20,
-      lifespan: 0.5,
-      generator: (i) => AcceleratedParticle(
-        acceleration: Vector2(0, 600),
-        speed: (Vector2.random() - Vector2.random()) * 200,
-        position: Vector2.zero(),
-        child: CircleParticle(
-          radius: 2,
-          paint: Paint()
-            ..color = Colors.primaries[i % Colors.primaries.length],
+    final particle = ParticleSystemComponent(
+      position: position,
+      priority: 20,
+      particle: Particle.generate(
+        count: 24,
+        lifespan: 0.6,
+        generator: (i) => AcceleratedParticle(
+          acceleration: Vector2(0, 650),
+          speed: (Vector2.random() - Vector2.random()) * 220,
+          position: Vector2.zero(),
+          child: CircleParticle(
+            radius: 2.2,
+            paint: Paint()..color = Colors.primaries[i % Colors.primaries.length],
+          ),
         ),
       ),
-    ),
-  );
-  add(particle);
+    );
+    add(particle);
+  }
+
+  // --- helpers ---
+  String _hearts(int n) => List.filled(n, '❤️').join();
 }
 
-  
-}
+
+
 class TappableSprite extends SpriteComponent with TapCallbacks {
    final VoidCallback onPressed;
 

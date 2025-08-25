@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:focus_fun_app/Tasks/DragTask/seprate_shape_task.dart';
 import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
 import 'package:focus_fun_app/screens/tracepath.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Routes/loader.dart';
 import '../Routes/route.dart';
@@ -19,7 +20,7 @@ import 'package:focus_fun_app/screens/dummy_payment.dart';
 import 'package:focus_fun_app/screens/program.dart';
 //import 'package:focus_fun_app/Gamescreens/puzzleGame/level_data.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 class GameSelectionPage extends StatefulWidget {
   @override
   _GameSelectionPageState createState() => _GameSelectionPageState();
@@ -28,17 +29,131 @@ class GameSelectionPage extends StatefulWidget {
 class _GameSelectionPageState extends State<GameSelectionPage> {
   late List<Level> levels = [];
    late List<GameLevel> glevel=[];
+  final GlobalKey _chooseGameKey = GlobalKey();
+final GlobalKey _chooseTaskKey = GlobalKey();
+final GlobalKey _startNowKey = GlobalKey();
+final ScrollController _scrollController = ScrollController();
+   List<TargetFocus> targets = [];
 
+   @override
+void dispose() {
+  _scrollController.dispose();
+  super.dispose();
+}
    @override
   void initState()  {
     super.initState();
       loadLevels();
      
       loadLevelsFromJson();
+       WidgetsBinding.instance.addPostFrameCallback((_) {
+    _initTargets();
+   _checkAndShowTutorial();
+  });
      
+  }
+   
+
+    Future<void> _checkAndShowTutorial() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool seenTutorial = prefs.getBool('seenGameSelectionTutorial') ?? false;
+
+    if (!seenTutorial) {
+      _showTutorial();
+      await prefs.setBool('seenGameSelectionTutorial', true);
+    }
   }
 
 
+  void _initTargets() {
+  targets = [
+    TargetFocus(
+      identify: "ChooseGame",
+      keyTarget: _chooseGameKey,
+      shape: ShapeLightFocus.RRect,
+      radius: 8,
+      contents: [
+        TargetContent(
+          align: ContentAlign.bottom,
+          child: Text(
+            "Here you can choose a game. Swipe to see more!",
+            style: TextStyle(color: Colors.white, fontSize: 18),
+          ),
+        ),
+      ],
+    ),
+    TargetFocus(
+      identify: "ChooseTask",
+      keyTarget: _chooseTaskKey,
+      shape: ShapeLightFocus.RRect,
+      contents: [
+        TargetContent(
+          align: ContentAlign.top,
+          child: Text(
+            "Pick a task to complete with your game.",
+            style: TextStyle(color: Colors.white, fontSize: 18),
+          ),
+        ),
+      ],
+    ),
+    TargetFocus(
+      identify: "StartNow",
+      keyTarget: _startNowKey,
+      shape: ShapeLightFocus.RRect,
+      contents: [
+        TargetContent(
+          align: ContentAlign.top,
+          child: Text(
+            "Once ready, tap Start Now to begin playing!",
+            style: TextStyle(color: Colors.white, fontSize: 18),
+          ),
+        ),
+      ],
+    ),
+  ];
+}
+
+void _showTutorial() {
+  TutorialCoachMark(
+   
+    targets: targets,
+    colorShadow: Colors.black,
+    textSkip: "SKIP",
+    paddingFocus: 10,
+    opacityShadow: 0.8,
+
+       onClickTarget: (target) async {
+      // 👇 Auto-scroll between tutorial steps
+      if (target.identify == "ChooseTask") {
+        // make sure task section is visible
+        await _scrollToKey(_chooseTaskKey);
+      } else if (target.identify == "StartNow") {
+        // scroll down to button
+        await _scrollToKey(_startNowKey);
+      }
+    },
+    onFinish: () {
+      print("Tutorial finished");
+    },
+    onSkip: () {
+      print("Tutorial skipped");
+      return true;
+    },
+  ).show(context: context);
+}
+Future<void> _scrollToKey(GlobalKey key) async {
+  final context = key.currentContext;
+  if (context != null) {
+    final box = context.findRenderObject() as RenderBox;
+    final position = box.localToGlobal(Offset.zero, ancestor: null).dy;
+
+    await _scrollController.animateTo(
+      position + _scrollController.offset - 100, // offset so it’s not hidden under AppBar
+      duration: Duration(milliseconds: 600),
+      curve: Curves.easeInOut,
+    );
+  }
+}
      Future<void> loadLevelsFromJson() async {
   final jsonStr = await rootBundle.loadString('assets/rounds.json');
 
@@ -259,583 +374,576 @@ class _GameSelectionPageState extends State<GameSelectionPage> {
    
     return Scaffold(
       backgroundColor: Colors.lightBlue.shade50,
-      // appBar: AppBar(
-      //   title: Text("🎮 Kids Game Zone"),
-      //   backgroundColor: Colors.purple.shade400,
-      //   centerTitle: true,
-      //   elevation: 5,
-      // ),
-      body: Stack(
-
-
-        children: [
-
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/game_backgrond.png', // replace with your image path
-              fit: BoxFit.cover,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-            "🎯 Selected Game & Task",
-            style:  GoogleFonts.bangers(
-      fontSize: 28,
-      color: Colors.white,
-    ),
-          //   style: TextStyle(
-          //     fontSize: 22,
-          //     fontWeight: FontWeight.bold,
-          //     fontFamily: GoogleFonts.bubblegumSans().fontFamily, // or use GoogleFonts.bubblegumSans().fontFamily
-          //     color: Colors.purple.shade700,
-          //     letterSpacing: 1.5,
-          //     shadows: [
-          // Shadow(
-          //   blurRadius: 3,
-          //   color: Colors.black26,
-          //   offset: Offset(2, 2),
-          // ),
-          //     ],
-          //   ),
-          ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 6)],
-                    ),
-                    child: selectedGames.isEmpty && selectedTask == null
-                        ? Center(child: Text("Select your game & task"))
-                        : GridView.count(
-                            shrinkWrap: true,
-                            physics: NeverScrollableScrollPhysics(),
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 2,
-                           children: [
-            // For each selected game, show 3 buttons with different styles
-           ...selectedGames.expand((game) {
-            final gameData = games.firstWhere((g) => g['name'] == game, orElse: () => {});
-            final imageUrl = gameData['image'];
-          
-            return   [
-              GameButton(
-          text: game,
-          image: imageUrl.toString(),
-          colors: [Colors.greenAccent, Colors.teal],
-          onTap:(){},
-              )
-            ];
-          }),
-          if (selectedTask != null) ...[
-            () {
-              final taskData = tasks.firstWhere((t) => t['name'] == selectedTask, orElse: () => {});
-              final taskImage = taskData['image'];
-          
-              return GameButton(
-          text: selectedTask!,
-          image: taskImage.toString(),
-          colors: [Color(0xFF0099FF), Color(0xFFFFD622)],
-          onTap:(){},
-              );
-            }(),
-          ],
-          
-          ],
-                          ),
-                  ),
-                  const SizedBox(height: 30),
-                  Text("🕹️ Choose Game", style:  GoogleFonts.bangers(
-      fontSize: 20,
-      fontWeight: FontWeight.bold,
-      color: Colors.white,
-    )),
-          SizedBox(
-  height: MediaQuery.of(context).size.height * 0.42, // Responsive height
-  child: PageView.builder(
-    itemCount: gamePages.length,
-    controller: PageController(viewportFraction: 0.95),
-    scrollDirection: Axis.horizontal,
-    itemBuilder: (context, index) {
-      final pageGames = gamePages[index];
-
-      return Padding(
-        padding: const EdgeInsets.all(6.0),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF00C9FF), Color(0xFF92FE9D)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 6,
-                offset: Offset(2, 4),
-              ),
-            ],
-          ),
-          child: Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 8,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final screenWidth = MediaQuery.of(context).size.width;
-
-                  // Adapt aspect ratio based on screen width
-                  double aspectRatio;
-                  if (screenWidth <= 375) {
-                    aspectRatio = 1.4;
-                  } else if (screenWidth <= 430) {
-                    aspectRatio = 1.9;
-                  } else {
-                    aspectRatio = 2.1;
-                  }
-
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: aspectRatio,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: pageGames.map((game) {
-                      final isUnlocked = unlockedGames.contains(game['name']);
-                      return buildGameCard(game, isUnlocked, context);
-                    }).toList(),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  ),
-),
-
-
-                  const SizedBox(height: 30),
-                  Text(" Choose Task", style:  GoogleFonts.bangers(
-      fontSize: 20,
-      fontWeight: FontWeight.bold,
-      color: Colors.white,
-    )),
-                  const SizedBox(height: 12),
-         SizedBox(
-  height: 100,
-  child: LayoutBuilder(
-    builder: (context, constraints) {
-      
-
      
-   
-
-      // Group tasks in sets of 2 for pagination
-      final pages = <List<Map<String, String>>>[];
-      for (var i = 0; i < tasks.length; i += 2) {
-        pages.add(tasks.sublist(i, i + 2 > tasks.length ? tasks.length : i + 2));
-      }
-
-      return PageView.builder(
-        itemCount: pages.length,
-        controller: PageController(viewportFraction: 0.95),
-        scrollDirection: Axis.horizontal,
-        itemBuilder: (context, index) {
-          final pageTasks = pages[index];
-
-          return Container(
+      body: SafeArea(
+        child: Stack(
+          children: [
+        
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/game_backgrond.png', // replace with your image path
+                fit: BoxFit.cover,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: SingleChildScrollView(
+                controller: _scrollController, 
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+              "🎯 Selected Game & Task",
+              style:  GoogleFonts.bangers(
+        fontSize: 28,
+        color: Colors.white,
+            ),
+           
+            ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 6)],
+                      ),
+                      child: selectedGames.isEmpty && selectedTask == null
+                          ? Center(child: Text("Select your game & task"))
+                          : GridView.count(
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 2,
+                             children: [
+              // For each selected game, show 3 buttons with different styles
+             ...selectedGames.expand((game) {
+              final gameData = games.firstWhere((g) => g['name'] == game, orElse: () => {});
+              final imageUrl = gameData['image'];
+            
+              return   [
+                GameButton(
+            text: game,
+            image: imageUrl.toString(),
+            colors: [Colors.greenAccent, Colors.teal],
+            onTap:(){},
+                )
+              ];
+            }),
+            if (selectedTask != null) ...[
+              () {
+                final taskData = tasks.firstWhere((t) => t['name'] == selectedTask, orElse: () => {});
+                final taskImage = taskData['image'];
+            
+                return GameButton(
+            text: selectedTask!,
+            image: taskImage.toString(),
+            colors: [Color(0xFF0099FF), Color(0xFFFFD622)],
+            onTap:(){},
+                );
+              }(),
+            ],
+            
+            ],
+                            ),
+                    ),
+                    const SizedBox(height: 30),
+                    Text("🕹️ Choose Game", 
+                     
+                    style:  GoogleFonts.bangers(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+            )),
+            SizedBox(
+          height: MediaQuery.of(context).size.height * 0.42, // Responsive height
+          child: PageView.builder(
+       
+            itemCount: gamePages.length,
+            controller: PageController(viewportFraction: 0.95),
+            scrollDirection: Axis.horizontal,
+            itemBuilder: (context, index) {
+        final pageGames = gamePages[index];
+        
+        return Padding(
+          padding: const EdgeInsets.all(6.0),
+          child: Container(
+          
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFf6d365), Color(0xFFfda085)],
+              gradient: const LinearGradient(
+                colors: [Color(0xFF00C9FF), Color(0xFF92FE9D)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                   color: Colors.black26,
                   blurRadius: 6,
                   offset: Offset(2, 4),
-                )
+                ),
               ],
             ),
             child: Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              elevation: 6,
+               key: index == 0 ? _chooseGameKey : null,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              elevation: 8,
               child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  children: pageTasks.map((task) {
-    final isSelected = selectedTask == task;
-
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-        child: GestureDetector(
-          onTap: () =>_selectTask(task['name']!) ,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isSelected
-                    ? [Colors.orangeAccent, Colors.deepOrange]
-                    : [Color(0xFFb9fbc0), Color(0xFF70d6ff)],
+                padding: const EdgeInsets.all(8),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final screenWidth = MediaQuery.of(context).size.width;
+        
+                    // Adapt aspect ratio based on screen width
+                    double aspectRatio;
+                    if (screenWidth <= 375) {
+                      aspectRatio = 1.4;
+                    } else if (screenWidth <= 430) {
+                      aspectRatio = 1.9;
+                    } else {
+                      aspectRatio = 2.1;
+                    }
+        
+                    return GridView.count(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: aspectRatio,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: pageGames.map((game) {
+                        final isUnlocked = unlockedGames.contains(game['name']);
+                        return buildGameCard(game, isUnlocked, context);
+                      }).toList(),
+                    );
+                  },
+                ),
               ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.amber.shade200,
-                  blurRadius: 3,
-                  offset: Offset(2, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                  child: Image.network(
-                    task['image']!,
-                    height:40,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: InkWell(
-                    onTap: () => navigateToGame(context, task['name']!),
-                    child: Text(
-                      task['name']!,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Comic Sans MS',
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
+        );
+            },
+          ),
         ),
-      ),
-    );
-  }).toList(),
-)
+        
+        
+                    const SizedBox(height: 30),
+                    Text(" Choose Task",
+                     
+                     style:  GoogleFonts.bangers(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+            )),
+                    const SizedBox(height: 12),
+           SizedBox(
+          height: 100,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+        
+        
+             
+           
+        
+        // Group tasks in sets of 2 for pagination
+        final pages = <List<Map<String, String>>>[];
+        for (var i = 0; i < tasks.length; i += 2) {
+          pages.add(tasks.sublist(i, i + 2 > tasks.length ? tasks.length : i + 2));
+        }
+        
+        return PageView.builder(
+          
+          itemCount: pages.length,
+          controller: PageController(viewportFraction: 0.95),
+          scrollDirection: Axis.horizontal,
+          itemBuilder: (context, index) {
+            final pageTasks = pages[index];
+        
+            return Container(
+              
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFf6d365), Color(0xFFfda085)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 6,
+                    offset: Offset(2, 4),
+                  )
+                ],
               ),
-            ),
-          );
-        },
-      );
-    },
-  ),
-),
-
-
-                  const SizedBox(height: 10),
+              child: Card(
+                 key: index == 0 ? _chooseTaskKey : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 6,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: pageTasks.map((task) {
+            final isSelected = selectedTask == task;
+        
+            return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          child: GestureDetector(
+            onTap: () =>_selectTask(task['name']!) ,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: isSelected
+                      ? [Colors.orangeAccent, Colors.deepOrange]
+                      : [Color(0xFFb9fbc0), Color(0xFF70d6ff)],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.amber.shade200,
+                    blurRadius: 3,
+                    offset: Offset(2, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                    child: Image.network(
+                      task['image']!,
+                      height:40,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 12, left:12, right:12, bottom:70),
-                    child: Center(
-                      child: ElevatedButton(
-                        
-                        onPressed: () {
-                          if (selectedGames.isNotEmpty && selectedTask != null) {
-                             Navigator.pop(context, {
-      'selectedGames': selectedGames,
-      'selectedTask': selectedTask,
-    });
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text("Game(s): ${selectedGames.join(', ')} & Task: $selectedTask"),
-                            ));
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text("Please select at least one game and one task"),
-                            ));
-                          }
-                        },
-                        style:  ElevatedButton.styleFrom(
-                       
-                          
-                          elevation: 4,
-                          padding: EdgeInsets.symmetric(horizontal: 50,vertical: 10 ,),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.purple.withOpacity(0.4),
-                        ).copyWith(
-                          backgroundColor: MaterialStateProperty.resolveWith<Color>(
-                            (Set<MaterialState> states) => Colors.transparent,
-                          ),
-                        ),
-                        child: Ink(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF7C4DFF), // Deep Purple
-                                Color(0xFFFF4081), // Pink Accents
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Container(
-                            height: 50,
-                            alignment: Alignment.center,
-                            child: Text(
-                              'Start Now',
-                              style: GoogleFonts.fredoka(
-                                fontSize: 18,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
+                    padding: const EdgeInsets.all(4.0),
+                    child: InkWell(
+                      onTap: () => navigateToGame(context, task['name']!),
+                      child: Text(
+                        task['name']!,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Comic Sans MS',
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
                 ],
               ),
             ),
           ),
-          Align(
-            alignment: AlignmentDirectional(0, 1),
-            child: SafeArea(
-              child: Container(
-                width: double.infinity,
-                height: 70,
-                decoration: BoxDecoration(
-                  color: Color(0xFFF1F4F8),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(0),
-                    bottomRight: Radius.circular(0),
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
+        ),
+            );
+          }).toList(),
+        )
                 ),
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(context, AppRoutes.home);
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 3),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img9.png',
-                                    width: 20,
-                                    height: 20,
-                                    fit: BoxFit.cover,
-                                  ),
+              ),
+            );
+          },
+        );
+            },
+          ),
+        ),
+        
+        
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, left:12, right:12, bottom:70),
+                      child: Center(
+                        child: ElevatedButton(
+                          key: _startNowKey,
+                          onPressed: () {
+                            if (selectedGames.isNotEmpty && selectedTask != null) {
+                               Navigator.pop(context, {
+        'selectedGames': selectedGames,
+        'selectedTask': selectedTask,
+            });
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text("Game(s): ${selectedGames.join(', ')} & Task: $selectedTask"),
+                              ));
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text("Please select at least one game and one task"),
+                              ));
+                            }
+                          },
+                          style:  ElevatedButton.styleFrom(
+                         
+                            
+                            elevation: 4,
+                            padding: EdgeInsets.symmetric(horizontal: 50,vertical: 10 ,),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.purple.withOpacity(0.4),
+                          ).copyWith(
+                            backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                              (Set<MaterialState> states) => Colors.transparent,
+                            ),
+                          ),
+                          child: Ink(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0xFF7C4DFF), // Deep Purple
+                                  Color(0xFFFF4081), // Pink Accents
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Container(
+                              height: 50,
+                              alignment: Alignment.center,
+                              child: Text(
+                                'Start Now',
+                                style: GoogleFonts.fredoka(
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: () {
-                                  showLoaderAndNavigateByRoute(
-                                    context,
-                                    AppRoutes.home,
-                                  );
-                                },
-                                child: Text(
-                                  'Home',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional(0, 1),
+              child: SafeArea(
+                child: Container(
+                  width: double.infinity,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: Color(0xFFF1F4F8),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(0),
+                      bottomRight: Radius.circular(0),
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            showLoaderAndNavigateByRoute(context, AppRoutes.home);
+                          },
+                          child: Container(
+                            width: 72,
+                            height: 50,
+                            decoration: BoxDecoration(),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 3),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(0),
+                                    child: Image.asset(
+                                      'assets/images/home_off.png',
+                                      width: 20,
+                                      height: 20,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    showLoaderAndNavigateByRoute(
+                                      context,
+                                      AppRoutes.home,
+                                    );
+                                  },
+                                  child: Text(
+                                    'Home',
+                                    style: GoogleFonts.poppins(
+                                      color: Color(0xFFA9ABAD),
+                                      letterSpacing: 0.0,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                          InkWell(
+                          splashColor: Colors.transparent,
+                          focusColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          onTap: () {
+                            showLoaderAndNavigateByRoute(
+                              context,
+                              AppRoutes.scratchCard,
+                            );
+                          },
+                          child: Container(
+                            width: 72,
+                            height: 50,
+                            decoration: BoxDecoration(),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                    0,
+                                    0,
+                                    0,
+                                    4,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(0),
+                                    child: Image.asset(
+                                      'assets/images/game_on.png',
+                                      width: 24,
+                                      height: 24,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  'Games',
                                   style: GoogleFonts.poppins(
-                                    color: Color(0xFF4B39EF),
+                                    color:    Color(0xFF4B39EF),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          splashColor: Colors.transparent,
+                          focusColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          onTap: () {
+                            showLoaderAndNavigateByRoute(
+                              context,
+                              AppRoutes.program,
+                            );
+                          },
+                          child: Container(
+                            width: 72,
+                            height: 50,
+                            decoration: BoxDecoration(),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                    0,
+                                    0,
+                                    0,
+                                    4,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(0),
+                                    child: Image.asset(
+                                      'assets/images/img10.png',
+                                      width: 24,
+                                      height: 24,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  'Program',
+                                  style: GoogleFonts.poppins(
+                                    color: Color(0xFFA9ABAD),
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 14,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      
                         InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.scratchCard,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img11.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
+                          onTap: () {
+                            showLoaderAndNavigateByRoute(
+                              context,
+                              AppRoutes.profile,
+                            );
+                          },
+                          child: Container(
+                            width: 72,
+                            height: 50,
+                            decoration: BoxDecoration(),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                    0,
+                                    0,
+                                    0,
+                                    4,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(0),
+                                    child: Image.asset(
+                                      'assets/images/img12.png',
+                                      width: 24,
+                                      height: 24,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                'Games',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.program,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img10.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
+                                Text(
+                                  'Profile',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    color: Color(0xFFA9ABAD),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
                                   ),
                                 ),
-                              ),
-                              Text(
-                                'Program',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    
-                      InkWell(
-                        onTap: () {
-                          showLoaderAndNavigateByRoute(
-                            context,
-                            AppRoutes.createProfile,
-                          );
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 50,
-                          decoration: BoxDecoration(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                  0,
-                                  0,
-                                  0,
-                                  4,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
-                                  child: Image.asset(
-                                    'assets/images/img12.png',
-                                    width: 24,
-                                    height: 24,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Profile',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  color: Color(0xFFA9ABAD),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-
-        ],
+        
+          ],
+        ),
       ),
     );
   

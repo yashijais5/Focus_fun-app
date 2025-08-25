@@ -388,6 +388,7 @@
 
 
 package com.adsservice.focusfun
+
 import android.app.Activity
 import android.app.AlarmManager
 import android.media.projection.MediaProjectionManager
@@ -413,19 +414,22 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import org.json.JSONArray
 import org.json.JSONObject
+import android.os.Handler
+import android.os.Looper
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.adsservice.focusfun"
     private val OVERLAY_PERMISSION_REQUEST_CODE = 1234
     private val VPN_PREPARE_REQUEST_CODE = 1001
     private val REQUEST_CODE_SCREEN_CAPTURE = 1001
     private val REQUEST_CODE = 1001
+    
 private var resultPending: MethodChannel.Result? = null
 private var savedRoute: String? = null
     private var flutterChannel: MethodChannel? = null
     private var permissionResult: MethodChannel.Result? = null
     private var lastSelectedApps: List<String> = emptyList()
     private var currentGameIndex = 0
-    
+   
     private var gameList: JSONArray? = null
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -498,17 +502,19 @@ private var savedRoute: String? = null
                         result.success(null)
                     }
                 }
-                 "scheduleGameLoop" -> {
-                    val games = call.argument<List<String>>("games") ?: emptyList()
-                    val intervalSeconds = call.argument<Int>("intervalSeconds") ?: 30
+                "scheduleGameLoop" -> {
+    val games = call.argument<List<String>>("games") ?: emptyList()
+    val durations = call.argument<List<Int>>("durations") ?: emptyList()
+    val pauseSeconds = call.argument<Int>("pauseSeconds") ?: 5
 
-                    scheduleAlarmsForGames(games, intervalSeconds)
-                    result.success(null)
-                }
+    scheduleGameLoop(games, durations, pauseSeconds)
+    result.success("Game loop scheduled with ${games.size} games")
+}
 
                  "startScreenCapture" -> {
             startScreenCapture(result)
         }
+          
                 "incrementGameIndex" -> {
                     val prefs = getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
                     val idx = prefs.getInt("current_index", 0)
@@ -587,51 +593,102 @@ private fun startScreenCapture(result: MethodChannel.Result) {
     startActivityForResult(permissionIntent, REQUEST_CODE_SCREEN_CAPTURE)
 }
 
+ 
 override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-    if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
-        if (resultCode == Activity.RESULT_OK) {
-            resultPending?.success(true)
+        if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                // Permission granted
+                resultPending?.success(true)
+            } else {
+                resultPending?.error("PERMISSION_DENIED", "Screen capture permission denied", null)
+            }
+            resultPending = null
         } else {
-            resultPending?.error("PERMISSION_DENIED", "Screen capture permission denied", null)
+            super.onActivityResult(requestCode, resultCode, data)
         }
-        resultPending = null
-    } else if (requestCode == OVERLAY_PERMISSION_REQUEST_CODE) {
-        val granted = Settings.canDrawOverlays(this)
-        flutterChannel?.invokeMethod("overlayPermissionResult", granted)
-    } else if (requestCode == VPN_PREPARE_REQUEST_CODE) {
-        if (resultCode == RESULT_OK) {
-            startRealVpn(lastSelectedApps)
-        }
-    } else {
-        super.onActivityResult(requestCode, resultCode, data)
     }
+
+    //  private fun scheduleGameLoop(games: List<String>?, intervalSeconds: Int) {
+    //     val context = this
+    //     val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    //     // We send the list of games as an extra to the receiver
+    //     val intent = Intent(context, ReopenReceiver::class.java).apply {
+    //         putStringArrayListExtra("games", ArrayList(games ?: emptyList()))
+    //         putExtra("intervalSeconds", intervalSeconds)
+    //     }
+
+    //     val pendingIntent = PendingIntent.getBroadcast(
+    //         context,
+    //         0,
+    //         intent,
+    //         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    //     )
+
+    //     val triggerTime = System.currentTimeMillis() + (intervalSeconds * 1000L)
+    //     alarmManager.setExactAndAllowWhileIdle(
+    //         AlarmManager.RTC_WAKEUP,
+    //         triggerTime,
+    //         pendingIntent
+    //     )
+    // }
+  
+//    private fun scheduleGameLoop(games: List<String>?, durations: List<Int>?, pauseSeconds: Int) {
+//     val context = this
+//     val prefs = context.getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
+
+//     // Save games, their durations, and pause duration
+//     prefs.edit()
+//         .putStringSet("game_loop", games?.toSet() ?: emptySet())
+//         .putString("durations", durations?.joinToString(",") ?: "") // store durations as comma-separated
+//         .putInt("pause_seconds", pauseSeconds)
+//         .putInt("current_game_index", 0) // start first game
+//         .apply()
+
+//     // Schedule first game immediately
+//     val firstIntent = Intent(context, ReopenReceiver::class.java)
+//     val pendingIntent = PendingIntent.getBroadcast(
+//         context,
+//         0,
+//         firstIntent,
+//         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+//     )
+
+//     val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+//     val triggerTime = SystemClock.elapsedRealtime() + 1000L // 1 second delay
+//     alarmManager.setExactAndAllowWhileIdle(
+//         AlarmManager.ELAPSED_REALTIME_WAKEUP,
+//         triggerTime,
+//         pendingIntent
+//     )
+// }
+
+private fun scheduleGameLoop(games: List<String>, durations: List<Int>, pauseSeconds: Int) {
+    val prefs = getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
+    prefs.edit()
+        .putString("game_list", games.joinToString(","))
+        .putString("durations", durations.joinToString(","))
+        .putInt("pause_seconds", pauseSeconds)
+        .putInt("current_game_index", 0)
+        .apply()
+
+    // Schedule first trigger after pauseSeconds
+    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val alarmIntent = PendingIntent.getBroadcast(
+        this,
+        0,
+        Intent(this, ReopenReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    val triggerAt = SystemClock.elapsedRealtime() + pauseSeconds * 1000L
+    alarmManager.setExactAndAllowWhileIdle(
+        AlarmManager.ELAPSED_REALTIME_WAKEUP,
+        triggerAt,
+        alarmIntent
+    )
 }
 
-     private fun scheduleGameLoop(games: List<String>?, intervalSeconds: Int) {
-        val context = this
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-        // We send the list of games as an extra to the receiver
-        val intent = Intent(context, ReopenReceiver::class.java).apply {
-            putStringArrayListExtra("games", ArrayList(games ?: emptyList()))
-            putExtra("intervalSeconds", intervalSeconds)
-        }
-
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val triggerTime = System.currentTimeMillis() + (intervalSeconds * 1000L)
-        alarmManager.setExactAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            triggerTime,
-            pendingIntent
-        )
-    }
-  
     private fun checkAndRequestPermissions() {
         val overlayGranted = Settings.canDrawOverlays(this)
         val alarmGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -659,6 +716,34 @@ override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) 
     }
 
    
+//    override fun onCreate(savedInstanceState: Bundle?) {
+//     super.onCreate(savedInstanceState)
+
+//     val route = intent.getStringExtra("route")
+//     val duration = intent.getIntExtra("duration", -1)
+
+//     if (!route.isNullOrEmpty()) {
+//         openGameRoute(route)
+
+//         if (duration > 0) {
+//             Handler(Looper.getMainLooper()).postDelayed({
+//                 moveTaskToBack(true) // minimize after game duration
+//             }, duration * 1000L)
+//         }
+//         return
+//     }
+
+//    // Only if no route passed
+// }
+
+// private fun openGameRoute(route: String) {
+//     val targetIntent = Intent(this, MainActivity::class.java).apply {
+//         putExtra("flutter_route", route) // Flutter can read this
+//         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+//     }
+//     startActivity(targetIntent)
+// }
+
   
 
     private fun startRealVpn(apps: List<String>) {

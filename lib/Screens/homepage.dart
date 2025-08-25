@@ -1,10 +1,11 @@
 import 'dart:convert';
 
-import 'package:flame/game.dart';
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_game.dart';
-import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
+
+import 'package:focus_fun_app/Tasks/TraceTask/trace_game.dart';
 //import 'package:focus_fun_app/Tasks/ShapeTask/seprate_shape_task.dart';
 import 'package:focus_fun_app/screens/popupscreen.dart';
 //import '/Gamescreens/puzzleGame/test_connect.dart';
@@ -18,6 +19,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 //import 'dart:io';
 import 'package:flutter/services.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import '../Gamescreens/flagGame/flaggameview.dart';
 import '../Gamescreens/memorizeGame/models/memory_game.dart';
@@ -25,12 +27,13 @@ import '../Gamescreens/memorizeGame/components/views/level_screen.dart';
 //import 'package:task_1/QuizScreen/controllers/quiz_controller.dart';
 import '../Gamescreens/QuizScreen/models/level.dart';
 import '../Gamescreens/QuizScreen/views/start_screen.dart';
-import '../Gamescreens/puzzleGame/match_game.dart';
+import '../Gamescreens/puzzleGame/game_page.dart';
+
 import '../Routes/loader.dart';
 import '../Routes/route.dart';
-import '../Tasks/DragTask/seprate_shape_task.dart';
-import '../app_controller/apps_screentimer_track/screen.dart';
-import '../app_controller/parent_control.dart';
+
+
+import '../app_controller/screen_controller/screen_share.dart';
 //port 'package:task_1/functions/timer_controller.dart';
 //import 'package:task_1/functions/timer_controller.dart';
 //import 'package:task_1/screens/program.dart';
@@ -49,7 +52,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver{
    late List<GameLevel> glevel=[];
    String? userName;
    int Index = 0;
-   
+    
    //late final QuizController controller ;
    int gameIndex = 0; // Start from first game
 final platform = const MethodChannel("com.adsservice.focusfun");
@@ -62,8 +65,8 @@ List<Future<void> Function(BuildContext)> gameLaunchers = [];
       loadUserName();
       loadLevelsFromJson();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-    final prefs = await SharedPreferences.getInstance();
-    final shouldResume = prefs.getBool('shouldResumeGameLoop') ?? false;
+    //final prefs = await SharedPreferences.getInstance();
+    //final shouldResume = prefs.getBool('shouldResumeGameLoop') ?? false;
 
     // if (shouldResume) {
     //   showDialog(
@@ -347,10 +350,14 @@ else{
 
   @override
    Widget build(BuildContext context) {
-   
+
     return Scaffold(
       body: Stack(
+
+
+        
         children: [
+          
           Material(
             color: Colors.transparent,
             elevation: 0,
@@ -364,6 +371,7 @@ else{
                   image: AssetImage('assets/images/img4.png'),
                 ),
               ),
+
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 65),
                 child: SafeArea(
@@ -378,22 +386,34 @@ else{
                           mainAxisSize: MainAxisSize.max,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                0,
-                                0,
-                                0,
-                                4,
-                              ),
-                              child: Text(
-                                'Hello $userName',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.black,
-                                  fontSize: 24,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.bold,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Column(
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                        0,
+                                        0,
+                                        0,
+                                        4,
+                                      ),
+                                      child: Text(
+                                        'Hello $userName',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontSize: 24,
+                                          letterSpacing: 0.0,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                     
+                                    ),
+                                  ],
                                 ),
-                              ),
+
+                                                     
+                              ],
                             ),
                             Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
@@ -412,6 +432,9 @@ else{
                                 ),
                               ),
                             ),
+
+
+         
                             Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
                                 0,
@@ -500,7 +523,7 @@ else{
                                         InkWell(
                                           onTap: () {
                                           //launchNextGame(context); 
-                                           showDialog(context: context, builder:(_)=> PopupScreen());
+                                            showDialog(context: context, builder:(_)=> PopupScreen());
 
                                           },
                                           child: Container(
@@ -1054,7 +1077,7 @@ else{
                                                 ElevatedButton(
                                                   onPressed: () {
                                             
-                                                    Navigator .push(context, MaterialPageRoute(builder: (context)=> GameWidget(game: MatchGame())));
+                                                    Navigator .push(context, MaterialPageRoute(builder: (context)=> GamePage()));
                                                     // showLoaderAndNavigateByRoute(
                                                     //   context,
                                                     //   AppRoutes.quizScreen,
@@ -1179,7 +1202,7 @@ else{
         ),
         ElevatedButton(
           onPressed: () {
-           Navigator.push(context, MaterialPageRoute(builder: (context)=>BubbleGameview()));
+          showLoaderAndNavigateByRoute1(context, AppRoutes.bubble_game);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFC9874F),
@@ -1247,7 +1270,7 @@ else{
                                                 bottom: 6,
                                               ),
                                               child: AutoSizeText(
-                                                'Drag Game',
+                                                'Trace Game',
                                                 minFontSize: 14,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 16,
@@ -1293,11 +1316,11 @@ else{
                                                 ElevatedButton(
                                                   onPressed: () {
 
-                                                    Navigator.push(context,MaterialPageRoute(builder: (context)=>SeparateShapesVisualPage()
+                                                    Navigator.push(context,MaterialPageRoute(builder: (context)=>KidsGameCategoryPage()
                                                     ));
                                                     // showLoaderAndNavigateByRoute(
                                                     //   context,
-                                                    //   AppRoutes.quizScreen,
+                                                    //   AppRoutes.quizScreen,       
                                                     // );
                                                   },
                                                   style: ElevatedButton.styleFrom(
@@ -1335,38 +1358,35 @@ else{
                             ),
                             SizedBox(height: 20),
 
-                               Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement VPN logic
-                Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
-                print("Apply VPN clicked");
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF4E9A9A),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: Icon(Icons.vpn_lock),
-              label: Text("Apply VPN"),
-            ),
-            ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Show screen time data
-                Navigator.push(context,MaterialPageRoute(builder: (context)=>InstalledAppsList()));
-                print("View Screen Time clicked");
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF7E5BA0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: Icon(Icons.timelapse),
-              label: Text("Screen Time"),
-            ),
-          ],
-        ),
-
+              
+             Padding(
+               padding: const EdgeInsets.all(8.0),
+               child: Center(
+                 child: ElevatedButton(
+                           style: ElevatedButton.styleFrom(
+                             backgroundColor: Colors.deepPurpleAccent,
+                             foregroundColor: Colors.white,
+                             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
+                             shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                             ),
+                             elevation: 8,
+                           ),
+                           child: Text(
+                             "Go to Parent Control",
+                             style: GoogleFonts.fredoka(
+                  textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                             ),
+                           ),
+                           onPressed: () {
+                             Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) =>  ParentControlPage()),
+                             );
+                           },
+                         ),
+               ),
+             ),
                           ],
                         ),
                       ),
@@ -1533,7 +1553,7 @@ else{
                         onTap: () {
                           showLoaderAndNavigateByRoute(
                             context,
-                            AppRoutes.createProfile,
+                            AppRoutes.profile,
                           );
                         },
                         child: Container(

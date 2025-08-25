@@ -1,10 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '/Routes/loader.dart';
 import '/Routes/route.dart';
-//import 'package:task_1/screens/question1.dart';
-
 
 class Question0 extends StatefulWidget {
   const Question0({super.key});
@@ -17,6 +16,31 @@ class _Question0State extends State<Question0> {
   final _textController = TextEditingController();
   final _focusNode = FocusNode();
 
+  final user = FirebaseAuth.instance.currentUser;
+  bool _isGoogleUser = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeName();
+  }
+
+  Future<void> _initializeName() async {
+    if (user != null) {
+      final isGoogle = user!.providerData.any((info) => info.providerId == 'google.com');
+
+      final prefs = await SharedPreferences.getInstance();
+
+      if (isGoogle && user!.displayName != null) {
+        setState(() {
+          _textController.text = user!.displayName!;
+          _isGoogleUser = true;
+        });
+        await prefs.setString('user_name', user!.displayName!);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _textController.dispose();
@@ -28,22 +52,17 @@ class _Question0State extends State<Question0> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final shadowColor =
-        _focusNode.hasFocus
-            ? Colors.black.withOpacity(0.5)
-            : Colors.transparent;
+        _focusNode.hasFocus ? Colors.black.withOpacity(0.5) : Colors.transparent;
 
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
-          // Replace this color or set to Colors.white if needed
           color: Colors.white,
           image: DecorationImage(
             fit: BoxFit.fill,
-            image: AssetImage(
-               'assets/images/img16.png',
-            ),
+            image: AssetImage('assets/images/img16.png'),
           ),
         ),
         child: SafeArea(
@@ -63,9 +82,7 @@ class _Question0State extends State<Question0> {
                           decoration: const BoxDecoration(
                             image: DecorationImage(
                               fit: BoxFit.cover,
-                              image: AssetImage(
-                                 'assets/images/img14.png',
-                              ),
+                              image: AssetImage('assets/images/img14.png'),
                             ),
                           ),
                           child: Center(
@@ -92,7 +109,7 @@ class _Question0State extends State<Question0> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.asset(
-                             'assets/images/img15.png',
+                            'assets/images/img15.png',
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -116,6 +133,7 @@ class _Question0State extends State<Question0> {
                     child: TextFormField(
                       controller: _textController,
                       focusNode: _focusNode,
+                      enabled: !_isGoogleUser, // Disable if Google user
                       autofocus: false,
                       decoration: InputDecoration(
                         hintText: 'Your name',
@@ -159,19 +177,19 @@ class _Question0State extends State<Question0> {
                   padding: const EdgeInsets.symmetric(horizontal: 35),
                   child: InkWell(
                     onTap: () async {
-  final name = _textController.text.trim();
+                      final name = _textController.text.trim();
 
-  if (name.isNotEmpty) {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user_name', name); // Save name
+                      if (name.isNotEmpty) {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setString('user_name', name); // Save name
 
-    showLoaderAndNavigateByRoute1(context, AppRoutes.question1);
-  } else {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Please enter your name')),
-    );
-  }
-},
+                        showLoaderAndNavigateByRoute1(context, AppRoutes.question1);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Please enter your name')),
+                        );
+                      }
+                    },
                     child: Container(
                       width: double.infinity,
                       height: 68,

@@ -7,6 +7,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../Routes/loader.dart';
 import '../Routes/route.dart';
 
+
+
+ // <-- Replace with your model
+
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -14,566 +18,375 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen> {
+class _SignupScreenState extends State<SignupScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _model = SignUpScreenModel();
+
+  late AnimationController _animationController;
+  late Animation<double> _bounceAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _animationController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2))
+          ..repeat(reverse: true);
+
+    _bounceAnimation =
+        Tween<double>(begin: 0, end: 15).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    ));
+  }
 
   @override
   void dispose() {
     _model.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
-  // Google Sign-Up Logic (same as provided)
+  // 🔹 Google Sign-Up
   Future<UserCredential?> signUpWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        print("Sign up cancelled by user");
-        return null;
-      }
+      if (googleUser == null) return null;
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      final UserCredential userCredential = await FirebaseAuth.instance
-          .signInWithCredential(credential);
+      final userCredential =
+          await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (userCredential.additionalUserInfo?.isNewUser ?? false) {
-        print("✅ New user signed up successfully!");
-        // Store additional user data in Firestore
         await FirebaseFirestore.instance
             .collection('users')
             .doc(userCredential.user!.uid)
             .set({
-              'email': googleUser.email,
-              'createdAt': FieldValue.serverTimestamp(),
-            });
-        showLoaderAndNavigateByRoute1(context, AppRoutes.question0);
-      } else {
-        print("⚠ User already exists. This is not a new sign-up.");
+          'email': googleUser.email,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
       }
 
+      showLoaderAndNavigateByRoute1(context, AppRoutes.question0);
       return userCredential;
     } catch (e) {
-      print("❌ Sign up with Google failed: $e");
+      print("❌ Google Sign-Up failed: $e");
       return null;
     }
   }
 
-  // Email/Password Sign-Up Logic
+  // 🔹 Email/Password Sign-Up
   Future<UserCredential?> signUpWithEmailAndPassword() async {
     if (_formKey.currentState!.validate()) {
       try {
-        // Create user with email and password
-        final UserCredential userCredential = await FirebaseAuth.instance
-            .createUserWithEmailAndPassword(
-              email: _model.mobileEmailController.text.trim(),
-              password: _model.passwordController.text.trim(),
-            );
+        final userCredential =
+            await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: _model.mobileEmailController.text.trim(),
+          password: _model.passwordController.text.trim(),
+        );
 
-        // Store additional user data in Firestore
         await FirebaseFirestore.instance
             .collection('users')
             .doc(userCredential.user!.uid)
             .set({
-              'email': _model.mobileEmailController.text.trim(),
-              'age': int.parse(_model.ageController.text.trim()),
-              'createdAt': FieldValue.serverTimestamp(),
-            });
+          'email': _model.mobileEmailController.text.trim(),
+          'age': int.parse(_model.ageController.text.trim()),
+          'createdAt': FieldValue.serverTimestamp(),
+        });
 
-        print("✅ New user signed up successfully with email!");
         showLoaderAndNavigateByRoute1(context, AppRoutes.question0);
         return userCredential;
       } catch (e) {
-        print("❌ Sign up with email failed: $e");
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Sign-up failed: ${e.toString()}")),
+          SnackBar(content: Text("Sign-up failed: $e")),
         );
-        return null;
       }
     }
     return null;
   }
 
-  // Handle Google Sign-Up
-  void handleGoogleSignUp() async {
-    UserCredential? user = await signUpWithGoogle();
-    if (user != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Signed in as ${user.user?.email ?? 'User'}")),
-      );
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Google Sign-In failed")));
-    }
-  }
-
-  // Handle Email/Password Sign-Up
-  void handleEmailSignUp() async {
-    UserCredential? user = await signUpWithEmailAndPassword();
-    if (user != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Signed up as ${user.user?.email ?? 'User'}")),
-      );
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: const Color(0xFFF9F6FF),
+    body: Stack(
+      children: [
+        // 🎨 Background Gradient
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF87CEFA), Color(0xFFEE82EE)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/img16.png',
-                  fit: BoxFit.cover,
-                ),
-              ),
-              Align(
-                alignment: const AlignmentDirectional(-0.04, -0.74),
-                child: Container(
-                  width: 364,
-                  height: 681.1,
-                  decoration: const BoxDecoration(color: Color(0xFFFCEBD5)),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            25,
-                            0,
-                            45,
-                          ),
-                          child: Text(
-                            'SIGN UP',
-                            style: GoogleFonts.oswald(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFAED637A),
-                              shadows: const [
-                                Shadow(
-                                  color: Colors.black,
-                                  offset: Offset(3.0, 2.0),
-                                  blurRadius: 0.2,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            23,
-                          ),
-                          child: SizedBox(
-                            width: 345,
-                            child: TextFormField(
-                              controller: _model.mobileEmailController,
-                              autofocus: false,
-                              autofillHints: const [AutofillHints.email],
-                              decoration: InputDecoration(
-                                isDense: false,
-                                labelText: 'Email',
-                                labelStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey[800],
-                                ),
-                                hintText: 'Enter your email',
-                                hintStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey[600],
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.black87,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.blue,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[200],
-                              ),
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black87,
-                              ),
-                              cursorColor: Colors.black87,
-                              validator: _model.validateMobileEmail,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            23,
-                          ),
-                          child: SizedBox(
-                            width: 345,
-                            child: TextFormField(
-                              controller: _model.passwordController,
-                              autofocus: false,
-                              textInputAction: TextInputAction.next,
-                              obscureText: !_model.isPasswordVisible,
-                              decoration: InputDecoration(
-                                labelText: 'Password',
-                                hintText: 'Enter your password',
-                                labelStyle: GoogleFonts.inter(
-                                  fontSize: 16,
-                                  color: Colors.grey[700],
-                                ),
-                                hintStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: Colors.grey[500],
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.grey,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.blue,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[100],
-                                suffixIcon: InkWell(
-                                  onTap: () {
-                                    setState(() {
-                                      _model.togglePasswordVisibility();
-                                    });
-                                  },
-                                  child: Icon(
-                                    _model.isPasswordVisible
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                    size: 19,
-                                  ),
-                                ),
-                              ),
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                color: Colors.black,
-                              ),
-                              cursorColor: Colors.black,
-                              validator: _model.validatePassword,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            23,
-                          ),
-                          child: SizedBox(
-                            width: 345,
-                            child: TextFormField(
-                              controller: _model.confirmPasswordController,
-                              autofocus: false,
-                              textInputAction: TextInputAction.next,
-                              obscureText: !_model.isConfirmPasswordVisible,
-                              decoration: InputDecoration(
-                                labelText: 'Confirm Password',
-                                hintText: 'Confirm your password',
-                                labelStyle: GoogleFonts.inter(
-                                  fontSize: 16,
-                                  color: Colors.grey[700],
-                                ),
-                                hintStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: Colors.grey[500],
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.grey,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.blue,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[100],
-                                suffixIcon: InkWell(
-                                  onTap: () {
-                                    setState(() {
-                                      _model.toggleConfirmPasswordVisibility();
-                                    });
-                                  },
-                                  child: Icon(
-                                    _model.isConfirmPasswordVisible
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                    size: 19,
-                                  ),
-                                ),
-                              ),
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                color: Colors.black,
-                              ),
-                              cursorColor: Colors.black,
-                              validator:
-                                  (value) => _model.validateConfirmPassword(
-                                    value,
-                                    context,
-                                  ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            30,
-                          ),
-                          child: SizedBox(
-                            width: 345,
-                            child: TextFormField(
-                              controller: _model.ageController,
-                              autofocus: false,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: 'Age',
-                                hintText: 'Enter your age',
-                                labelStyle: GoogleFonts.inter(
-                                  fontSize: 16,
-                                  color: Colors.grey[700],
-                                ),
-                                hintStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: Colors.grey[500],
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.grey,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.blue,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                filled: true,
-                                fillColor: Colors.grey[100],
-                              ),
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                color: Colors.black,
-                              ),
-                              cursorColor: Colors.black,
-                              validator: _model.validateAge,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                            ),
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: handleGoogleSignUp,
-                          icon: const Icon(Icons.login),
-                          label: const Text("Sign up with Google"),
-                        ),
-                        const SizedBox(height: 20),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            55,
-                          ),
-                          child: ElevatedButton(
-                            onPressed: handleEmailSignUp,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF0AF20),
-                              foregroundColor: Theme.of(context).primaryColor,
-                              elevation: 0,
-                              minimumSize: const Size(345, 50),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: const BorderSide(
-                                  color: Color(0xFFF0AF20),
-                                  width: 1,
-                                ),
-                              ),
-                              textStyle: GoogleFonts.interTight(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 22,
-                              ),
-                            ),
-                            child: const Text('Sign up'),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            0,
-                            0,
-                            0,
-                            14,
-                          ),
-                          child: Text(
-                            'Already Have an Account?',
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                              color:
-                                  Theme.of(context).textTheme.bodyMedium?.color,
-                            ),
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            showLoaderAndNavigateByRoute1(
-                              context,
-                              AppRoutes.login,
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).primaryColor,
-                            elevation: 0,
-                            minimumSize: const Size(160, 46),
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: Text(
-                            'Login',
-                            style: GoogleFonts.interTight(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              shadows: [
-                                Shadow(
-                                  color:
-                                      Theme.of(
-                                        context,
-                                      ).textTheme.bodyMedium?.color ??
-                                      Colors.black,
-                                  offset: const Offset(2.0, 2.0),
-                                  blurRadius: 2.0,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
+        ),
+
+        // 🎈 Floating Joyful Icons
+        AnimatedBuilder(
+          animation: _bounceAnimation,
+          builder: (context, child) => Positioned(
+            top: 40 + _bounceAnimation.value,
+            left: 40,
+            child: Icon(Icons.videogame_asset_rounded,
+                size: 60, color: Colors.white.withOpacity(0.9)),
+          ),
+        ),
+        Positioned(
+          top: 120,
+          right: 50,
+          child: Icon(Icons.star_rounded,
+              size: 40, color: Colors.yellow.shade600.withOpacity(0.8)),
+        ),
+        Positioned(
+          bottom: 120,
+          left: 30,
+          child: Icon(Icons.favorite_rounded,
+              size: 40, color: Colors.pink.shade400.withOpacity(0.8)),
+        ),
+
+        SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Container(
+                padding: const EdgeInsets.all(25),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      offset: const Offset(4, 6),
+                      blurRadius: 12,
                     ),
+                  ],
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 🎭 Mascot/Icon
+                      CircleAvatar(
+                        radius: 40,
+                        backgroundColor: const Color(0xFF6A1B9A),
+                        child: const Icon(Icons.child_care_rounded,
+                            size: 50, color: Colors.white),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // 🎉 Title
+                      Text(
+                        "🎉 Create Account",
+                        style: GoogleFonts.fredoka(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF6A1B9A),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        "Join the fun and start your adventure! 🚀",
+                        style: GoogleFonts.fredoka(
+                          fontSize: 16,
+                          color: Colors.grey[700],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 30),
+
+                      // ✉️ Email
+                      _buildTextField(
+                        controller: _model.mobileEmailController,
+                        label: "Email",
+                        icon: Icons.email_rounded,
+                        validator: _model.validateMobileEmail,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 🔒 Password
+                      _buildTextField(
+                        controller: _model.passwordController,
+                        label: "Password",
+                        icon: Icons.lock_rounded,
+                        obscureText: !_model.isPasswordVisible,
+                        suffixIcon: IconButton(
+                          icon: Icon(_model.isPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off),
+                          onPressed: () {
+                            setState(() {
+                              _model.togglePasswordVisibility();
+                            });
+                          },
+                        ),
+                        validator: _model.validatePassword,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // ✅ Confirm Password
+                      _buildTextField(
+                        controller: _model.confirmPasswordController,
+                        label: "Confirm Password",
+                        icon: Icons.check_circle,
+                        obscureText: !_model.isConfirmPasswordVisible,
+                        suffixIcon: IconButton(
+                          icon: Icon(_model.isConfirmPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off),
+                          onPressed: () {
+                            setState(() {
+                              _model.toggleConfirmPasswordVisibility();
+                            });
+                          },
+                        ),
+                        validator: (value) =>
+                            _model.validateConfirmPassword(value, context),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 🎂 Age
+                      _buildTextField(
+                        controller: _model.ageController,
+                        label: "Age",
+                        icon: Icons.cake_rounded,
+                        keyboardType: TextInputType.number,
+                        validator: _model.validateAge,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      // 🚀 Sign Up Button
+                      ElevatedButton.icon(
+                        onPressed: signUpWithEmailAndPassword,
+                        icon: const Icon(Icons.rocket_launch_rounded,
+                            color: Colors.white),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF6A1B9A),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 14, horizontal: 40),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 6,
+                        ),
+                        label: Text(
+                          "Sign Up",
+                          style: GoogleFonts.fredoka(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // 🌍 Google Sign-In
+                      OutlinedButton.icon(
+                        onPressed: signUpWithGoogle,
+                        icon: Image.asset("assets/images/google_icon.png", height: 24),
+                        label: Text(
+                          "Sign Up with Google",
+                          style: GoogleFonts.fredoka(
+                              fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 14, horizontal: 24),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          side: const BorderSide(color: Colors.black54),
+                        ),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      // 🔑 Already Account
+                      Text(
+                        "Already have an account?",
+                        style: GoogleFonts.fredoka(fontSize: 15),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          showLoaderAndNavigateByRoute1(
+                              context, AppRoutes.login);
+                        },
+                        icon: const Icon(Icons.login_rounded,
+                            color: Color(0xFF6A1B9A)),
+                        label: Text(
+                          "Login",
+                          style: GoogleFonts.fredoka(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF6A1B9A),
+                          ),
+                        ),
+                      )
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
+        ),
+      ],
+    ),
+  );
+}
+
+  // 🎨 Custom Input Field
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    String? Function(String?)? validator,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscureText,
+      validator: validator,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon, color: const Color(0xFF6A1B9A)),
+        suffixIcon: suffixIcon,
+        labelText: label,
+        labelStyle: GoogleFonts.fredoka(color: Colors.grey[700]),
+        filled: true,
+        fillColor: const Color(0xFFF5EAFB),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.purple.shade200, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF6A1B9A), width: 2),
         ),
       ),
     );
   }
 }
+
 
 class SignUpScreenModel {
   final TextEditingController mobileEmailController = TextEditingController();

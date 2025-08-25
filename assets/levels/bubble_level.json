@@ -2,75 +2,89 @@
   "levels": [
     {
       "instruction": "Tap all EVEN numbers!",
-      "rule": "even"
-    },
-    {
-      "instruction": "Tap numbers that are MULTIPLES of 3!",
-      "rule": "multiple",
-      "value": 3
-    },
-    {
-      "instruction": "Tap numbers that are MULTIPLES of 4!",
-      "rule": "multiple",
-      "value": 4
-    },
-    {
-      "instruction": "Tap numbers that are MULTIPLES of 5!",
-      "rule": "multiple",
-      "value": 5
+      "rule": "even",
+      "type": "number",
+      "hint": "Even numbers end with 0, 2, 4, 6, or 8."
     },
     {
       "instruction": "Tap all ODD numbers!",
-      "rule": "odd"
+      "rule": "odd",
+      "type": "number",
+      "hint": "Odd numbers end with 1, 3, 5, 7, or 9."
+    },
+    {
+      "instruction": "Tap all PRIME numbers!",
+      "rule": "prime",
+      "type": "number",
+      "hint": "Prime numbers can only be divided by 1 and themselves."
+    },
+    {
+      "instruction": "Tap all MULTIPLES of 3!",
+      "rule": "multiple",
+      "value": 3,
+      "type": "number",
+      "hint": "Multiples of 3 are like 3, 6, 9, 12…"
+    },
+    {
+      "instruction": "Tap all MULTIPLES of 5!",
+      "rule": "multiple",
+      "value": 5,
+      "type": "number",
+      "hint": "Multiples of 5 end in 0 or 5."
+    },
+    {
+      "instruction": "Tap all PERFECT SQUARE numbers!",
+      "rule": "square",
+      "type": "number",
+      "hint": "Perfect squares are numbers like 1, 4, 9, 16…"
+    },
+    {
+      "instruction": "Tap numbers GREATER than 50!",
+      "rule": "greater_than",
+      "value": 50,
+      "type": "number",
+      "hint": "Look for numbers bigger than 50."
     },
     {
       "instruction": "Tap numbers LESS than 20!",
       "rule": "less_than",
-      "value": 20
+      "value": 20,
+      "type": "number",
+      "hint": "Look for numbers smaller than 20."
     },
     {
-      "instruction": "Tap numbers GREATER than 30!",
-      "rule": "greater_than",
-      "value": 30
+      "instruction": "Tap the 🐶 DOG image!",
+      "rule": "image_match",
+      "type": "image",
+      "images": ["dog.png", "cat.png", "lion.png"],
+      "value": 0,
+      "hint": "Find the picture of a dog!"
     },
     {
-      "instruction": "Tap PRIME numbers!",
-      "rule": "prime"
+      "instruction": "Tap the 🦁 LION image!",
+      "rule": "image_match",
+      "type": "image",
+      "images": ["lion.png", "frog.png", "dog.png"],
+      "value": 0,
+      "hint": "Find the picture of a lion!"
     },
     {
-      "instruction": "Tap only numbers between 10 and 30!",
-      "rule": "range",
-      "min": 10,
-      "max": 30
+      "instruction": "Tap the 🍎 APPLE!",
+      "rule": "image_match",
+      "type": "image",
+      "images": ["apple.png", "banana.png", "orange.png"],
+      "value": 0,
+      "hint": "Look for the red fruit: Apple!"
     },
     {
-      "instruction": "Tap only numbers NOT divisible by 2 or 3!",
-      "rule": "not_multiple_of",
-      "values": [2, 3]
-    },
-    {
-      "instruction": "Tap only PERFECT SQUARES!",
-      "rule": "perfect_square"
-    },
-    {
-      "instruction": "Tap all numbers ending with digit 5!",
-      "rule": "ends_with",
-      "value": 5
-    },
-    {
-      "instruction": "Tap only SINGLE-DIGIT numbers!",
-      "rule": "less_than",
-      "value": 10
-    },
-    {
-      "instruction": "Tap only numbers in [7, 14, 21, 28, 35]!",
-      "rule": "custom_list",
-      "values": [7, 14, 21, 28, 35]
-    },
-    {
-      "instruction": "Tap all numbers divisible by BOTH 2 and 3!",
-      "rule": "multiple_of_all",
-      "values": [2, 3]
+      "instruction": "Tap the 🍌 BANANA!",
+      "rule": "image_match",
+      "type": "image",
+      "images": ["banana.png", "apple.png", "orange.png"],
+      "value": 0,
+      "hint": "Look for the yellow fruit: Banana!"
     }
   ]
 }
+
+

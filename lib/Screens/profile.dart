@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/app_controller/apps_screentimer_track/screen.dart';
-import 'package:focus_fun_app/app_controller/parent_control.dart';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -78,6 +77,8 @@ class _ProfilePageState extends State<ProfilePage> {
           return Stack(
             children: [
               // Background image
+
+            
               Container(
                 decoration: BoxDecoration(
                   image: DecorationImage(
@@ -93,6 +94,48 @@ class _ProfilePageState extends State<ProfilePage> {
                   children: [
                    
                     const SizedBox(height: 30),
+                      Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(width: 50), // placeholder for symmetry
+                        Text(
+                          "Profile",
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.purple[700],
+                          ),
+                        ),
+                        // 🎨 EDIT Button
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            // TODO: Navigate to Edit Profile page
+                             showLoaderAndNavigateByRoute(context, AppRoutes.createProfile);
+
+                            print("Edit Profile Clicked");
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF7E5BA0), // purple theme
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            elevation: 6,
+                            shadowColor: const Color(0xFF5B3F7C),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          icon: const Icon(Icons.edit, size: 18, color: Colors.white),
+                          label: const Text(
+                            "Edit",
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                       const SizedBox(height: 20),
                     GestureDetector(
                       onTap: _pickImage,
                       child: CircleAvatar(
@@ -224,37 +267,7 @@ class _ProfilePageState extends State<ProfilePage> {
       children: [
         Text("Parental Controls", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement VPN logic
-                Navigator.push(context,MaterialPageRoute(builder: (context)=>AppListPagess()));
-                print("Apply VPN clicked");
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF4E9A9A),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: Icon(Icons.vpn_lock),
-              label: Text("Apply VPN"),
-            ),
-            ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Show screen time data
-                Navigator.push(context,MaterialPageRoute(builder: (context)=>InstalledAppsList()));
-                print("View Screen Time clicked");
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF7E5BA0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: Icon(Icons.timelapse),
-              label: Text("Screen Time"),
-            ),
-          ],
-        ),
+    
       ],
     ),
   ),
@@ -319,7 +332,7 @@ Align(
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(0),
                                   child: Image.asset(
-                                    'assets/images/img9.png',
+                                    'assets/images/home_off.png',
                                     width: 24,
                                     height: 24,
                                     fit: BoxFit.cover,
@@ -329,7 +342,7 @@ Align(
                               Text(
                                 'Home',
                                 style: GoogleFonts.poppins(
-                                  color: Color(0xFF4B39EF),
+                                  color: Color(0xFFA9ABAD),
                                   letterSpacing: 0.0,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,
@@ -465,7 +478,7 @@ Align(
                                   borderRadius: BorderRadius.circular(0),
                                   child:Icon(
                                     Icons.person,
-                                    color: Color.fromARGB(255, 152, 153, 155),
+                                    color: Color.fromARGB(255, 13, 10, 206),
                                     size: 24,
                                   ),
                                   // child: Image.network(
@@ -480,7 +493,7 @@ Align(
                                 'Profile',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
-                                  color: Color(0xFFA9ABAD),
+                                  color: Color(0xFF4B39EF),
                                   letterSpacing: 0.0,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,
