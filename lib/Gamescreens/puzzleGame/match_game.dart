@@ -395,72 +395,87 @@ class MatchGame extends FlameGame with TapCallbacks, HasGameRef {
   }
 
   void _showResult() {
-    final isWin = checkWin();
-    if (isWin && remainingMoves > 0) {
-      completedLevels.add(currentLevelIndex);
-      isCelebrating = true;
-      celebrationTime = 0.0;
-      celebrationParticles.clear();
-      final random = math.Random();
-      final center = size / 2;
-      const int particleCount = 50;
-      for (int i = 0; i < particleCount; i++) {
-        final angle = random.nextDouble() * 2 * math.pi;
-        final speed = 50.0 + random.nextDouble() * 50.0;
-        final velocity = Vector2(
-          math.cos(angle) * speed,
-          math.sin(angle) * speed,
-        );
-        final color = Colors.primaries[random.nextInt(Colors.primaries.length)];
-        celebrationParticles.add(Particle(center, velocity, 1.0, color));
-      }
-      _startCelebration();
-    } else if (remainingMoves <= 0) {
-      isTimerRunning = false;
-      for (final line in lineComponents) line.isFinal = true;
-      overlays.add('limitOver');
-    } else {
-      for (final line in lineComponents) line.isFinal = true;
-      overlays.add('lose');
+  final isWin = checkWin();
+  if (isWin && remainingMoves > 0) {
+    completedLevels.add(currentLevelIndex);
+    isCelebrating = true;
+    celebrationTime = 0.0;
+    celebrationParticles.clear();
+    final random = math.Random();
+    final center = size / 2;
+    const int particleCount = 50;
+    for (int i = 0; i < particleCount; i++) {
+      final angle = random.nextDouble() * 2 * math.pi;
+      final speed = 50.0 + random.nextDouble() * 50.0;
+      final velocity = Vector2(
+        math.cos(angle) * speed,
+        math.sin(angle) * speed,
+      );
+      final color = Colors.primaries[random.nextInt(Colors.primaries.length)];
+      celebrationParticles.add(Particle(center, velocity, 1.0, color));
     }
+    _startCelebration();
+
+    // Show the "next level" button overlay after celebration ends
+    overlays.add('nextLevel');
+  } else if (remainingMoves <= 0) {
+    isTimerRunning = false;
+    for (final line in lineComponents) line.isFinal = true;
+    overlays.add('limitOver');
+  } else {
+    for (final line in lineComponents) line.isFinal = true;
+    overlays.add('lose');
   }
+}
+
+
+
 
   void _startCelebration() {
     // Celebration handled in update and render
   }
 
+
   @override
-  void update(double dt) {
-    super.update(dt);
-    if (isTimerRunning && userConnections.length < correctConnections.length) {
-      remainingTime -= dt;
-      if (remainingTime <= 0) {
-        isTimerRunning = false;
-        overlays.add('lose');
-      }
+void update(double dt) {
+  super.update(dt);
+
+  // Stop updating the timer if the game is complete (win or lose)
+  if (isTimerRunning && userConnections.length < correctConnections.length) {
+    remainingTime -= dt;
+    if (remainingTime <= 0) {
+      isTimerRunning = false;
+      overlays.add('lose');
+    }
+  }
+
+  // Ensure that the timer does not keep running after the game is over
+  if (!isTimerRunning) {
+    return; // Skip the timer update after the game is over.
+  }
+
+  if (isCelebrating) {
+    celebrationTime += dt;
+    for (var particle in celebrationParticles) {
+      particle.update(dt, 1.0 - (celebrationTime / celebrationDuration));
     }
 
-    if (isCelebrating) {
-      celebrationTime += dt;
-      for (var particle in celebrationParticles) {
-        particle.update(dt, 1.0 - (celebrationTime / celebrationDuration));
-      }
-
-      if (celebrationTime >= celebrationDuration) {
-        isCelebrating = false;
-        for (final line in lineComponents) line.isFinal = true;
-        celebrationParticles.clear();
-        overlays.add('win');
-        if (currentLevelIndex + 1 < totalLevels) {
-          currentLevelIndex++;
-          loadNextLevel();
-        } else if (currentLevelIndex + 1 == totalLevels &&
-            completedLevels.length == totalLevels - 1) {
-          overlays.add('allComplete');
-        }
+    if (celebrationTime >= celebrationDuration) {
+      isCelebrating = false;
+      for (final line in lineComponents) line.isFinal = true;
+      celebrationParticles.clear();
+      overlays.add('win');
+      if (currentLevelIndex + 1 < totalLevels) {
+        currentLevelIndex++;
+      } else if (currentLevelIndex + 1 == totalLevels &&
+          completedLevels.length == totalLevels - 1) {
+        overlays.add('allComplete');
       }
     }
   }
+}
+
+ 
 
   @override
   void render(Canvas canvas) {

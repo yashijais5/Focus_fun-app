@@ -21,6 +21,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"  />
      <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+      <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+      
         <!--tools:ignore="ProtectedPermissions" /> -->
 
     <!-- ✅ Internet permission (optional but common) -->
@@ -62,6 +66,7 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+      
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -75,7 +80,20 @@
         android:exported="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+      <service
+            android:name=".ScreenShareService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|mediaPlayback"/>
 
+        <!-- Boot Receiver (optional) -->
+        <receiver
+            android:name=".ScreenShareReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
       <service
     android:name=".vpnControl.MyVpnService"
     android:permission="android.permission.BIND_VPN_SERVICE"
@@ -87,10 +105,15 @@
     </intent-filter>
 
 </service>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
              <uses-library android:name="org.apache.http.legacy" android:required="false"/>
+
+          <meta-data
+        android:name="com.google.android.geo.API_KEY"
+        android:value="AIzaSyB67QPKyD1ILH6W4aIhRCPDxYqN-UCGkjI"/>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

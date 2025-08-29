@@ -56,6 +56,19 @@ class BubbleGameview extends StatelessWidget {
     },
   );
 },
+
+  // ✅ Correct InstructionOverlay
+            "InstructionOverlay": (context, BubbleGame game) {
+              return InstructionOverlay(
+                message: "Instruction: ${game.currentLevel.instruction}",
+                onOk: () {
+                   game.resumeEngine();                  // ▶ Resume game
+      game.countdownTimer.start();          // ⏱ Start timer
+      game.spawnBubbles();                  // 🎈 Spawn bubbles
+      game.overlays.remove("InstructionOverlay");
+                },
+              );
+            },
     } ,
         ),
       ),

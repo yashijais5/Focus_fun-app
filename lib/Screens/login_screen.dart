@@ -23,6 +23,9 @@ class _LoginScreenState extends State<LoginScreen>
   final TextEditingController _passCtrl = TextEditingController();
   bool _passwordVisible = false;
 
+  bool _isEmailLoading = false;   // 👈 email login loader
+  bool _isGoogleLoading = false;  // 👈 google login loader
+
   // 🎭 Animation controller
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
@@ -47,9 +50,13 @@ class _LoginScreenState extends State<LoginScreen>
 
   // 🔑 Google Login
   Future<UserCredential?> loginWithGoogle() async {
+    setState(() => _isGoogleLoading = true);
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return null;
+      if (googleUser == null) {
+        setState(() => _isGoogleLoading = false);
+        return null;
+      }
 
       final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
@@ -66,32 +73,51 @@ class _LoginScreenState extends State<LoginScreen>
     } catch (e) {
       debugPrint("❌ Google login error: $e");
       return null;
+    } finally {
+      if (mounted) setState(() => _isGoogleLoading = false);
     }
   }
 
   // 📧 Email/Password Login
   Future<void> loginWithEmail() async {
+    setState(() => _isEmailLoading = true);
     try {
-      // final userCred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-      //   email: _emailCtrl.text.trim(),
-      //   password: _passCtrl.text.trim(),
-      // );
+      final userCred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailCtrl.text.trim(),
+        password: _passCtrl.text.trim(),
+      );
 
       if (mounted) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
             builder: (_) => Question0(
-              // displayName: userCred.user?.displayName ?? "Player",
-            ),
+                // displayName: userCred.user?.displayName ?? "Player",
+                ),
           ),
         );
       }
+    } on FirebaseAuthException catch (e) {
+      String errorMessage = "Login failed. Please try again.";
+
+      if (e.code == 'user-not-found') {
+        errorMessage = "No account found for this email.";
+      } else if (e.code == 'wrong-password') {
+        errorMessage = "Incorrect password.";
+      } else if (e.code == 'invalid-email') {
+        errorMessage = "Invalid email format.";
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage)),
+      );
     } catch (e) {
       debugPrint("❌ Email login error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Login failed. Please try again.")),
+        const SnackBar(content: Text("Something went wrong. Try again.")),
       );
+    } finally {
+      if (mounted) setState(() => _isEmailLoading = false);
     }
   }
 
@@ -153,20 +179,13 @@ class _LoginScreenState extends State<LoginScreen>
                             color: Colors.deepPurple,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          "Log in to continue your adventure 🎉",
-                          style: GoogleFonts.balooBhaijaan2(
-                            fontSize: 16,
-                            color: Colors.grey.shade600,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
                         const SizedBox(height: 25),
 
                         // 📧 Email
                         TextFormField(
                           controller: _emailCtrl,
+                          validator: (val) =>
+                              val!.isEmpty ? "Enter email" : null,
                           decoration: InputDecoration(
                             prefixIcon: const Icon(Icons.email,
                                 color: Colors.deepPurple),
@@ -178,8 +197,6 @@ class _LoginScreenState extends State<LoginScreen>
                               borderSide: BorderSide.none,
                             ),
                           ),
-                          validator: (val) =>
-                              val!.isEmpty ? "Enter email" : null,
                         ),
                         const SizedBox(height: 15),
 
@@ -187,6 +204,8 @@ class _LoginScreenState extends State<LoginScreen>
                         TextFormField(
                           controller: _passCtrl,
                           obscureText: !_passwordVisible,
+                          validator: (val) =>
+                              val!.isEmpty ? "Enter password" : null,
                           decoration: InputDecoration(
                             prefixIcon: const Icon(Icons.lock,
                                 color: Colors.deepPurple),
@@ -210,8 +229,6 @@ class _LoginScreenState extends State<LoginScreen>
                               borderSide: BorderSide.none,
                             ),
                           ),
-                          validator: (val) =>
-                              val!.isEmpty ? "Enter password" : null,
                         ),
                         const SizedBox(height: 25),
 
@@ -226,19 +243,30 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                             elevation: 8,
                           ),
-                          icon: const Icon(Icons.play_arrow, size: 24),
+                          icon: _isEmailLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.play_arrow, size: 24),
                           label: Text(
-                            "Log In",
+                            _isEmailLoading ? "Logging in..." : "Log In",
                             style: GoogleFonts.fredoka(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              loginWithEmail();
-                            }
-                          },
+                          onPressed: _isEmailLoading
+                              ? null
+                              : () {
+                                  if (_formKey.currentState!.validate()) {
+                                    loginWithEmail();
+                                  }
+                                },
                         ),
                         const SizedBox(height: 15),
 
@@ -254,30 +282,41 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                             elevation: 3,
                           ),
-                          icon: const FaIcon(
-                            FontAwesomeIcons.google,
-                            color: Colors.red,
-                          ),
+                          icon: _isGoogleLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.red,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const FaIcon(
+                                  FontAwesomeIcons.google,
+                                  color: Colors.red,
+                                ),
                           label: Text(
-                            "Sign in with Google",
+                            _isGoogleLoading
+                                ? "Signing in..."
+                                : "Sign in with Google",
                             style: GoogleFonts.inter(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          onPressed: () async {
-                            final user = await loginWithGoogle();
-                            if (user != null && mounted) {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => Question0(
-                                   
-                                  ),
-                                ),
-                              );
-                            }
-                          },
+                          onPressed: _isGoogleLoading
+                              ? null
+                              : () async {
+                                  final user = await loginWithGoogle();
+                                  if (user != null && mounted) {
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => Question0(),
+                                      ),
+                                    );
+                                  }
+                                },
                         ),
 
                         const SizedBox(height: 20),
@@ -309,20 +348,6 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ],
                         ),
-
-                        const SizedBox(height: 20),
-
-                        // ✨ Extra playful icons
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: const [
-                            Icon(Icons.star, color: Colors.amber, size: 28),
-                            Icon(Icons.videogame_asset,
-                                color: Colors.green, size: 28),
-                            Icon(Icons.child_care,
-                                color: Colors.pinkAccent, size: 28),
-                          ],
-                        )
                       ],
                     ),
                   ),
@@ -335,6 +360,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 }
+
 
 
 class LoginScreenModel {

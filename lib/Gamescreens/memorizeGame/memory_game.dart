@@ -576,8 +576,8 @@ enum GameState { memorizing, guessing, feedback }
 // - enum GameState { memorizing, guessing }
 
 class MemoryGame extends FlameGame with TapDetector {
-  MemoryGame(this.levels, this.onBackToHome, this.progressController);
-
+  MemoryGame(this.levels, this.onBackToHome, this.progressController,this.onLevelComplete);
+  final Function(int correct, int wrong)? onLevelComplete;
   final List<GameLevel> levels;
   final GameProgressController progressController;
   final VoidCallback onBackToHome;
@@ -1049,7 +1049,30 @@ Future<void> showNextTarget() async {
     _showOverlay('TimesUpOverlay');
   }
 
-  void _openFeedbackSummary() => _showOverlay('FeedbackOverlay');
+  void _openFeedbackSummary() {
+  pauseEngine();
+  const overlayList = [
+    'SettingsOverlay',
+    'RightAnswerOverlay',
+    'WrongAnswerOverlay',
+    'TimesUpOverlay',
+    'FeedbackOverlay'
+  ];
+
+  for (var o in overlayList) {
+    if (overlays.isActive(o)) {
+      overlays.remove(o);
+    }
+  }
+
+  // 🔹 Call Flutter side callback
+  if (onLevelComplete != null) {
+    onLevelComplete!(correctCount, wrongCount);
+  } else {
+    // fallback: still show overlay if no callback passed
+    _showOverlay('FeedbackOverlay');
+  }
+}
 
   // ----------------- Overlay Button Handlers (CALL FROM FLUTTER OVERLAYS) -----------------
 

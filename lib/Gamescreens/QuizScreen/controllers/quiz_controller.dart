@@ -75,7 +75,7 @@ bool reviewingIncorrect = false; // set to true after all questions done
   void startQuestionTimer() {
     _questionTimer?.cancel();
     _questionTimer = CountdownTimer(
-      duration: currentQuestion.timeLimit,
+      duration: currentQuestion.questionTimer,
       onTick: (time) {
         remainingQuestionTime = time;
         onQuestionTick?.call(time);
@@ -84,7 +84,7 @@ bool reviewingIncorrect = false; // set to true after all questions done
         onQuestionTimeUp?.call();
       },
     );
-    remainingQuestionTime = currentQuestion.timeLimit;
+    remainingQuestionTime = currentQuestion.questionTimer;
     _questionTimer!.start();
   }
 
@@ -96,33 +96,7 @@ bool reviewingIncorrect = false; // set to true after all questions done
     stopQuestionTimer();
   }
 
-  // void stopRoundTimer() => _roundTimer?.cancel();
-  // void stopQuestionTimer() => _questionTimer?.cancel();
-  // void stopAllTimers() {
-  //   stopRoundTimer();
-  //   stopQuestionTimer();
-  // }
-
-  // void submitAnswer(String selected) {
-  //   // if (selected == currentQuestion.answer) {
-  //   //   score++;
-  //   // }
-
-  //   if (selected == currentQuestion.answer) {
-  //     score++;
-  //     totalScore++;
-
-  //     roundScores.putIfAbsent(currentLevelIndex, () => {});
-  //     roundScores[currentLevelIndex]!.putIfAbsent(currentRoundIndex, () => 0);
-  //     roundScores[currentLevelIndex]![currentRoundIndex] =
-  //         roundScores[currentLevelIndex]![currentRoundIndex]! + 1;
-
-  //     levelScores[currentLevelIndex] =
-  //         (levelScores[currentLevelIndex] ?? 0) + 1;
-  //   }
-
-  //   stopQuestionTimer();
-  // }
+  
 void submitAnswer(String selected) {
   if (selected == currentQuestion.answer) {
     score++;
@@ -149,73 +123,7 @@ void submitAnswer(String selected) {
     );
 }
 
-// void next() {
-//   currentQuestionIndex++;
 
-//   if (currentQuestionIndex < currentRound.questions.length) {
-//     startQuestionTimer(); // ✅ still more questions in the same round
-//     return;
-//   }
-
-//   // All questions in current round are completed
-//   currentQuestionIndex = 0;
-//   currentRoundIndex++;
-
-//   if (currentRoundIndex >= currentLevel.rounds.length) {
-//     currentRoundIndex = 0;
-//     currentLevelIndex++;
-
-//     if (currentLevelIndex >= levels.length) {
-//       // ✅ Final question of final level — complete the quiz
-//       onQuizComplete?.call();
-//       return;
-//     }
-//   }
-
-//   // ✅ If we’re here, we are starting a new round (but not ending the quiz)
-//   QuizProgress.saveProgress(
-//     currentLevelIndex,
-//     currentRoundIndex,
-//     currentQuestionIndex,
-//     score,
-//   );
-
-//   startRoundTimer();
-//   startQuestionTimer(); 
-// }
-// void next() {
-//   currentQuestionIndex++;
-
-//   // 👇 If reviewing incorrect questions
-//   if (reviewingIncorrect) {
-//     if (currentQuestionIndex < incorrectQuestions.length) {
-//       return; // just move to next incorrect question
-//     }
-
-//     // Done reviewing incorrects
-//     stopAllTimers();
-//     reviewingIncorrect = false;
-//     onRoundComplete?.call(); // or navigate/exit
-//     return;
-//   }
-
-//   // 👇 If still in main quiz round
-//   if (currentQuestionIndex < currentRound.questions.length) {
-//     startQuestionTimer();
-//     return;
-//   }
-
-//   // ✅ Main questions done
-//   if (remainingRoundTime > 0 && incorrectQuestions.isNotEmpty) {
-//     reviewingIncorrect = true;
-//     currentQuestionIndex = 0;
-//     print("🧐 Starting incorrect review...");
-//     return;
-//   }
-
-//   // ✅ If timer expired or no incorrects left, move to next round/level
-//   moveToNextRoundOrLevel();
-// }
  void next() {
     currentQuestionIndex++;
 
@@ -231,7 +139,7 @@ void submitAnswer(String selected) {
     }
 
     if (currentQuestionIndex < currentRound.questions.length) {
-      // ✅ Save progress before going to next question
+      
       QuizProgress.saveProgress(
         currentLevelIndex,
         currentRoundIndex,
@@ -243,7 +151,7 @@ void submitAnswer(String selected) {
       return;
     }
 
-    // ✅ Main round questions complete
+  
     if (remainingRoundTime > 0 && incorrectQuestions.isNotEmpty) {
       reviewingIncorrect = true;
       currentQuestionIndex = 0;
@@ -253,36 +161,7 @@ void submitAnswer(String selected) {
 
     moveToNextRoundOrLevel();
   }
-// void moveToNextRoundOrLevel() {
-//   stopAllTimers();
 
-//   currentQuestionIndex = 0;
-//   incorrectQuestions.clear();
-//   correctQuestions.clear();
-
-//   currentRoundIndex++;
-
-//   if (currentRoundIndex >= currentLevel.rounds.length) {
-//     currentRoundIndex = 0;
-//     currentLevelIndex++;
-
-//     if (currentLevelIndex >= levels.length) {
-//       print("🎉 Quiz Finished!");
-//       onQuizComplete?.call();
-//       return;
-//     }
-//   }
-
-//   QuizProgress.saveProgress(
-//     currentLevelIndex,
-//     currentRoundIndex,
-//     currentQuestionIndex,
-//     score,
-//   );
-
-//   startRoundTimer();
-//   startQuestionTimer();
-// }
 
 void moveToNextRoundOrLevel() {
     stopAllTimers();
@@ -304,7 +183,7 @@ void moveToNextRoundOrLevel() {
       }
     }
 
-    // ✅ Save progress before next round/level starts
+    
     QuizProgress.saveProgress(
       currentLevelIndex,
       currentRoundIndex,
@@ -315,18 +194,7 @@ void moveToNextRoundOrLevel() {
     startRoundTimer();
     startQuestionTimer();
   }
-  // void _finishQuiz() {
-  //   stopAllTimers();
-  //   onQuizComplete?.call();
-  // }
 
-  // Future<void> _saveProgress() async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   await prefs.setInt('level', currentLevelIndex);
-  //   await prefs.setInt('round', currentRoundIndex);
-  //   await prefs.setInt('question', currentQuestionIndex);
-  //   await prefs.setInt('score', score);
-  // }
 
   Future<void> loadProgress() async {
     final prefs = await SharedPreferences.getInstance();

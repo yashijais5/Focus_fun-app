@@ -11,19 +11,26 @@ class QuizService {
   String? errorMessage;
 
   Future<void> loadQuestions() async {
-    try {
-      isLoading = true;
-      final String jsonString = await rootBundle.loadString('assets/questions.json');
-      final Map<String, dynamic> jsonData = jsonDecode(jsonString);
-      final List<dynamic> questionsJson = jsonData['questions'];
-      questions = questionsJson.map((json) => Question.fromJson(json)).toList();
-      isLoading = false;
-    } catch (e) {
-      isLoading = false;
-      errorMessage = 'Error loading questions: $e';
-    }
-  }
+  try {
+    isLoading = true;
+    final String jsonString = await rootBundle.loadString('assets/questions.json');
+    final Map<String, dynamic> jsonData = jsonDecode(jsonString);
 
+    questions = [];
+
+    for (var level in jsonData['levels']) {
+      for (var round in level['rounds']) {
+        final questionsJson = round['questions'] as List<dynamic>;
+        questions.addAll(questionsJson.map((q) => Question.fromJson(q as Map<String, dynamic>)));
+      }
+    }
+
+    isLoading = false;
+  } catch (e) {
+    isLoading = false;
+    errorMessage = 'Error loading questions: $e';
+  }
+}
   void selectAnswer(int index) {
     selectedAnswerIndex = index;
   }
@@ -33,7 +40,7 @@ class QuizService {
   }
 
   void submitAnswer() {
-    if (selectedAnswerIndex == questions[currentQuestionIndex].correctAnswerIndex) {
+    if (selectedAnswerIndex == questions[currentQuestionIndex].answer) {
       correctAnswers++;
     }
   }

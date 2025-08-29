@@ -1,5 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:focus_fun_app/app_controller/camera&audio/homescreen.dart';
+
+//import 'package:focus_fun_app/main.dart';
+
+//import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/home_screen.dart';
+//import 'package:focus_fun_app/Tasks/QuickCount/screens/home_screen.dart';
+
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -7,9 +14,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../Routes/loader.dart';
 import '../../Routes/route.dart';
 import '../apps_screentimer_track/screen.dart';
+import '../location_share/homescreen.dart';
 import '../parent_control.dart';
-import 'childscreen.dart';
-import 'parrent_scrren.dart';
+
 
 class ParentControlPage extends StatefulWidget {
   const ParentControlPage({super.key});
@@ -114,10 +121,10 @@ class _ParentControlPageState extends State<ParentControlPage> {
                     ElevatedButton.icon(
                       style: _buttonStyle(Colors.pinkAccent),
                       icon: const FaIcon(FontAwesomeIcons.child, size: 28),
-                      label: _buttonText("Child Share Screen"),
+                      label: _buttonText("Location Tracker"),
                       onPressed: () {
                         Navigator.push(context,
-                            MaterialPageRoute(builder: (context) => ChildScreen()));
+                            MaterialPageRoute(builder: (context) =>HomeScreen()));
                       },
                     ),
 
@@ -127,14 +134,27 @@ class _ParentControlPageState extends State<ParentControlPage> {
                     ElevatedButton.icon(
                       style: _buttonStyle(Colors.greenAccent.shade400),
                       icon: const FaIcon(FontAwesomeIcons.eye, size: 28),
-                      label: _buttonText("Parent View Screen"),
+                      label: _buttonText("Camera Monitor"),
                       onPressed: () {
                         Navigator.push(context,
-                            MaterialPageRoute(builder: (context) => ParentScreen()));
+                            MaterialPageRoute(builder: (context) => HomeScreenes()));
                       },
                     ),
 
                     const SizedBox(height: 25),
+
+                    // Parent View Screen Button
+                    // ElevatedButton.icon(
+                    //   style: _buttonStyle(Colors.greenAccent.shade400),
+                    //   icon: const FaIcon(FontAwesomeIcons.eye, size: 28),
+                    //   label: _buttonText("screen Monitor"),
+                    //   onPressed: () {
+                    //     Navigator.push(context,
+                    //         MaterialPageRoute(builder: (context) => HomeScreenesss()));
+                    //   },
+                    // ),
+
+                    // const SizedBox(height: 25),
 
                     // See Screen Time Button
                     ElevatedButton.icon(

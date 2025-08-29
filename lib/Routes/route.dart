@@ -70,7 +70,7 @@ class AppRoutes {
     question2: (context) => Question2(),
     createProfile: (context) => CreateProfilePage(),
     profile: (context) => ProfilePage(),
-    quizScreen: (context) => QuizScreen(),
+    // quizScreen: (context) => QuizScreen(),
     login: (context) => LoginScreen(),
     signup: (context) => SignupScreen(),
     

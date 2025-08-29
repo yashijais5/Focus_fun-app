@@ -18,6 +18,8 @@ import '../models/level_model.dart';
 
 
 
+
+
 class BubbleGame extends FlameGame with TapCallbacks {
   // --- config ---
   static const int _winScore = 20; // ✅ win at 20 points
@@ -85,23 +87,24 @@ class BubbleGame extends FlameGame with TapCallbacks {
       ),
     ));
 
-    // --- HUD: text-only, placed just under the title ---
+    // --- HUD ---
     final hudTop = 70.0;
-    final hintSprite = await loadSprite('hint.png'); // add your hint icon
-add(ButtonComponent(
-  position: Vector2(size.x / 2, hudTop + 40), // under title, center
-  size: Vector2(40, 40),
-  anchor: Anchor.topCenter,
-  priority: 30,
-  button: TappableSprite(
-    sprite: hintSprite,
-    size: Vector2(40, 40),
-    onPressed: () {
-      pauseEngine();
-      overlays.add('HintOverlay');
-    },
-  ),
-));
+    final hintSprite = await loadSprite('hint.png');
+    add(ButtonComponent(
+      position: Vector2(size.x / 2, hudTop + 40),
+      size: Vector2(40, 40),
+      anchor: Anchor.topCenter,
+      priority: 30,
+      button: TappableSprite(
+        sprite: hintSprite,
+        size: Vector2(40, 40),
+        onPressed: () {
+          pauseEngine();
+          overlays.add('HintOverlay');
+        },
+      ),
+    ));
+
     hintLabel = TextComponent(
       text: "Instruction: …",
       anchor: Anchor.topCenter,
@@ -112,13 +115,16 @@ add(ButtonComponent(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: Colors.deepPurple.shade900,
-          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+          shadows: const [
+            Shadow(
+                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
+          ],
         ),
       ),
     );
     add(hintLabel);
 
-    // Score - left
+    // Score
     scoreLabel = TextComponent(
       text: "⭐ Score: 0",
       anchor: Anchor.topLeft,
@@ -128,15 +134,18 @@ add(ButtonComponent(
         style: GoogleFonts.chewy(
           fontSize: 16,
           color: Colors.orange.shade900,
-          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+          shadows: const [
+            Shadow(
+                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
+          ],
         ),
       ),
     );
     add(scoreLabel);
 
-    // Lives - left (below score) — shows three heart icons
+    // Lives
     livesLabel = TextComponent(
-      text: _hearts(3), // ✅ "❤️❤️❤️"
+      text: _hearts(3),
       anchor: Anchor.topLeft,
       position: Vector2(16, hudTop + 72),
       priority: 20,
@@ -145,13 +154,16 @@ add(ButtonComponent(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: Colors.red.shade800,
-          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+          shadows: const [
+            Shadow(
+                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
+          ],
         ),
       ),
     );
     add(livesLabel);
 
-    // Timer - right, aligned with score
+    // Timer
     timerLabel = TextComponent(
       text: "⏰ 10s",
       anchor: Anchor.topRight,
@@ -162,7 +174,10 @@ add(ButtonComponent(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: Colors.blue.shade900,
-          shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
+          shadows: const [
+            Shadow(
+                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
+          ],
         ),
       ),
     );
@@ -176,7 +191,7 @@ add(ButtonComponent(
     for (final b in children.query<BubbleComponent>()) {
       b.removeFromParent();
     }
-    
+
     score = 0;
     timeLeft = 10;
     lives = 3;
@@ -184,57 +199,84 @@ add(ButtonComponent(
     countdownTimer = Timer(1, onTick: _tickTimer, repeat: true)..start();
     currentLevel = LevelManager.getRandomLevel();
 
-    hintLabel.text = "Instruction: ${currentLevel.instruction}";
+    // showInstructionPopup("Instruction: ${currentLevel.instruction}");
     scoreLabel.text = '⭐ Score: $score';
-    livesLabel.text = _hearts(lives); // ✅ show three hearts
+    livesLabel.text = _hearts(lives);
     timerLabel.text = '⏰ ${timeLeft}s';
 
-    // little bounce for hint
-    hintLabel.scale = Vector2.all(0.85);
-    hintLabel.add(
-      ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.3, curve: Curves.easeOutBack)),
-    );
+    
+     pauseEngine();
 
-    spawnBubbles();
+  // 📋 Show instruction popup before starting
+  overlays.add('InstructionOverlay');
   }
 
-  void spawnBubbles() {
-    final rand = Random();
+void spawnBubbles() {
+  const rows = 3;
+  const cols = 3;
+  const spacing = 100.0;
+  final gridWidth = (cols - 1) * spacing;
+  final gridHeight = (rows - 1) * spacing;
 
-    if (currentLevel.type == "number") {
-      final used = <int>{};
-      for (int i = 0; i < 8; i++) {
+  final startX = (size.x - gridWidth) / 2;
+  final startY = (size.y - gridHeight) / 2 + 50; // little offset below HUD
+
+  if (currentLevel.type == "number") {
+    // 🔢 Numbers logic
+    final used = <int>{};
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
         int value;
         do {
-          value = rand.nextInt(100);
+          value = Random().nextInt(100);
         } while (used.contains(value));
         used.add(value);
 
         final isCorrect = currentLevel.checkAnswer(value);
+
         add(BubbleComponent(
           number: value,
           isCorrect: isCorrect,
           position: Vector2(
-            40 + rand.nextDouble() * (size.x - 100),
-            150 + rand.nextDouble() * (size.y - 200),
+            startX + col * spacing,
+            startY + row * spacing,
           ),
         ));
       }
-    } else if (currentLevel.type == "image") {
-      final images = currentLevel.images ?? [];
-      for (final img in images) {
-        final isCorrect = currentLevel.checkImage(img);
+    }
+  } else if (currentLevel.type == "image" && currentLevel.images != null) {
+    // 🖼️ Images logic
+    final used = <String>{};
+    final imgs = [...currentLevel.images!]; // copy list
+    imgs.shuffle(); // shuffle once
+
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        if (imgs.isEmpty) break; // no more images
+        final imgPath = imgs.removeLast(); // unique image
+        used.add(imgPath);
+
+        final isCorrect = currentLevel.checkImage(imgPath);
+
         add(BubbleComponent(
-          imagePath: img,
+          imagePath: imgPath, // BubbleComponent must support this
           isCorrect: isCorrect,
           position: Vector2(
-            40 + rand.nextDouble() * (size.x - 100),
-            150 + rand.nextDouble() * (size.y - 200),
+            startX + col * spacing,
+            startY + row * spacing,
           ),
         ));
       }
     }
   }
+}
+
+
+
+
+
+  /// ✅ Fixed Instruction Popup (fade in → wait → fade out → remove)
+  
 
   void _tickTimer() {
     timeLeft--;
@@ -265,20 +307,18 @@ add(ButtonComponent(
     showConfettiAt(bubble.position);
     bubble.removeFromParent();
 
-    
     if (score >= _winScore) {
       gameWin();
     }
-    if(score==10 && currentLevel.type=='image'){
+    if (score == 10 && currentLevel.type == 'image') {
       gameWin();
     }
   }
 
   void wrongAnswer(BubbleComponent bubble) {
     lives = (lives - 1).clamp(0, 3);
-    livesLabel.text = _hearts(lives); // ✅ update visual hearts (e.g., "❤️❤️")
+    livesLabel.text = _hearts(lives);
 
-    // hit feedback
     livesLabel.add(
       SequenceEffect([
         ScaleEffect.to(Vector2.all(0.85), EffectController(duration: 0.1)),
@@ -319,7 +359,8 @@ add(ButtonComponent(
           position: Vector2.zero(),
           child: CircleParticle(
             radius: 2.2,
-            paint: Paint()..color = Colors.primaries[i % Colors.primaries.length],
+            paint: Paint()
+              ..color = Colors.primaries[i % Colors.primaries.length],
           ),
         ),
       ),
@@ -330,6 +371,7 @@ add(ButtonComponent(
   // --- helpers ---
   String _hearts(int n) => List.filled(n, '❤️').join();
 }
+
 
 
 

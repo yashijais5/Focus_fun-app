@@ -393,3 +393,92 @@ class _HintOverlayState extends State<HintOverlay>
     );
   }
 }
+
+// instruction_overlay.dart
+
+
+
+class InstructionOverlay extends StatelessWidget {
+  final String message;
+  final VoidCallback onOk;
+
+  const InstructionOverlay({
+    super.key,
+    required this.message,
+    required this.onOk,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Colors.purple, Colors.blue, Colors.cyan],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(4, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 🎮 Instruction icon
+            const Icon(
+              Icons.lightbulb_outline,
+              size: 60,
+              color: Colors.yellowAccent,
+            ),
+            const SizedBox(height: 12),
+
+            // 📝 Message text
+            Text(
+              message,
+              style: GoogleFonts.fredoka(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+
+            // 🎉 Play button
+            ElevatedButton.icon(
+              onPressed: onOk,
+              icon: const Icon(Icons.play_arrow, size: 28),
+              label: Text(
+                "Let's Play!",
+                style: GoogleFonts.fredoka(
+                  textStyle: const TextStyle(fontSize: 18),
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.pinkAccent,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                elevation: 6,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

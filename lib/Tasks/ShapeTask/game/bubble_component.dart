@@ -593,15 +593,14 @@ import 'bubble_game.dart';
 // import 'package:flutter/material.dart';
 // import 'bubble_game.dart';
 
-class BubbleComponent extends CircleComponent
-    with TapCallbacks, HasGameRef<BubbleGame> {
+class BubbleComponent extends PositionComponent
+    with TapCallbacks, HasGameRef<BubbleGame>{
   final int? number;
-  final String? imagePath; // number OR image bubble
+  final String? imagePath;
   final bool isCorrect;
 
   TextComponent? label;
   SpriteComponent? sprite;
-  final Vector2 velocity;
   bool _tapped = false;
 
   BubbleComponent({
@@ -609,54 +608,78 @@ class BubbleComponent extends CircleComponent
     this.imagePath,
     required this.isCorrect,
     required Vector2 position,
-  })  : velocity = (Vector2.random() - Vector2.random()) * 80,
-        super(
-          radius: 40,
+  }) : super(
+          size: Vector2.all(80),
           position: position,
           anchor: Anchor.center,
-          paint: Paint()
-            ..shader = ui.Gradient.radial(
-              const Offset(40, 40),
-              40,
-              [
-                Colors.white.withOpacity(0.6),
-                Colors.blueAccent.withOpacity(0.6),
-                Colors.black.withOpacity(0.2),
-              ],
-              [0.2, 0.7, 1.0],
-            ),
         );
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
 
-    // Pulsing animation
+    final radius = size.x / 2;
+
+    // Bubble circle background
+    add(
+      CircleComponent(
+        radius: radius,
+        anchor: Anchor.center,
+        position: size / 2,
+        paint: Paint()
+          ..shader = ui.Gradient.radial(
+            Offset(radius, radius),
+            radius,
+            [
+              Colors.white.withOpacity(0.9),
+              Colors.blueAccent.withOpacity(0.3),
+              Colors.transparent,
+            ],
+            [0.0, 0.5, 1.0],
+          )
+          ..style = PaintingStyle.fill,
+      ),
+    );
+
+    // Outline
+    add(
+      CircleComponent(
+        radius: radius,
+        anchor: Anchor.center,
+        position: size / 2,
+        paint: Paint()
+          ..color = Colors.white.withOpacity(0.6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      ),
+    );
+
+    // Gentle pulsing animation
     add(
       SequenceEffect(
         [
-          ScaleEffect.to(Vector2.all(1.1), EffectController(duration: 0.6)),
-          ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.6)),
+          ScaleEffect.to(Vector2.all(1.05), EffectController(duration: 0.8)),
+          ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.8)),
         ],
         infinite: true,
       ),
     );
 
-    // Choose number or image
+    // Content (image or number)
     if (imagePath != null) {
       final spriteImage = await gameRef.loadSprite(imagePath!);
       sprite = SpriteComponent(
         sprite: spriteImage,
-        size: Vector2.all(radius * 1.5),
+        size: Vector2.all(size.x * 0.6),
         anchor: Anchor.center,
-        position: Vector2.zero(),
+        position: size / 2,
       );
       add(sprite!);
     } else if (number != null) {
       label = TextComponent(
         text: number.toString(),
         anchor: Anchor.center,
-        position: Vector2.zero(),
+        position: size / 2,
         textRenderer: TextPaint(
           style: const TextStyle(
             fontSize: 22,
@@ -664,8 +687,8 @@ class BubbleComponent extends CircleComponent
             color: Colors.white,
             shadows: [
               Shadow(
-                blurRadius: 4,
-                color: Colors.black54,
+                blurRadius: 6,
+                color: Colors.black45,
                 offset: Offset(1, 1),
               )
             ],
@@ -677,80 +700,45 @@ class BubbleComponent extends CircleComponent
   }
 
   @override
-  void update(double dt) {
-    super.update(dt);
-
-    position += velocity * dt;
-    final r = radius;
-
-    // Bounce from walls
-    if (position.x - r < 0) {
-      position.x = r;
-      velocity.x *= -1;
-    } else if (position.x + r > gameRef.size.x) {
-      position.x = gameRef.size.x - r;
-      velocity.x *= -1;
-    }
-
-    if (position.y - r < 0) {
-      position.y = r;
-      velocity.y *= -1;
-    } else if (position.y + r > gameRef.size.y) {
-      position.y = gameRef.size.y - r;
-      velocity.y *= -1;
-    }
-
-    // Naive collision resolution
-    for (final other in gameRef.children.query<BubbleComponent>()) {
-      if (other == this) continue;
-      final dist = position.distanceTo(other.position);
-      final minDist = radius + other.radius;
-      if (dist < minDist) {
-        final overlap = minDist - dist;
-        final push = (position - other.position).normalized() * (overlap / 2);
-        position += push;
-        other.position -= push;
-
-        velocity.setValues(-velocity.x, -velocity.y);
-        other.velocity.setValues(-other.velocity.x, -other.velocity.y);
-      }
-    }
-  }
-
-  @override
   void onTapDown(TapDownEvent event) {
     if (_tapped) return;
     _tapped = true;
 
     if (isCorrect) {
       FlameAudio.play('correct.mp3');
-        gameRef.showConfettiAt(position);
-      // 🎈 POP animation: scale up + fade out
-      final popController = EffectController(duration: 0.4);
+      gameRef.showConfettiAt(position);
+
+      // Fade + scale → then remove
       add(
-        ScaleEffect.to(Vector2.all(1.5), popController),
+        SequenceEffect([
+          ScaleEffect.to(Vector2.all(1.5),
+              EffectController(duration: 0.3, curve: Curves.easeOut)),
+          OpacityEffect.fadeOut(
+            EffectController(duration: 0.3),
+            onComplete: () => removeFromParent(),
+          ),
+        ]),
       );
-      add(
-        OpacityEffect.to(0.0, popController, onComplete: () {
-          removeFromParent(); // remove after animation
-        }),
-      );
-      
-      gameRef.correctAnswer(this); // notify game
+
+      gameRef.correctAnswer(this);
     } else {
       FlameAudio.play('click.mp3');
-      gameRef.wrongAnswer(this); // deduct a life
+      gameRef.wrongAnswer(this);
 
-      // ❌ Shake animation for wrong bubble
+      // Shake
       add(
-        MoveEffect.by(Vector2(5, 0), EffectController(duration: 0.05))
-          ..onComplete = () {
-            add(MoveEffect.by(Vector2(-5, 0), EffectController(duration: 0.05)));
-          },
+        SequenceEffect([
+          MoveEffect.by(Vector2(5, 0), EffectController(duration: 0.05)),
+          MoveEffect.by(Vector2(-10, 0), EffectController(duration: 0.1)),
+          MoveEffect.by(Vector2(5, 0), EffectController(duration: 0.05)),
+        ]),
       );
     }
   }
 }
+
+
+
 
 
 

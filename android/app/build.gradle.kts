@@ -31,7 +31,7 @@ android {
         applicationId = "com.adsservice.focusfun"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -63,5 +63,13 @@ dependencies {
     
     implementation("com.google.android.gms:play-services-auth:21.0.0")
     // Other dependencies...
+  
 }
-
+dependencies {
+    
+    implementation("com.google.android.gms:play-services-base:18.1.0")
+    implementation("com.google.android.gms:play-services-tasks:18.0.2")
+    implementation("androidx.core:core-ktx:1.10.1")
+    implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
+}

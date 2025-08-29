@@ -1,6 +1,7 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:focus_fun_app/Gamescreens/memorizeGame/components/overelay_component.dart';
+import 'package:focus_fun_app/Gamescreens/memorizeGame/components/resultscreen.dart';
 import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/popup_screen.dart';
 import 'models/memory_game.dart';
 //import '/Gamescreens/memorizeGame/controllers/loader.dart';
@@ -12,12 +13,12 @@ import '/screens/homepage.dart';
 
 class MemorizeGame extends StatefulWidget {
   final GameProgressController controller;
-   final List<GameLevel> allLevels;
-  
+  final List<GameLevel> allLevels;
+
   const MemorizeGame({
     Key? key,
     required this.controller,
-    required this.allLevels
+    required this.allLevels,
   }) : super(key: key);
 
   @override
@@ -25,71 +26,95 @@ class MemorizeGame extends StatefulWidget {
 }
 
 class _MemorizeGameState extends State<MemorizeGame> {
-  //late final VoidCallback onBackToHome;
-    void onBackToHome() {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => Homepage()),
-            );
-          }
+  late MemoryGame memoryGame;
+
+  void onBackToHome() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => Homepage()),
+    );
+  }
+
+  void onLevelComplete(int correct, int wrong) {
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (_) => MemoryGameResultScreen(
+        correctCount: correct,
+        wrongCount: wrong,
+        totalStars: correct, 
+        timeTaken: 60, 
+
+        // ✅ Proper retry: reload the game widget
+        onRetry: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => MemorizeGame(
+                controller: widget.controller,
+                allLevels: widget.allLevels,
+              ),
+            ),
+          );
+        },
+
+        // ✅ Home
+        onHome: () {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => Homepage()),
+            (route) => false,
+          );
+        },
+      ),
+    ),
+  );
+}
+
+  @override
+  void initState() {
+    super.initState();
+    final int safeLevelIndex =
+        widget.controller.currentLevel.clamp(0, widget.allLevels.length - 1);
+    final currentLevel = widget.allLevels[safeLevelIndex];
+
+    memoryGame = MemoryGame(
+      [currentLevel],
+      onBackToHome,
+      widget.controller,
+      onLevelComplete, // ✅ Pass the callback here
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-     final controller = widget.controller;
-     
-  // Safety check to avoid out of range
-  final int safeLevelIndex = controller.currentLevel.clamp(0, widget.allLevels.length - 1);
-  final currentLevel = widget.allLevels[safeLevelIndex];
-    final memoryGame = MemoryGame(
-    [currentLevel],
-    onBackToHome,
-    controller,
-  );
+    memoryGame.setContext(context); // Set context for dialogs
 
-  // ✅ Set context so it can show dialogs
-  memoryGame.setContext(context);
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: 
-
-           SafeArea(
-             child: GameWidget(
-              game: MemoryGame(
-                [currentLevel],
-                onBackToHome,
-                controller,
-             
-                
+    return SafeArea(
+      child: GameWidget(
+        game: memoryGame,
+        overlayBuilderMap: {
+          'SettingsOverlay': (context, MemoryGame game) {
+            return SettingsPopup(game: game);
+          },
+          'RightAnswerOverlay': (context, MemoryGame game) =>
+              RightAnswerOverlay(onNext: game.onOverlayNext),
+          'WrongAnswerOverlay': (context, MemoryGame game) =>
+              WrongAnswerOverlay(
+                onNext: game.onOverlayNext,
+                onRetry: game.onOverlayRetry,
               ),
-               overlayBuilderMap: {
-                 'SettingsOverlay': (context, MemoryGame game) {
-                   return SettingsPopup(game: game ,);
-                 },
-                 'RightAnswerOverlay': (context, MemoryGame game) => RightAnswerOverlay(
-               onNext: game.onOverlayNext, // go to next target
-             ),
-             
-             'WrongAnswerOverlay': (context, MemoryGame game) => WrongAnswerOverlay(
-               onNext: game.onOverlayNext,       // skip to next target
-               onRetry: game.onOverlayRetry,     // replay round
-             ),
-             
-             'TimesUpOverlay': (context, MemoryGame game) => TimesUpOverlay(
-               onNext: game.onOverlayNext,       // skip to next target
-               onRetry: game.onOverlayRetry,     // replay round
-             ),
-             
-             'FeedbackOverlay': (context, MemoryGame game) => FeedbackOverlay1(
-               score: game.correctCount,         // or pass both correct/wrong if your UI supports it
-               onNext: game.onOverlayNextRound,  // advance to next round
-               onRetry: game.onOverlayRetry,     // replay round
-             ), 
-             
-                 }
-                       ),
-           )
-        
-      );
-    
+          'TimesUpOverlay': (context, MemoryGame game) => TimesUpOverlay(
+                onNext: game.onOverlayNext,
+                onRetry: game.onOverlayRetry,
+              ),
+          'FeedbackOverlay': (context, MemoryGame game) => FeedbackOverlay1(
+                score: game.correctCount,
+                onNext: game.onOverlayNextRound,
+                onRetry: game.onOverlayRetry,
+              ),
+        },
+      ),
+    );
   }
 }

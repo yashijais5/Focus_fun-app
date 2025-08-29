@@ -7,70 +7,101 @@
         {
           "round": 1,
           "difficulty": "easy",
-          "timeLimit": 14,
-          "qTimer":7,
+          "timeLimit": 20,
+          "qTimer": 10,
           "questions": [
             {
               "question": "What color is the sky?",
+             
               "options": [
-                "Blue",
-                "Green",
-                "Red",
-                "Yellow"
+                {
+                  "text": "Blue"
+                 
+                },
+                {
+                  "text": "Green"
+                 
+                },
+                {
+                  "text": "Red"
+                 
+                },
+                {
+                  "text": "Yellow"
+                 
+                }
               ],
               "answer": "Blue",
-              "questionTimer": 7
+              "questionTimer": 10
             },
             {
               "question": "What number comes after 4?",
+              
               "options": [
-                "3",
-                "5",
-                "6",
-                "7"
+                {
+                  "text": "3"
+                 
+                },
+                {
+                  "text": "5"
+                  
+                },
+                {
+                  "text": "6"
+                },
+                {
+                  "text": "7"
+                }
               ],
               "answer": "5",
-              "questionTimer": 7
+              "questionTimer": 10
             }
           ]
         },
         {
           "round": 2,
-          "difficulty": "medium",
-          "timeLimit": 21,
+          "difficulty": "easy",
+          "timeLimit": 20,
+          "qTimer": 10,
           "questions": [
             {
-              "question": "What is 3 + 4?",
+              "question": "Which letter comes after C?",
               "options": [
-                "5",
-                "6",
-                "7",
-                "8"
+                {
+                  "text": "A"
+                
+                },
+                {
+                  "text": "D"
+                },
+                {
+                  "text": "B"
+                },
+                {
+                  "text": "E"
+                }
               ],
-              "answer": "7",
-              "questionTimer": 7
+              "answer": "D",
+              "questionTimer": 10
             },
             {
-              "question": "Which is a mammal?",
+              "question": "Find the letter M.",
               "options": [
-                "Shark",
-                "Dolphin",
-                "Octopus",
-                "Frog"
+                {
+                  "text": "K"
+                },
+                {
+                  "text": "M"
+                },
+                {
+                  "text": "N"
+                },
+                {
+                  "text": "O"
+                }
               ],
-              "answer": "Dolphin",
-              "questionTimer": 7
-            },
-            {
-              "question": "What day comes after Monday?",
-              "options": [
-                "Sunday",
-                "Tuesday",
-                "Friday",
-                "Saturday"
-              ],
-              "answer": "Tuesday",
-              "questionTimer": 7
+              "answer": "M",
+              "questionTimer": 10
             }
           ]
         }
@@ -78,85 +109,158 @@
     },
     {
       "level": 2,
-      "title": "Advanced Explorers",
+      "QuizName": "Picture & Counting Fun",
       "rounds": [
         {
           "round": 1,
           "difficulty": "medium",
-          "timeLimit": 14,
+          "timeLimit": 20,
+          "qTimer": 10,
           "questions": [
             {
-              "question": "How many legs does a spider have?",
+              "question": "Which is the first letter of the alphabet?",
               "options": [
-                "6",
-                "8",
-                "10",
-                "4"
+                {
+                  "text": "Z",
+                  "optionImage": "assets/images/Z.png",
+                  "optionSound": "assets/sounds/Z.mp3"
+                },
+                {
+                  "text": "A",
+                  "optionImage": "assets/images/A.png",
+                  "optionSound": "assets/sounds/A.mp3"
+                },
+                {
+                  "text": "C",
+                  "optionImage": "assets/images/C.png",
+                  "optionSound": "assets/sounds/C.mp3"
+                },
+                {
+                  "text": "B",
+                  "optionImage": "assets/images/B.png",
+                  "optionSound": "assets/sounds/B.mp3"
+                }
               ],
-              "answer": "8",
-              "questionTimer": 7
+              "answer": "A",
+              "questionTimer": 10
             },
             {
-              "question": "Which gas do we breathe in?",
+              "question": "Which letter is missing? A, B, _, D",
               "options": [
-                "Carbon Dioxide",
-                "Oxygen",
-                "Nitrogen",
-                "Hydrogen"
+                {
+                  "text": "C",
+                  "optionImage": "assets/images/C.png",
+                  "optionSound": "assets/sounds/C.mp3"
+                },
+                {
+                  "text": "E",
+                  "optionImage": "assets/images/E.png",
+                  "optionSound": "assets/sounds/E.mp3"
+                },
+                {
+                  "text": "F",
+                  "optionImage": "assets/images/F.png",
+                  "optionSound": "assets/sounds/F.mp3"
+                },
+                {
+                  "text": "G",
+                  "optionImage": "assets/images/G.png",
+                  "optionSound": "assets/sounds/G.mp3"
+                }
               ],
-              "answer": "Oxygen",
+              "answer": "C",
               "questionTimer": 7
             }
           ]
         },
         {
           "round": 2,
-          "difficulty": "hard",
-          "timeLimit": 20,
+          "difficulty": "medium",
+          "timeLimit": 25,
+          "qTimer": 12,
           "questions": [
             {
-              "question": "Which planet is known as the Red Planet?",
+              "question": "Picture of a cat",
+              "questionImage": "assets/images/cat.png",
+              "questionSound": "assets/sounds/cat.mp3",
               "options": [
-                "Earth",
-                "Mars",
-                "Jupiter",
-                "Venus"
+                {
+                  "text": "cat",
+                  "optionImage": "assets/images/cat.png",
+                  "optionSound": "assets/sounds/cat.mp3"
+                },
+                {
+                  "text": "dog",
+                  "optionImage": "assets/images/dog.png",
+                  "optionSound": "assets/sounds/dog.mp3"
+                },
+                {
+                  "text": "bat",
+                  "optionImage": "assets/images/bat.png",
+                  "optionSound": "assets/sounds/bat.mp3"
+                },
+                {
+                  "text": "rat",
+                  "optionImage": "assets/images/rat.png",
+                  "optionSound": "assets/sounds/rat.mp3"
+                }
               ],
-              "answer": "Mars",
-              "questionTimer": 5
+              "answer": "cat",
+              "questionTimer": 7
             },
             {
-              "question": "What is the largest ocean on Earth?",
+              "question": "How many apples are there? 🍎🍎🍎",
               "options": [
-                "Indian",
-                "Arctic",
-                "Pacific",
-                "Atlantic"
+                {
+                  "text": "2",
+                  "optionImage": "assets/images/2.png",
+                  "optionSound": "assets/sounds/2.mp3"
+                },
+                {
+                  "text": "3",
+                  "optionImage": "assets/images/3.png",
+                  "optionSound": "assets/sounds/3.mp3"
+                },
+                {
+                  "text": "4",
+                  "optionImage": "assets/images/4.png",
+                  "optionSound": "assets/sounds/4.mp3"
+                },
+                {
+                  "text": "5",
+                  "optionImage": "assets/images/5.png",
+                  "optionSound": "assets/sounds/5.mp3"
+                }
               ],
-              "answer": "Pacific",
-              "questionTimer": 5
+              "answer": "3",
+              "questionTimer": 7
             },
             {
-              "question": "What do bees make?",
+              "question": "Count the stars ⭐⭐⭐⭐",
               "options": [
-                "Milk",
-                "Sugar",
-                "Honey",
-                "Juice"
+                {
+                  "text": "3",
+                  "optionImage": "assets/images/3.png",
+                  "optionSound": "assets/sounds/3.mp3"
+                },
+                {
+                  "text": "4",
+                  "optionImage": "assets/images/4.png",
+                  "optionSound": "assets/sounds/4.mp3"
+                },
+                {
+                  "text": "5",
+                  "optionImage": "assets/images/5.png",
+                  "optionSound": "assets/sounds/5.mp3"
+                },
+                {
+                  "text": "6",
+                  "optionImage": "assets/images/6.png",
+                  "optionSound": "assets/sounds/6.mp3"
+                }
               ],
-              "answer": "Honey",
-              "questionTimer": 5
-            },
-            {
-              "question": "What shape has three sides?",
-              "options": [
-                "Square",
-                "Circle",
-                "Triangle",
-                "Rectangle"
-              ],
-              "answer": "Triangle",
-              "questionTimer": 5
+              "answer": "4",
+              "questionTimer": 7
             }
           ]
         }

@@ -200,6 +200,7 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
 import '/Gamescreens/QuizScreen/controllers/quiz_controller.dart';
 import '/Gamescreens/QuizScreen/models/level.dart';
@@ -235,61 +236,51 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
     return Scaffold(
       backgroundColor: lightPurple,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Container(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/images/quiz_back.jpg"),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20),
-                    child: IconButton(
-                      icon:  Icon(Icons.replay, color: Colors.black),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(vertical: height * 0.02),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Top Buttons
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: width * 0.03),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.replay, color: Colors.black),
                       tooltip: 'Restart Quiz',
                       onPressed: () {
                         controller.resetProgress();
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => StartScreen(
-                         
-                          levels: levels,
-                        )));
-                      },
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 20),
-                    child: ElevatedButton(
-                      onPressed: ()  {
-                        
-                        Navigator.pushAndRemoveUntil(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const Homepage(),
+                            builder: (_) => StartScreen(levels: levels),
                           ),
+                        );
+                      },
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => const Homepage()),
                           (route) => false,
                         );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         shape: const StadiumBorder(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 23,
-                          vertical: 5,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: width * 0.05,
+                          vertical: height * 0.008,
                         ),
                       ),
                       child: const Text(
@@ -297,240 +288,273 @@ class ResultScreen extends StatelessWidget {
                         style: TextStyle(color: Colors.black),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 20),
-                Center(
-                  child:
-                      isQuizCompleted
-                          ? Column(
-                            children: [
-                              const Text(
-                                "You've completed all levels!",
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green,
-                                ),
-                                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.02),
+
+              // Quiz Completion or Feedback
+              Center(
+                child: isQuizCompleted
+                    ? Column(
+                        children: [
+                          Text(
+                            "🎉 You've completed all levels!",
+                            style: GoogleFonts.bubblegumSans(
+                              fontSize: width * 0.06,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: height * 0.03),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFB555CB),
+                              foregroundColor: Colors.white,
+                              minimumSize: Size(width * 0.8, height * 0.06),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
                               ),
-                              const SizedBox(height: 32),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFB555CB),
-                                  foregroundColor: Colors.white,
-                                  minimumSize: const Size(double.infinity, 50),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
+                            ),
+                            onPressed: () {
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const Homepage()),
+                                (route) => false,
+                              );
+                            },
+                            child: const Text(
+                              'Back to Home',
+                              style: TextStyle(fontSize: 18),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Image.asset(
+                            'assets/images/quiz_cat.png',
+                            height: height * 0.12,
+                          ),
+                          SizedBox(height: height * 0.015),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                            child: Text(
+                              '🚀 Keep up the fantastic work, little genius!',
+                              style: GoogleFonts.comicNeue(
+                                fontWeight: FontWeight.bold,
+                                fontSize: width * 0.045,
+                                color: Colors.black87,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          SizedBox(height: height * 0.025),
+
+                          // Score Card
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                            child: Container(
+                              padding: EdgeInsets.all(width * 0.04),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 5),
                                   ),
-                                ),
-                                onPressed: ()  {
-                                 
-                                  Navigator.pushAndRemoveUntil(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const Homepage(),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'You have earned $score Stars out of 30',
+                                    style: TextStyle(
+                                      fontSize: width * 0.045,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
                                     ),
-                                    (route) => false,
-                                  );
-                                },
-                                child: const Text(
-                                  'Back to Home',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                              ),
-                            ],
-                          )
-                          : Column(
-                            children: [
-                              Image.asset(
-                                'assets/images/quiz_cat.png',
-                                height: 100,
-                              ),
-                              const SizedBox(height: 10),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 20),
-                                child: Text(
-                                  '🚀 Keep up the fantastic work, little genius!',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
                                   ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                padding: const EdgeInsets.all(15),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'You have earned $score Stars out of 30',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  SizedBox(height: height * 0.008),
+                                  Text(
+                                    'Time taken: $timeTaken seconds',
+                                    style: TextStyle(
+                                      fontSize: width * 0.035,
+                                      color: Colors.black54,
                                     ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      'You took $timeTaken seconds to complete the quiz',
-                                      style: const TextStyle(
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    LayoutBuilder(
-                                      builder: (context, constraints) {
-                                        return Stack(
-                                          children: [
-                                            Container(
-                                              width: constraints.maxWidth,
-                                              height: 10,
-                                              decoration: BoxDecoration(
-                                                color: Colors.grey[300],
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
+                                  ),
+                                  SizedBox(height: height * 0.015),
+                                  // Progress Bar
+                                  LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      return Stack(
+                                        children: [
+                                          Container(
+                                            width: constraints.maxWidth,
+                                            height: height * 0.015,
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey[300],
+                                              borderRadius: BorderRadius.circular(10),
                                             ),
-                                            Container(
-                                              width:
-                                                  constraints.maxWidth *
-                                                  (score / 30),
-                                              height: 10,
-                                              decoration: BoxDecoration(
-                                                color: green,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
+                                          ),
+                                          Container(
+                                            width: constraints.maxWidth * (score / 30),
+                                            height: height * 0.015,
+                                            decoration: BoxDecoration(
+                                              color: green,
+                                              borderRadius: BorderRadius.circular(10),
                                             ),
-                                          ],
-                                        );
-                                      },
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  SizedBox(height: height * 0.008),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Icon(
+                                      Icons.star,
+                                      color: Colors.orange,
+                                      size: width * 0.06,
                                     ),
-                                    const SizedBox(height: 5),
-                                    const Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Icon(
-                                        Icons.star,
-                                        color: Colors.orange,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                ),
-                if (!isQuizCompleted) ...[
-                  const SizedBox(height: 30),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 120,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: green,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  'Correct Answers',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  'Correct: $roundCorrect',
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                                const SizedBox(height: 5),
-                                ElevatedButton(
-                                  onPressed: () {},
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: green,
-                                  ),
-                                  child: const Text("View all"),
-                                ),
-                              ],
                             ),
                           ),
+                        ],
+                      ),
+              ),
+              SizedBox(height: height * 0.03),
+
+              // Correct / Incorrect Cards
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                child: Row(
+                  children: [
+                    // Correct Card
+                    Expanded(
+                      child: Container(
+                        padding: EdgeInsets.all(width * 0.04),
+                        decoration: BoxDecoration(
+                          color: green,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Container(
-                            height: 120,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: red,
-                              borderRadius: BorderRadius.circular(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Correct Answers',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: width * 0.045,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  'Incorrect Answers',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  'Incorrect: $roundIncorrect',
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                                const SizedBox(height: 5),
-                                ElevatedButton(
-                                  onPressed: () {},
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: red,
-                                  ),
-                                  child: const Text("View all"),
-                                ),
-                              ],
+                            SizedBox(height: height * 0.008),
+                            Text(
+                              '$roundCorrect',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: width * 0.04,
+                              ),
                             ),
-                          ),
+                            SizedBox(height: height * 0.008),
+                            ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: green,
+                                minimumSize: Size(width * 0.3, height * 0.045),
+                              ),
+                              child: Text(
+                                "View all",
+                                style: TextStyle(fontSize: width * 0.035),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 34),
-                  Center(
-                    child: ElevatedButton(
+                    SizedBox(width: width * 0.03),
+                    // Incorrect Card
+                    Expanded(
+                      child: Container(
+                        padding: EdgeInsets.all(width * 0.04),
+                        decoration: BoxDecoration(
+                          color: red,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Incorrect Answers',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: width * 0.045,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: height * 0.008),
+                            Text(
+                              '$roundIncorrect',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: width * 0.04,
+                              ),
+                            ),
+                            SizedBox(height: height * 0.008),
+                            ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: red,
+                                minimumSize: Size(width * 0.3, height * 0.045),
+                              ),
+                              child: Text(
+                                "View all",
+                                style: TextStyle(fontSize: width * 0.035),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: height * 0.03),
+
+              // Action Buttons
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                child: Column(
+                  children: [
+                    ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFB555CB),
                         foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 50),
+                        minimumSize: Size(double.infinity, height * 0.065),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
                       ),
                       onPressed: () {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder:
-                                (context) => QuizScreen(
-                                  controller: controller,
-                                  levels: levels,
-                                ),
+                            builder: (_) => QuizScreen(
+                              controller: controller,
+                              levels: levels,
+                            ),
                           ),
                         );
                       },
@@ -539,26 +563,20 @@ class ResultScreen extends StatelessWidget {
                         style: TextStyle(fontSize: 18),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: ElevatedButton(
+                    SizedBox(height: height * 0.015),
+                    ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.grey,
                         foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 50),
+                        minimumSize: Size(double.infinity, height * 0.065),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
                       ),
-                      onPressed: ()   {
-                        
-                         Navigator.push(
+                      onPressed: () {
+                        Navigator.pushReplacement(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) =>  Homepage(),
-                          ),
-                          
+                          MaterialPageRoute(builder: (_) => const Homepage()),
                         );
                       },
                       child: const Text(
@@ -566,68 +584,75 @@ class ResultScreen extends StatelessWidget {
                         style: TextStyle(fontSize: 18),
                       ),
                     ),
+                  ],
+                ),
+              ),
+              SizedBox(height: height * 0.03),
+
+              // Topics Section
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                child: Text(
+                  "Topics",
+                  style: TextStyle(
+                    color: Colors.black87,
+                    fontSize: width * 0.055,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 30),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      "Topics",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  topicCard('Football', 'assets/images/quiz_sport.png'),
-                  const SizedBox(height: 10),
-                  topicCard('Hockey', 'assets/images/quiz_sport.png'),
-                ],
-                const SizedBox(height: 30),
-              ],
-            ),
+                ),
+              ),
+              SizedBox(height: height * 0.015),
+              topicCard('Football', 'assets/images/quiz_sport.png', width, height),
+              SizedBox(height: height * 0.012),
+              topicCard('Hockey', 'assets/images/quiz_sport.png', width, height),
+              SizedBox(height: height * 0.03),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget topicCard(String title, String imagePath) {
+  Widget topicCard(String title, String imagePath, double width, double height) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(10),
+      margin: EdgeInsets.symmetric(horizontal: width * 0.05),
+      padding: EdgeInsets.all(width * 0.035),
       decoration: BoxDecoration(
         color: lavender,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
-          Image.asset(imagePath, height: 40),
-          const SizedBox(width: 15),
+          Image.asset(imagePath, height: height * 0.05),
+          SizedBox(width: width * 0.04),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 18),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: width * 0.045,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: height * 0.005),
                 const Text(
                   "Progress - 0%",
                   style: TextStyle(color: Colors.white70),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: height * 0.005),
                 const LinearProgressIndicator(
                   value: 0.0,
                   backgroundColor: Colors.white24,
                   color: Colors.white,
+                  minHeight: 6,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: width * 0.02),
           const Text("0/30⭐", style: TextStyle(color: Colors.white)),
         ],
       ),

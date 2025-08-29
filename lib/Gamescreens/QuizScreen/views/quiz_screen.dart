@@ -1,335 +1,332 @@
 import 'package:flutter/material.dart';
 import '/Gamescreens/QuizScreen/controllers/quiz_controller.dart';
 import '/Gamescreens/QuizScreen/models/level.dart';
-import '/Gamescreens/QuizScreen/models/question.dart';
+//import '/Gamescreens/QuizScreen/models/question.dart';
 import '/Gamescreens/QuizScreen/services/quiz_progress.dart';
 //import 'package:task_1/QuizScreen/services/quiz_progress.dart';
-import '/Gamescreens/QuizScreen/services/timer_progress_widget.dart';
+//import '/Gamescreens/QuizScreen/services/timer_progress_widget.dart';
 import 'result_screen.dart';
-
+import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
+import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class QuizScreen extends StatefulWidget {
   final QuizController controller;
   final List<Level> levels;
 
-  const QuizScreen({Key? key, required this.controller, required this.levels}) : super(key: key);
+  const QuizScreen({Key? key, required this.controller, required this.levels})
+      : super(key: key);
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateMixin {
+class _QuizScreenState extends State<QuizScreen>
+    with TickerProviderStateMixin {
   late QuizController controller;
   String? selectedAnswer;
-  int roundCorrect = 0;
-  int roundIncorrect = 0;
   bool showCorrectAnswer = false;
   bool isTimeUp = false;
-  bool reviewingIncorrect = false;
-  int incorrectIndex = 0;
   bool isQuizCompleted = false;
 
-  List<Question> allRoundQuestions = [];
-  List<Question> correctQuestions = [];
-  List<Question> incorrectQuestions = [];
-
-  late AnimationController _animController;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  late AnimationController _scaleController;
   late Animation<double> _scaleAnim;
+  bool showConfetti = false;
+  bool confettiCorrect = true;
 
   @override
   void initState() {
     super.initState();
     controller = widget.controller;
 
-    allRoundQuestions = List.from(controller.currentRound.questions);
-
-    _animController = AnimationController(
+    _scaleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
     _scaleAnim = Tween<double>(begin: 1.0, end: 1.1)
         .chain(CurveTween(curve: Curves.elasticInOut))
-        .animate(_animController);
-
-    controller.onRoundTick = (_) => setState(() {});
-    controller.onQuestionTick = (_) => setState(() {});
+        .animate(_scaleController);
 
     controller.onQuestionTimeUp = () {
       setState(() {
         isTimeUp = true;
         showCorrectAnswer = true;
       });
-
       Future.delayed(const Duration(milliseconds: 1500), () {
-        if (mounted && controller.remainingRoundTime > 0) {
-          onNextStep();
-        }
+        if (mounted && controller.hasNextQuestion()) onNextStep();
       });
     };
 
-    controller.onRoundComplete = () => onQuizComplete();
+    controller.onRoundComplete = onQuizComplete;
     controller.onQuizComplete = onQuizComplete;
 
     controller.startRoundTimer();
     controller.startQuestionTimer();
+
+    // Auto-play question sound
+    final qSound = controller.currentQuestion.questionSound;
+    if (qSound != null && qSound.isNotEmpty) _playSound(qSound);
   }
 
-  void submitAnswer(String answer) {
+  Future<void> _playSound(String path) async {
+    await _audioPlayer.stop();
+    await _audioPlayer.play(AssetSource(path));
+  }
+
+  void submitAnswer(String optionText, {String? sound}) {
     if (selectedAnswer != null || isTimeUp) return;
 
+    if (sound != null && sound.isNotEmpty) _playSound(sound);
+
     setState(() {
-      selectedAnswer = answer;
-      controller.submitAnswer(answer);
+      selectedAnswer = optionText;
+      controller.submitAnswer(optionText);
       showCorrectAnswer = true;
       isTimeUp = true;
     });
 
-    _animController.forward(from: 0.0);
+    _scaleController.forward(from: 0.0);
 
-    final isCorrect = answer == controller.currentQuestion.answer;
+    final isCorrect = optionText == controller.currentQuestion.answer;
     if (isCorrect) {
-      correctQuestions.add(controller.currentQuestion);
-      roundCorrect++;
+      _playSound("sounds/correct.mp3");
     } else {
-      incorrectQuestions.add(controller.currentQuestion);
-      roundIncorrect++;
+      _playSound("sounds/wrong.mp3");
     }
 
+    setState(() {
+      showConfetti = true;
+      confettiCorrect = isCorrect;
+    });
+
+    // Hide confetti automatically after 1.5s
     Future.delayed(const Duration(milliseconds: 1500), () {
-      if (mounted && controller.remainingRoundTime > 0) {
-        onNextStep();
+      if (mounted) {
+        setState(() => showConfetti = false);
+        if (controller.hasNextQuestion()) onNextStep();
       }
     });
   }
 
   void onNextStep() {
-    if (isQuizCompleted) return;
-
     setState(() {
       selectedAnswer = null;
       showCorrectAnswer = false;
       isTimeUp = false;
 
-      if (controller.remainingRoundTime <= 0) {
-        onQuizComplete();
-        return;
-      }
-
-      if (!reviewingIncorrect) {
-        if (controller.hasNextQuestion()) {
-          controller.next();
-        } else {
-          if (controller.remainingRoundTime > 0 && incorrectQuestions.isNotEmpty) {
-            reviewingIncorrect = true;
-            incorrectIndex = 0;
-          } else {
-            onQuizComplete();
-          }
-        }
+      if (controller.hasNextQuestion()) {
+        controller.next();
+        final qSound = controller.currentQuestion.questionSound;
+        if (qSound != null && qSound.isNotEmpty) _playSound(qSound);
       } else {
-        if (controller.remainingRoundTime <= 0) {
-          onQuizComplete();
-          return;
-        }
-
-        if (incorrectIndex < incorrectQuestions.length - 1) {
-          incorrectIndex++;
-        } else {
-          onQuizComplete();
-        }
+        onQuizComplete();
       }
     });
   }
 
+  void onQuizComplete() {
+    if (isQuizCompleted) return;
+    isQuizCompleted = true;
 
-void onQuizComplete() {
-  if (isQuizCompleted) return;
-  isQuizCompleted = true;
+    controller.stopAllTimers();
 
-  controller.stopAllTimers();
+    QuizProgress.saveProgress(
+      controller.currentLevelIndex,
+      controller.currentRoundIndex,
+      controller.currentQuestionIndex,
+      controller.score,
+    );
 
-  // ✅ Handle round and level progression
-  if (controller.currentRoundIndex + 1 < controller.levels[controller.currentLevelIndex].rounds.length) {
-    // Move to next round in current level
-    controller.currentRoundIndex++;
-    controller.currentQuestionIndex = 0;
-  } else {
-    // All rounds finished in current level
-    controller.currentLevelIndex++;
-    controller.currentRoundIndex = 0;
-    controller.currentQuestionIndex = 0;
-  }
-
-  // ✅ Save updated progress
-  QuizProgress.saveProgress(
-    controller.currentLevelIndex,
-    controller.currentRoundIndex,
-    controller.currentQuestionIndex,
-    controller.score,
-  );
-
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (_) => ResultScreen(
-        score: controller.score,
-        levels: controller.levels,
-        controller: controller,
-        roundCorrect: roundCorrect,
-        roundIncorrect: roundIncorrect,
-        timeTaken: controller.elapsedRoundTime,
-        isQuizCompleted: controller.currentLevelIndex >= controller.levels.length,
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ResultScreen(
+          score: controller.score,
+          levels: controller.levels,
+          controller: controller,
+          roundCorrect: controller.score,
+          roundIncorrect:
+              controller.currentRound.questions.length - controller.score,
+          timeTaken: controller.elapsedRoundTime,
+          isQuizCompleted:
+              controller.currentLevelIndex >= controller.levels.length,
+        ),
       ),
-    ),
-  );
-}
-
-  // void onQuizComplete() {
-  //   if (isQuizCompleted) return;
-  //   isQuizCompleted = true;
-    
-
-    
-  //   controller.stopAllTimers();
-  //    QuizProgress.saveProgress(
-  //     currentLevelIndex,
-  //     currentRoundIndex,
-  //     currentQuestionIndex,
-  //     score,
-  //   );
-
-
-  //   Navigator.pushReplacement(
-  //     context,
-  //     MaterialPageRoute(
-  //       builder: (_) => ResultScreen(
-  //         score: controller.score,
-  //         levels: controller.levels,
-  //         controller: controller,
-  //         roundCorrect: roundCorrect,
-  //         roundIncorrect: roundIncorrect,
-  //         timeTaken: controller.elapsedRoundTime,
-  //         isQuizCompleted: controller.currentLevelIndex >= controller.levels.length,
-  //       ),
-  //     ),
-  //   );
-  // }
+    );
+  }
 
   @override
   void dispose() {
     controller.stopAllTimers();
-    _animController.dispose();
+    _scaleController.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final question = reviewingIncorrect
-        ? incorrectQuestions[incorrectIndex]
-        : controller.currentQuestion;
+    final question = controller.currentQuestion;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Level ${controller.currentLevelIndex + 1} - Round ${controller.currentRoundIndex + 1}',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        backgroundColor: const Color(0xFF87CEEB),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TimerProgressWidget(
-              remainingTime: controller.remainingQuestionTime,
-              totalDuration: question.timeLimit,
-              isStopped: isTimeUp || selectedAnswer != null,
+      body: Stack(
+        children: [
+          // Gradient background
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                  colors: [Colors.orangeAccent, Colors.yellowAccent],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight),
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.yellow[100],
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(color: Colors.orange.withOpacity(0.3), blurRadius: 8),
-                ],
-              ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  Text(
-                    reviewingIncorrect
-                        ? 'Review Question ${incorrectIndex + 1} of ${incorrectQuestions.length}'
-                        : 'Question ${controller.currentQuestionIndex + 1} of ${controller.currentRound.questions.length}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    question.question,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            ...question.options.map((option) {
-              final isSelected = selectedAnswer == option;
-              final isCorrect = option == question.answer;
-              final shouldZoom = (isSelected || isCorrect) && showCorrectAnswer;
-
-              final bgColor = !showCorrectAnswer
-                  ? Colors.blue
-                  : isCorrect
-                      ? Colors.green
-                      : isSelected
-                          ? Colors.red
-                          : Colors.grey;
-              final textColor = !showCorrectAnswer
-                  ? Colors.white
-                  : isCorrect || isSelected
-                      ? Colors.white
-                      : Colors.black;
-
-              return ScaleTransition(
-                scale: shouldZoom ? _scaleAnim : const AlwaysStoppedAnimation(1.0),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(vertical: 6),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: bgColor,
-                      foregroundColor: textColor,
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                  // Animated level title
+                  AnimatedTextKit(
+                    animatedTexts: [
+                      ColorizeAnimatedText(
+                        'Level ${controller.currentLevelIndex + 1} - Round ${controller.currentRoundIndex + 1}',
+                        textStyle: GoogleFonts.bubblegumSans(
+                            fontSize: 26, fontWeight: FontWeight.bold),
+                        colors: [
+                          Colors.red,
+                          Colors.blue,
+                          Colors.green,
+                          Colors.purple,
+                          Colors.orange,
+                        ],
                       ),
+                    ],
+                    repeatForever: true,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Timer Lottie
+                  if (!isQuizCompleted)
+                    SizedBox(
+                        height: 80,
+                        child: Lottie.asset("assets/lottie/timer.json",
+                            repeat: true)),
+
+                  const SizedBox(height: 16),
+
+                  // Question Card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.lightBlue.shade100,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.blue.shade200.withOpacity(0.5),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5))
+                      ],
                     ),
-                    onPressed: selectedAnswer == null && !isTimeUp
-                        ? () => submitAnswer(option)
-                        : null,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: Text(option, style: TextStyle(fontSize: 18, color: textColor)),
+                        Text(
+                          "Q${controller.currentQuestionIndex + 1}",
+                          style: GoogleFonts.comicNeue(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
-                        if (showCorrectAnswer && (isSelected || isCorrect))
-                          Icon(isCorrect ? Icons.check : Icons.close, color: Colors.white),
+                        const SizedBox(height: 8),
+                        if (question.questionImage != null &&
+                            question.questionImage!.isNotEmpty)
+                          ClipRRect(
+                              borderRadius: BorderRadius.circular(15),
+                              child: Image.asset(question.questionImage!,
+                                  height: 140)),
+                        const SizedBox(height: 8),
+                        Text(
+                          question.question,
+                          style: GoogleFonts.fredoka(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepPurple),
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                     ),
                   ),
-                ),
-              );
-            }).toList(),
-            const Spacer(),
-            if (isTimeUp && selectedAnswer == null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 100),
-                child: Text("Time's up!", style: TextStyle(fontSize: 18, color: Colors.red)),
+                  const SizedBox(height: 20),
+
+                  // Options
+                  ...question.options.map((option) {
+                    final isSelected = selectedAnswer == option.text;
+                    final isCorrect = option.text == question.answer;
+                    final shouldZoom = (isSelected || isCorrect) && showCorrectAnswer;
+
+                    final bgColor = !showCorrectAnswer
+                        ? Colors.pinkAccent
+                        : isCorrect
+                            ? Colors.greenAccent
+                            : isSelected
+                                ? Colors.redAccent
+                                : Colors.orangeAccent;
+
+                    return ScaleTransition(
+                      scale: shouldZoom
+                          ? _scaleAnim
+                          : const AlwaysStoppedAnimation(1.0),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: bgColor,
+                            minimumSize: const Size(double.infinity, 70),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20)),
+                          ),
+                          onPressed: selectedAnswer == null && !isTimeUp
+                              ? () => submitAnswer(option.text,
+                                  sound: option.optionSound)
+                              : null,
+                          child: Row(
+                            children: [
+                              if (option.optionImage != null &&
+                                  option.optionImage!.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Image.asset(option.optionImage!,
+                                          height: 60, width: 60)),
+                                ),
+                              Expanded(
+                                child: Text(option.text,
+                                    style: GoogleFonts.fredoka(
+                                        fontSize: 20, color: Colors.white)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
-          ],
-        ),
+            ),
+          ),
+
+          // Confetti overlay
+          if (showConfetti)
+            Center(
+              child: Lottie.asset(
+                confettiCorrect
+                    ? "assets/lottie/confetti.json"
+                    : "assets/lottie/wrong.json",
+                width: 200,
+                height: 200,
+                repeat: false,
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -266,18 +266,102 @@ class _CurvyPathTracingPageState extends State<CurvyPathTracingPage> {
   @override
   Widget build(BuildContext context) {
     if (allDone) {
-      return Scaffold(
-        backgroundColor: Colors.lightBlue.shade50,
-        body: Center(
-          child: Text(
-            "🎉 Congratulations! You finished all paths!",
-            style: GoogleFonts.comicNeue(
-                fontSize: 28, fontWeight: FontWeight.bold, color: Colors.green),
-            textAlign: TextAlign.center,
-          ),
+    return Scaffold(
+      backgroundColor: Colors.lightBlue.shade50,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // 🎉 Congrats Text
+            Text(
+              "🎉 Congratulations! 🎉\nYou finished all paths!",
+              style: GoogleFonts.comicNeue(
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+                color: Colors.green.shade800,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 30),
+
+            // 🎨 Cute mascot / emoji
+            Text(
+              "🌟🏆🌈",
+              style: TextStyle(fontSize: 40),
+            ),
+
+            const SizedBox(height: 40),
+
+            // 🎮 Buttons row
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 20,
+              runSpacing: 15,
+              children: [
+                // 🏠 Home button
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamedAndRemoveUntil(
+                        context, '/home', (route) => false);
+                  },
+                  icon: const Icon(Icons.home, size: 28),
+                  label: const Text("Home"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.pinkAccent,
+                    foregroundColor: Colors.white,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    textStyle: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+
+                // 🔄 Restart button
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushReplacementNamed(context, '/game');
+                  },
+                  icon: const Icon(Icons.refresh, size: 28),
+                  label: const Text("Restart"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    textStyle: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+
+                // ⬅ Back button
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.arrow_back, size: 28),
+                  label: const Text("Back"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueAccent,
+                    foregroundColor: Colors.white,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    textStyle: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
     return Scaffold(
       backgroundColor: Colors.lightBlue.shade50,
