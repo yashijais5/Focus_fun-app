@@ -627,7 +627,7 @@ else{
                                               borderRadius:
                                                   BorderRadius.circular(0),
                                               child: Image.asset(
-                                                'assets/images/img23.png',
+                                                'assets/images/quiz_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -756,7 +756,7 @@ else{
                                               borderRadius:
                                                   BorderRadius.circular(0),
                                               child: Image.asset(
-                                                'assets/images/img7.png',
+                                                'assets/images/memory_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -884,7 +884,7 @@ else{
                                               borderRadius:
                                                   BorderRadius.circular(0),
                                               child: Image.asset(
-                                                'assets/images/img7.png',
+                                                'assets/images/flaggame_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -1012,7 +1012,7 @@ else{
                                               borderRadius:
                                                   BorderRadius.circular(0),
                                               child: Image.asset(
-                                                'assets/images/img7.png',
+                                                'assets/images/match_task.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,

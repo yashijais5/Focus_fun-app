@@ -8,7 +8,7 @@
           "round":1,
           "memorizeDuration": 20,
           "guessDuration": 10,
-          "imagePool": ["image1.png", "image2.png", "image3.png"],
+          "imagePool": ["image1.png", "image2.png", "image3.png","lion.png","teddy.png","quiz_food.png"],
           "imageCount": 3
         },
         {
@@ -27,7 +27,7 @@
           "round":1,
           "memorizeDuration": 20,
           "guessDuration": 10,
-          "imagePool": ["duck.png", "sun.png", "quiz_sport.png"],
+          "imagePool": ["duck.png", "sunn.png", "quiz_sport.png"],
            "imageCount": 3
         }
       ]

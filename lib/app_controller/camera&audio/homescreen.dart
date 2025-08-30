@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:focus_fun_app/app_controller/screen_controller/childscreen.dart';
-import 'package:focus_fun_app/app_controller/screen_controller/parrent_scrren.dart';
+import 'childscreen.dart';
+import 'parentscreen.dart';
 
 class HomeScreenes extends StatelessWidget {
   const HomeScreenes({super.key});

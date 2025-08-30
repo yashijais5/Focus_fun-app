@@ -213,7 +213,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                 0,
                                               ),
                                               child: Image.asset(
-                                                'assets/images/img6.png',
+                                                'assets/images/quiz_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -313,7 +313,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                 0,
                                               ),
                                               child: Image.asset(
-                                                'assets/images/img7.png',
+                                                'assets/images/memory_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -414,7 +414,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                 0,
                                               ),
                                               child: Image.asset(
-                                                'assets/images/img6.png',
+                                                'assets/images/match_task.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -620,7 +620,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                     0,
                                                   ),
                                                   child: Image.asset(
-                                                     'assets/images/img6.png',
+                                                     'assets/images/flaggame_thumbnail.png',
                                                     width: 48,
                                                     height: 48,
                                                     fit: BoxFit.cover,
@@ -837,7 +837,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                     borderRadius:
                                                         BorderRadius.circular(0),
                                                     child: Image.asset(
-                                                       'assets/images/img6.png',
+                                                       'assets/images/drag_task.png',
                                                       width: 48,
                                                       height: 48,
                                                       fit: BoxFit.cover,
