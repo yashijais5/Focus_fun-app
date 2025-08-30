@@ -102,8 +102,8 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
         path.close();
         break;
       case "moon":
-        path.addOval(Rect.fromCircle(center: center, radius: size.width * 0.3));
-        path.addOval(Rect.fromCircle(center: Offset(center.dx + size.width * 0.1, center.dy), radius: size.width * 0.3));
+        path.addArc(Rect.fromCircle(center: center, radius: size.width * 0.3), -pi / 2, 2 * pi);
+        path.addArc(Rect.fromCircle(center: Offset(center.dx + size.width * 0.1, center.dy), radius: size.width * 0.3), -pi / 2, 2 * pi);
         break;
       case "cloud":
         _drawCloud(path, center, size.width * 0.25);
@@ -113,8 +113,8 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
     return path;
   }
 
-  /// ✅ Snap to nearest point on path with tolerance
-  Offset? _getClosestPointOnPath(Path path, Offset touchPoint, {double tolerance = 20}) {
+  /// ✅ Snap to nearest point
+  Offset? _getClosestPointOnPath(Path path, Offset touchPoint, {double tolerance = 30}) {
     Offset? closestPoint;
     double minDistance = double.infinity;
 
@@ -133,7 +133,7 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
     return (minDistance <= tolerance) ? closestPoint : null;
   }
 
-  /// ✅ Calculate path coverage
+  /// ✅ Calculate coverage
   double _calculateCoverage(Path path, List<Offset> tracedPoints, {double tolerance = 20}) {
     final metrics = path.computeMetrics();
     double totalLength = 0;
@@ -224,10 +224,8 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
       builder: (_) => AlertDialog(
         backgroundColor: Colors.green.shade50,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-        title: Text("🎉 Yay! 🎉",
-            style: GoogleFonts.comicNeue(fontWeight: FontWeight.bold, fontSize: 26, color: Colors.green.shade800)),
-        content: Text("You traced the ${shapes[currentIndex]}!",
-            style: GoogleFonts.comicNeue(fontSize: 22, color: Colors.purple)),
+        title: const Text("🎉 Yay! 🎉"),
+        content: Text("You traced the ${shapes[currentIndex]}!"),
         actions: [
           Center(
             child: ElevatedButton(
@@ -280,7 +278,11 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
       final r = (i % 2 == 0) ? radius : innerRadius;
       final x = center.dx + r * cos(i * angle);
       final y = center.dy + r * sin(i * angle);
-      if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
     }
     path.close();
   }
@@ -304,7 +306,7 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
     if (allDone) {
       return Scaffold(
         body: Center(
-          child: Text("🎉 All shapes completed!", style: GoogleFonts.comicNeue(fontSize: 28, fontWeight: FontWeight.bold)),
+          child: Text("🎉 All shapes completed!", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
         ),
       );
     }
@@ -316,16 +318,18 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
       appBar: AppBar(title: Text("Trace the ${currentShape[0].toUpperCase()}${currentShape.substring(1)}")),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final size = Size(constraints.maxWidth, constraints.maxHeight * 0.6);
+          final size = Size(constraints.maxWidth, constraints.maxHeight * 0.7);
           final path = _buildShapePath(currentShape, size);
 
           return Column(
             children: [
-              Expanded(
+              SizedBox(
+                height: size.height,
+                width: size.width,
                 child: GestureDetector(
                   onPanUpdate: (details) {
-                    final renderBox = context.findRenderObject() as RenderBox;
-                    final local = renderBox.globalToLocal(details.globalPosition);
+                    final box = context.findRenderObject() as RenderBox;
+                    final local = box.globalToLocal(details.globalPosition);
                     _onPanUpdate(local, path);
                   },
                   onPanEnd: (_) => _onPanEnd(path),
@@ -335,19 +339,24 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  ElevatedButton(onPressed: _previousShape, child: const Text("⬅️ Previous")),
-                  ElevatedButton(onPressed: isCompleted ? _nextShape : null, child: Text(currentIndex == shapes.length - 1 ? "🎯 Finish" : "Next ➡️")),
-                ],
-              ),
+              const SizedBox(height: 10),
               ConfettiWidget(confettiController: confettiController, blastDirection: pi / 2, numberOfParticles: 20, gravity: 0.3),
-              const SizedBox(height: 20),
             ],
           );
         },
+      ),
+      bottomNavigationBar: BottomAppBar(
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ElevatedButton(onPressed: _previousShape, child: const Text("⬅️ Previous")),
+              ElevatedButton(onPressed: isCompleted ? _nextShape : null, child: Text(currentIndex == shapes.length - 1 ? "🎯 Finish" : "Next ➡️")),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -398,5 +407,6 @@ class ShapePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant ShapePainter oldDelegate) => true;
 }
+
 
 
