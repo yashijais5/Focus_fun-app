@@ -515,7 +515,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                 0,
                                               ),
                                               child: Image.asset(
-                                                 'assets/images/img7.png',
+                                                 'assets/images/bubble_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,
@@ -725,7 +725,7 @@ final Map<String, dynamic> jsonMap = json.decode(jsonStr);
                                                 0,
                                               ),
                                               child: Image.asset(
-                                                 'assets/images/img7.png',
+                                                 'assets/images/trace_thumbnail.png',
                                                 width: 48,
                                                 height: 48,
                                                 fit: BoxFit.cover,

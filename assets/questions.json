@@ -12,23 +12,18 @@
           "questions": [
             {
               "question": "What color is the sky?",
-             
               "options": [
                 {
                   "text": "Blue"
-                 
                 },
                 {
                   "text": "Green"
-                 
                 },
                 {
                   "text": "Red"
-                 
                 },
                 {
                   "text": "Yellow"
-                 
                 }
               ],
               "answer": "Blue",
@@ -36,15 +31,12 @@
             },
             {
               "question": "What number comes after 4?",
-              
               "options": [
                 {
                   "text": "3"
-                 
                 },
                 {
                   "text": "5"
-                  
                 },
                 {
                   "text": "6"
@@ -54,6 +46,25 @@
                 }
               ],
               "answer": "5",
+              "questionTimer": 10
+            },
+            {
+              "question": "What color is grass?",
+              "options": [
+                {
+                  "text": "Green"
+                },
+                {
+                  "text": "Blue"
+                },
+                {
+                  "text": "Red"
+                },
+                {
+                  "text": "Yellow"
+                }
+              ],
+              "answer": "Green",
               "questionTimer": 10
             }
           ]
@@ -69,7 +80,6 @@
               "options": [
                 {
                   "text": "A"
-                
                 },
                 {
                   "text": "D"
@@ -102,13 +112,319 @@
               ],
               "answer": "M",
               "questionTimer": 10
+            },
+            {
+              "question": "Which letter comes before F?",
+              "options": [
+                {
+                  "text": "E"
+                },
+                {
+                  "text": "G"
+                },
+                {
+                  "text": "D"
+                },
+                {
+                  "text": "H"
+                }
+              ],
+              "answer": "E",
+              "questionTimer": 10
             }
           ]
         }
       ]
     },
     {
-      "level": 2,
+  "level": 2,
+  "QuizName": "Animal Adventure",
+  "rounds": [
+    {
+      "round": 1,
+      "difficulty": "medium",
+      "timeLimit": 40,
+      "qTimer": 12,
+      "questions": [
+        {
+          "question": "Which animal is known as the King of the Jungle?",
+          "options": [
+            { "text": "Elephant" },
+            { "text": "Lion" },
+            { "text": "Tiger" },
+            { "text": "Giraffe" }
+          ],
+          "answer": "Lion",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which animal can live both on land and in water?",
+          "options": [
+            { "text": "Dog" },
+            { "text": "Frog" },
+            { "text": "Horse" },
+            { "text": "Cat" }
+          ],
+          "answer": "Frog",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which bird is famous for being wise?",
+          "options": [
+            { "text": "Crow" },
+            { "text": "Owl" },
+            { "text": "Parrot" },
+            { "text": "Peacock" }
+          ],
+          "answer": "Owl",
+          "questionTimer": 12
+        },
+        {
+          "question": "What do pandas mainly eat?",
+          "options": [
+            { "text": "Fish" },
+            { "text": "Meat" },
+            { "text": "Bamboo" },
+            { "text": "Fruits" }
+          ],
+          "answer": "Bamboo",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which animal is the largest mammal?",
+          "options": [
+            { "text": "Elephant" },
+            { "text": "Blue Whale" },
+            { "text": "Shark" },
+            { "text": "Rhino" }
+          ],
+          "answer": "Blue Whale",
+          "questionTimer": 12
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "difficulty": "medium",
+      "timeLimit": 40,
+      "qTimer": 12,
+      "questions": [
+        {
+          "question": "Which animal is known for having a long neck?",
+          "options": [
+            { "text": "Zebra" },
+            { "text": "Giraffe" },
+            { "text": "Kangaroo" },
+            { "text": "Horse" }
+          ],
+          "answer": "Giraffe",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which animal can jump the highest?",
+          "options": [
+            { "text": "Rabbit" },
+            { "text": "Kangaroo" },
+            { "text": "Frog" },
+            { "text": "Monkey" }
+          ],
+          "answer": "Kangaroo",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which sea creature has eight legs?",
+          "options": [
+            { "text": "Octopus" },
+            { "text": "Fish" },
+            { "text": "Crab" },
+            { "text": "Seal" }
+          ],
+          "answer": "Octopus",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which animal produces wool?",
+          "options": [
+            { "text": "Cow" },
+            { "text": "Sheep" },
+            { "text": "Goat" },
+            { "text": "Camel" }
+          ],
+          "answer": "Sheep",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which animal is known for carrying its baby in a pouch?",
+          "options": [
+            { "text": "Lion" },
+            { "text": "Kangaroo" },
+            { "text": "Panda" },
+            { "text": "Bear" }
+          ],
+          "answer": "Kangaroo",
+          "questionTimer": 12
+        }
+      ]
+    }
+  ]
+},
+{
+  "level": 3,
+  "QuizName": "Water Wonders",
+  "rounds": [
+    {
+      "round": 1,
+      "difficulty": "medium",
+      "timeLimit": 50,
+      "qTimer": 12,
+      "questions": [
+        {
+          "question": "Which is the main source of drinking water?",
+          "options": [
+            { "text": "River" },
+            { "text": "Ocean" },
+            { "text": "Pond" },
+            { "text": "Tap water" }
+          ],
+          "answer": "River",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which form of water is ice?",
+          "options": [
+            { "text": "Solid" },
+            { "text": "Liquid" },
+            { "text": "Gas" },
+            { "text": "Steam" }
+          ],
+          "answer": "Solid",
+          "questionTimer": 12
+        },
+        {
+          "question": "What do we call water that falls from clouds?",
+          "options": [
+            { "text": "Snow" },
+            { "text": "Rain" },
+            { "text": "Hail" },
+            { "text": "Fog" }
+          ],
+          "answer": "Rain",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which activity uses the most water at home?",
+          "options": [
+            { "text": "Brushing teeth" },
+            { "text": "Bathing" },
+            { "text": "Cooking" },
+            { "text": "Drinking" }
+          ],
+          "answer": "Bathing",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which sea is the largest in the world?",
+          "options": [
+            { "text": "Arabian Sea" },
+            { "text": "South China Sea" },
+            { "text": "Caspian Sea" },
+            { "text": "Mediterranean Sea" }
+          ],
+          "answer": "South China Sea",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which water is safe for drinking?",
+          "options": [
+            { "text": "Sea water" },
+            { "text": "Rain water" },
+            { "text": "Boiled water" },
+            { "text": "River water" }
+          ],
+          "answer": "Boiled water",
+          "questionTimer": 12
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "difficulty": "medium",
+      "timeLimit": 55,
+      "qTimer": 12,
+      "questions": [
+        {
+          "question": "Which form of water do we see as clouds?",
+          "options": [
+            { "text": "Liquid" },
+            { "text": "Solid" },
+            { "text": "Gas" },
+            { "text": "Water vapor" }
+          ],
+          "answer": "Water vapor",
+          "questionTimer": 12
+        },
+        {
+          "question": "What do we call frozen water drops falling from the sky?",
+          "options": [
+            { "text": "Rain" },
+            { "text": "Hail" },
+            { "text": "Dew" },
+            { "text": "Fog" }
+          ],
+          "answer": "Hail",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which water body is larger?",
+          "options": [
+            { "text": "River" },
+            { "text": "Lake" },
+            { "text": "Ocean" },
+            { "text": "Pond" }
+          ],
+          "answer": "Ocean",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which water animal is the biggest?",
+          "options": [
+            { "text": "Shark" },
+            { "text": "Blue Whale" },
+            { "text": "Octopus" },
+            { "text": "Dolphin" }
+          ],
+          "answer": "Blue Whale",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which festival in India is linked to water?",
+          "options": [
+            { "text": "Diwali" },
+            { "text": "Holi" },
+            { "text": "Eid" },
+            { "text": "Raksha Bandhan" }
+          ],
+          "answer": "Holi",
+          "questionTimer": 12
+        },
+        {
+          "question": "Which planet is called the Blue Planet due to water?",
+          "options": [
+            { "text": "Mars" },
+            { "text": "Earth" },
+            { "text": "Venus" },
+            { "text": "Jupiter" }
+          ],
+          "answer": "Earth",
+          "questionTimer": 12
+        }
+      ]
+    }
+  ]
+},
+
+    {
+      "level": 4,
       "QuizName": "Picture & Counting Fun",
       "rounds": [
         {
@@ -121,24 +437,17 @@
               "question": "Which is the first letter of the alphabet?",
               "options": [
                 {
-                  "text": "Z",
-                  "optionImage": "assets/images/Z.png",
-                  "optionSound": "assets/sounds/Z.mp3"
+                  "text": "Z"
+                 
                 },
                 {
-                  "text": "A",
-                  "optionImage": "assets/images/A.png",
-                  "optionSound": "assets/sounds/A.mp3"
+                  "text": "A"
                 },
                 {
-                  "text": "C",
-                  "optionImage": "assets/images/C.png",
-                  "optionSound": "assets/sounds/C.mp3"
+                  "text": "C"
                 },
                 {
-                  "text": "B",
-                  "optionImage": "assets/images/B.png",
-                  "optionSound": "assets/sounds/B.mp3"
+                  "text": "B"
                 }
               ],
               "answer": "A",
@@ -148,27 +457,38 @@
               "question": "Which letter is missing? A, B, _, D",
               "options": [
                 {
-                  "text": "C",
-                  "optionImage": "assets/images/C.png",
-                  "optionSound": "assets/sounds/C.mp3"
+                  "text": "C"
                 },
                 {
-                  "text": "E",
-                  "optionImage": "assets/images/E.png",
-                  "optionSound": "assets/sounds/E.mp3"
+                  "text": "E"
                 },
                 {
-                  "text": "F",
-                  "optionImage": "assets/images/F.png",
-                  "optionSound": "assets/sounds/F.mp3"
+                  "text": "F"
                 },
                 {
-                  "text": "G",
-                  "optionImage": "assets/images/G.png",
-                  "optionSound": "assets/sounds/G.mp3"
+                  "text": "G"
                 }
               ],
               "answer": "C",
+              "questionTimer": 7
+            },
+            {
+              "question": "Which letter comes after J?",
+              "options": [
+                {
+                  "text": "I"
+                },
+                {
+                  "text": "K"
+                },
+                {
+                  "text": "L"
+                },
+                {
+                  "text": "M"
+                }
+              ],
+              "answer": "K",
               "questionTimer": 7
             }
           ]
@@ -181,28 +501,19 @@
           "questions": [
             {
               "question": "Picture of a cat",
-              "questionImage": "assets/images/cat.png",
-              "questionSound": "assets/sounds/cat.mp3",
+             
               "options": [
                 {
-                  "text": "cat",
-                  "optionImage": "assets/images/cat.png",
-                  "optionSound": "assets/sounds/cat.mp3"
+                  "text": "cat"
                 },
                 {
-                  "text": "dog",
-                  "optionImage": "assets/images/dog.png",
-                  "optionSound": "assets/sounds/dog.mp3"
+                  "text": "dog"
                 },
                 {
-                  "text": "bat",
-                  "optionImage": "assets/images/bat.png",
-                  "optionSound": "assets/sounds/bat.mp3"
+                  "text": "bat"
                 },
                 {
-                  "text": "rat",
-                  "optionImage": "assets/images/rat.png",
-                  "optionSound": "assets/sounds/rat.mp3"
+                  "text": "rat"
                 }
               ],
               "answer": "cat",
@@ -212,24 +523,16 @@
               "question": "How many apples are there? 🍎🍎🍎",
               "options": [
                 {
-                  "text": "2",
-                  "optionImage": "assets/images/2.png",
-                  "optionSound": "assets/sounds/2.mp3"
+                  "text": "2"
                 },
                 {
-                  "text": "3",
-                  "optionImage": "assets/images/3.png",
-                  "optionSound": "assets/sounds/3.mp3"
+                  "text": "3"
                 },
                 {
-                  "text": "4",
-                  "optionImage": "assets/images/4.png",
-                  "optionSound": "assets/sounds/4.mp3"
+                  "text": "4"
                 },
                 {
-                  "text": "5",
-                  "optionImage": "assets/images/5.png",
-                  "optionSound": "assets/sounds/5.mp3"
+                  "text": "5"
                 }
               ],
               "answer": "3",
@@ -239,27 +542,38 @@
               "question": "Count the stars ⭐⭐⭐⭐",
               "options": [
                 {
-                  "text": "3",
-                  "optionImage": "assets/images/3.png",
-                  "optionSound": "assets/sounds/3.mp3"
+                  "text": "3"
                 },
                 {
-                  "text": "4",
-                  "optionImage": "assets/images/4.png",
-                  "optionSound": "assets/sounds/4.mp3"
+                  "text": "4"
                 },
                 {
-                  "text": "5",
-                  "optionImage": "assets/images/5.png",
-                  "optionSound": "assets/sounds/5.mp3"
+                  "text": "5"
                 },
                 {
-                  "text": "6",
-                  "optionImage": "assets/images/6.png",
-                  "optionSound": "assets/sounds/6.mp3"
+                  "text": "6"
                 }
               ],
               "answer": "4",
+              "questionTimer": 7
+            },
+            {
+              "question": "Picture of a dog",
+              "options": [
+                {
+                  "text": "dog"
+                },
+                {
+                  "text": "cat"
+                },
+                {
+                  "text": "bird"
+                },
+                {
+                  "text": "fish"
+                }
+              ],
+              "answer": "dog",
               "questionTimer": 7
             }
           ]

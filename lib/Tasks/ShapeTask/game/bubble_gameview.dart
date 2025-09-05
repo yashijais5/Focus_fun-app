@@ -4,6 +4,7 @@ import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_game.dart';
 import 'package:focus_fun_app/screens/homepage.dart';
 
 import 'bubble_gameoverelay.dart';
+import 'bubble_hud.dart';
 import 'bubble_popup.dart';
 
 class BubbleGameview extends StatelessWidget {
@@ -24,6 +25,7 @@ class BubbleGameview extends StatelessWidget {
        
         body: GameWidget.controlled(
           gameFactory: () =>BubbleGame(onBackToHome ),
+         
           overlayBuilderMap: {
     'SettingsOverlay': (context, BubbleGame game) =>SettingsPopup(game: game
     
@@ -66,10 +68,19 @@ class BubbleGameview extends StatelessWidget {
       game.countdownTimer.start();          // ⏱ Start timer
       game.spawnBubbles();                  // 🎈 Spawn bubbles
       game.overlays.remove("InstructionOverlay");
+      // game.overlays.add("HudOverlay");
                 },
               );
             },
+            'HudOverlay': (context, BubbleGame game) {
+  return GameHud(
+  score: game.score,
+  level: 1,
+  );
+},
     } ,
+
+    
         ),
       ),
     );

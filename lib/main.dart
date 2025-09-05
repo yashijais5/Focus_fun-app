@@ -427,343 +427,906 @@
 
 
 
-import 'dart:async';
+// import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flame/game.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:focus_fun_app/Gamescreens/QuizScreen/models/level.dart';
-import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
-import 'package:focus_fun_app/Gamescreens/flagGame/flaggameview.dart';
-import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/level_screen.dart';
-import 'package:focus_fun_app/Gamescreens/memorizeGame/models/memory_game.dart';
-import 'package:focus_fun_app/Gamescreens/puzzleGame/game_page.dart';
-//import 'package:focus_fun_app/Gamescreens/puzzleGame/test_connect.dart';
-
-import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
-//import 'package:focus_fun_app/Tasks/ShapeTask/seprate_shape_task.dart';
-import 'package:focus_fun_app/screens/homepage.dart';
-//import 'package:focus_fun_app/screens/welcome_screen.dart';
-import 'package:focus_fun_app/splash_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'Gamescreens/puzzleGame/match_game.dart';
-import 'Tasks/DragTask/seprate_shape_task.dart';
-// import your other game start screens here
-// import 'package:focus_fun_app/Gamescreens/MemoryGame/start_memory_game.dart';
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-const platform = MethodChannel("com.adsservice.focusfun");
-
-Future<void> main() async {
-  
-  WidgetsFlutterBinding.ensureInitialized();
-   await Firebase.initializeApp();
-   SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
- 
-
-  
-
-  //  String? launchGameRoute;
-  // int launchGameDuration = 0;
-
-   String initialRoute =
-      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-
-  // Remove leading slash if present
-
-  Widget startScreen;
-    if (initialRoute.startsWith('/')) {
-    initialRoute = initialRoute.substring(1);
-  }
-  
-    
-  //  if (launchGameRoute != null && launchGameRoute.isNotEmpty) {
-  //   // Launch directly into requested game with duration
-  //   startScreen = await loadGameScreen(launchGameRoute, duration: launchGameDuration);
-  // } 
-
-
-    if (initialRoute.isNotEmpty && initialRoute != '/') {
-    // App reopened with a specific game route from ReopenReceiver
-    debugPrint("Launching game from ReopenReceiver: $initialRoute");
-    startScreen = await loadGameScreen('/$initialRoute');
-  }
-  else {
-  
-      startScreen = hasSeenWelcome ? Homepage() : SplashScreen();
-    }
-  
-
-
-  runApp(MyApp(startScreen: startScreen));
-}
-  
-
-
-Future<String> getSavedRoute() async {
-  try {
-    final String route = await platform.invokeMethod("getSavedRoute");
-    return route;
-  } catch (e) {
-    return '/';
-  }
-}
-Future<Widget> loadGameScreen(String route, {int duration = 0}) async {
-     SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
-  switch (route) {
-    case '/quiz_start':
-      return await loadQuizStartScreen();
-    case '/memory_start':
-      return await loadMemoryStartScreen();
-    case '/flag_start':
-      return Flaggameview();  // Pass duration if needed
-    case '/connect_puzzel':
-      return GameWidget(game: MatchGame());
-    case '/swipe_task':
-      return BubbleGameview();
-    case '/drag_task':
-      return SeparateShapesVisualPage();
-    default:
-      return  hasSeenWelcome ? Homepage() : SplashScreen();
-  }
-}
-Future<void> clearSavedRoute() async {
-  try {
-    await platform.invokeMethod("clearSavedRoute");
-  } catch (e) {
-    // Handle error
-  }
-}
-
-Future<Widget> loadQuizStartScreen() async {
-  final String data = await rootBundle.loadString('assets/questions.json');
-  final Map<String, dynamic> jsonResult = jsonDecode(data);
-  final List<dynamic> levelList = jsonResult['levels'];
-  final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
-  return GameWrapper( title:'Quiz Game' ,  child: StartScreen(levels: levels)); // Quiz start screen
-}
-
-// Placeholder for memory game
-Future<Widget> loadMemoryStartScreen() async {
-  final jsonStr = await rootBundle.loadString('assets/rounds.json');
-
-  final Map<String, dynamic> jsonMap = json.decode(jsonStr);
-  final List<dynamic> levelList = jsonMap['levels'];
-
-  final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
-
-  return GameWrapper( title: 'Memorize Game',child: LevelsScreen(allLevels: levels)); // Replace with actual widget
-}
-
-// Placeholder for timer game
-Future<Widget> loadTimerStartScreen() async {
-  return GameWrapper(title:'FlagGame' ,child: Flaggameview()); // Replace with actual widget
-}
-Future<Widget> loadConnectStartScreen() async {
-  return GameWrapper(child: GamePage(), title: 'Connect Puzzel');// Replace with actual widget
-}
-
-Future<Widget> loadSwipeTaskScreen() async {
-  return  GameWrapper(child: BubbleGameview(), title: "Swipe Task"); // Replace with actual widget
-}
-Future<Widget> loadDragTaskScreen() async {
-  return GameWrapper(child: SeparateShapesVisualPage(), title: 'Drag Task'); // Replace with actual widget
-}
-class MyApp extends StatefulWidget {
-  final Widget startScreen;
-  const MyApp({super.key, required this.startScreen});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late List<Level> levels = [];
-  late List<GameLevel> glevel = [];
-
-  @override
-  void initState() {
-    super.initState();
-    // Call async functions, but don't make initState async
-    loadQuizStartScreen();
-    openMemorizeGame1();
-  }
-
-  Future<void> loadQuizStartScreen() async {
-    final String data = await rootBundle.loadString('assets/questions.json');
-    final Map<String, dynamic> jsonResult = jsonDecode(data);
-    final List<dynamic> levelList = jsonResult['levels'];
-
-    final List<Level> parsedLevels =
-        levelList.map((e) => Level.fromJson(e)).toList();
-
-    setState(() {
-      levels = parsedLevels;
-    });
-  }
-
-  Future<void> openMemorizeGame1() async {
-    final jsonStr = await rootBundle.loadString('assets/rounds.json');
-    final Map<String, dynamic> jsonMap = json.decode(jsonStr);
-    final List<dynamic> levelList = jsonMap['levels'];
-
-    final List<GameLevel> parsedGameLevels =
-        levelList.map((e) => GameLevel.fromJson(e)).toList();
-
-    setState(() {
-      glevel = parsedGameLevels;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FocusFun',
-      home: widget.startScreen,
-    
-    );
-  }
-}
-
-
-
-
-class GameWrapper extends StatefulWidget {
-  final Widget child;
-  final String title;
-
-  const GameWrapper({super.key, required this.child, required this.title});
-
-  @override
-  State<GameWrapper> createState() => _GameWrapperState();
-}
-
-class _GameWrapperState extends State<GameWrapper> {
-  static const platform = MethodChannel("com.adsservice.focusfun");
-
-  Timer? _timer;
-  int remaining = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadDurationAndStart();
-    });
-  }
-
-  Future<void> _loadDurationAndStart() async {
-    // 👇 Get duration from Android Intent extras
-    int duration = 10; // default
-    try {
-      final args = ModalRoute.of(context)?.settings.arguments as Map?;
-      if (args != null && args["duration"] != null) {
-        duration = args["duration"];
-      }
-    } catch (_) {}
-
-    setState(() {
-      remaining = duration;
-    });
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return;
-      setState(() {
-        remaining--;
-      });
-      if (remaining <= 0) {
-        _timer?.cancel();
-        _minimizeApp(); // 👈 Auto minimize when finished
-      }
-    });
-  }
-
-  Future<void> _minimizeApp() async {
-    try {
-      await platform.invokeMethod("minimizeApp");
-    } catch (e) {
-      debugPrint("Failed to minimize app: $e");
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("${widget.title}  ⏳ $remaining s"),
-      ),
-      body: Stack(
-        children: [
-          // ✅ The actual game UI
-          Positioned.fill(child: widget.child),
-
-          // ✅ Overlay timer in corner
-          Positioned(
-            right: 16,
-            top: 16,
-            child: CircleAvatar(
-              backgroundColor: Colors.deepPurple,
-              child: Text(
-                "$remaining",
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-
-
-
-
-
-
+// import 'package:firebase_core/firebase_core.dart';
+// import 'package:flame/game.dart';
 // import 'package:flutter/material.dart';
-// // import 'package:focus_fun_app/Gamescreens/memorizeGame/memorize_game.dart';
-// // import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
-// // import 'package:focus_fun_app/Tasks/TraceTask/shapes.dart';
+// import 'package:flutter/services.dart';
+// import 'dart:convert';
+// import 'package:flutter/services.dart' show rootBundle;
+// import 'package:focus_fun_app/Gamescreens/QuizScreen/models/level.dart';
+// import 'package:focus_fun_app/Gamescreens/QuizScreen/views/start_screen.dart';
+// import 'package:focus_fun_app/Gamescreens/flagGame/flaggameview.dart';
+// import 'package:focus_fun_app/Gamescreens/memorizeGame/components/views/level_screen.dart';
+// import 'package:focus_fun_app/Gamescreens/memorizeGame/models/memory_game.dart';
+// import 'package:focus_fun_app/Gamescreens/puzzleGame/game_page.dart';
+// //import 'package:focus_fun_app/Gamescreens/puzzleGame/test_connect.dart';
+
+// import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
+// //import 'package:focus_fun_app/Tasks/ShapeTask/seprate_shape_task.dart';
 // import 'package:focus_fun_app/screens/homepage.dart';
+// //import 'package:focus_fun_app/screens/welcome_screen.dart';
+// import 'package:focus_fun_app/splash_screen.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
 
-// //import 'package:focus_fun_app/screens/homepage.dart';
+// import 'Gamescreens/puzzleGame/match_game.dart';
+// import 'Tasks/DragTask/seprate_shape_task.dart';
+// // import your other game start screens here
+// // import 'package:focus_fun_app/Gamescreens/MemoryGame/start_memory_game.dart';
+// final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// //const platform = MethodChannel("com.adsservice.focusfun");
+
+// Future<void> main() async {
+  
+//   WidgetsFlutterBinding.ensureInitialized();
+//    await Firebase.initializeApp();
+//    SharedPreferences prefs = await SharedPreferences.getInstance();
+//   bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
+//    await SystemChrome.setPreferredOrientations([
+//     DeviceOrientation.portraitUp,
+//     DeviceOrientation.portraitDown,
+//   ]);
+
+  
+
+//   //  String? launchGameRoute;
+//   // int launchGameDuration = 0;
+
+//    String initialRoute =
+//       WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+
+//   // Remove leading slash if present
+
+//   Widget startScreen;
+//     if (initialRoute.startsWith('/')) {
+//     initialRoute = initialRoute.substring(1);
+//   }
+  
+    
+//   //  if (launchGameRoute != null && launchGameRoute.isNotEmpty) {
+//   //   // Launch directly into requested game with duration
+//   //   startScreen = await loadGameScreen(launchGameRoute, duration: launchGameDuration);
+//   // } 
 
 
-// //import 'package:get/get.dart';
+//     if (initialRoute.isNotEmpty && initialRoute != '/') {
+//     // App reopened with a specific game route from ReopenReceiver
+//     debugPrint("Launching game from ReopenReceiver: $initialRoute");
+//     startScreen = await loadGameScreen('/$initialRoute');
+//   }
+//   else {
+  
+//       startScreen = hasSeenWelcome ? Homepage() : SplashScreen();
+//     }
+  
+//   runApp(MyApp(startScreen: startScreen));
+// }
+  
 
-// //import '../../signaling.dart';
 
-// void main()  {
-//   // WidgetsFlutterBinding.ensureInitialized();
-//   // await Firebase.initializeApp();
-//   runApp(MyApp());
+
+// Future<Widget> loadGameScreen(String route, {int duration = 0}) async {
+//      SharedPreferences prefs = await SharedPreferences.getInstance();
+//   bool hasSeenWelcome = prefs.getBool('welcome_seen') ?? false;
+//   switch (route) {
+//     case '/quiz_start':
+//       return await loadQuizStartScreen();
+//     case '/memory_start':
+//       return await loadMemoryStartScreen();
+//     case '/flag_start':
+//       return Flaggameview();  // Pass duration if needed
+//     case '/connect_puzzel':
+//       return GameWidget(game: MatchGame());
+//     case '/swipe_task':
+//       return BubbleGameview();
+//     case '/drag_task':
+//       return SeparateShapesVisualPage();
+//     default:
+//       return  hasSeenWelcome ? Homepage() : SplashScreen();
+//   }
 // }
 
-// class MyApp extends StatelessWidget {
+
+// Future<Widget> loadQuizStartScreen() async {
+//   final String data = await rootBundle.loadString('assets/questions.json');
+//   final Map<String, dynamic> jsonResult = jsonDecode(data);
+//   final List<dynamic> levelList = jsonResult['levels'];
+//   final List<Level> levels = levelList.map((e) => Level.fromJson(e)).toList();
+//   return GameWrapper( title:'Quiz Game' ,  child: StartScreen(levels: levels)); // Quiz start screen
+// }
+
+// // Placeholder for memory game
+// Future<Widget> loadMemoryStartScreen() async {
+//   final jsonStr = await rootBundle.loadString('assets/rounds.json');
+
+//   final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+//   final List<dynamic> levelList = jsonMap['levels'];
+
+//   final List<GameLevel> levels =  levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+//   return GameWrapper( title: 'Memorize Game',child: LevelsScreen(allLevels: levels)); // Replace with actual widget
+// }
+
+// // Placeholder for timer game
+// Future<Widget> loadTimerStartScreen() async {
+//   return GameWrapper(title:'FlagGame' ,child: Flaggameview()); // Replace with actual widget
+// }
+// Future<Widget> loadConnectStartScreen() async {
+//   return GameWrapper(child: GamePage(), title: 'Connect Puzzel');// Replace with actual widget
+// }
+
+// Future<Widget> loadSwipeTaskScreen() async {
+//   return  GameWrapper(child: BubbleGameview(), title: "Swipe Task"); // Replace with actual widget
+// }
+// Future<Widget> loadDragTaskScreen() async {
+//   return GameWrapper(child: SeparateShapesVisualPage(), title: 'Drag Task'); // Replace with actual widget
+// }
+// class MyApp extends StatefulWidget {
+//   final Widget startScreen;
+//   const MyApp({super.key, required this.startScreen});
+
+//   @override
+//   State<MyApp> createState() => _MyAppState();
+// }
+
+// class _MyAppState extends State<MyApp> {
+//   late List<Level> levels = [];
+//   late List<GameLevel> glevel = [];
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     // Call async functions, but don't make initState async
+//     loadQuizStartScreen();
+//     openMemorizeGame1();
+//   }
+
+//   Future<void> loadQuizStartScreen() async {
+//     final String data = await rootBundle.loadString('assets/questions.json');
+//     final Map<String, dynamic> jsonResult = jsonDecode(data);
+//     final List<dynamic> levelList = jsonResult['levels'];
+
+//     final List<Level> parsedLevels =
+//         levelList.map((e) => Level.fromJson(e)).toList();
+
+//     setState(() {
+//       levels = parsedLevels;
+//     });
+//   }
+
+//   Future<void> openMemorizeGame1() async {
+//     final jsonStr = await rootBundle.loadString('assets/rounds.json');
+//     final Map<String, dynamic> jsonMap = json.decode(jsonStr);
+//     final List<dynamic> levelList = jsonMap['levels'];
+
+//     final List<GameLevel> parsedGameLevels =
+//         levelList.map((e) => GameLevel.fromJson(e)).toList();
+
+//     setState(() {
+//       glevel = parsedGameLevels;
+//     });
+//   }
+
 //   @override
 //   Widget build(BuildContext context) {
 //     return MaterialApp(
-
-//       title: 'Screen Mirroring App',
-//       home: Homepage()
+//       debugShowCheckedModeBanner: false,
+//       title: 'FocusFun',
+//       home:widget.startScreen,
+    
 //     );
 //   }
 // }
 
 
+
+
+// class GameWrapper extends StatefulWidget {
+//   final Widget child;
+//   final String title;
+
+//   const GameWrapper({super.key, required this.child, required this.title});
+
+//   @override
+//   State<GameWrapper> createState() => _GameWrapperState();
+// }
+
+// class _GameWrapperState extends State<GameWrapper> {
+//   static const platform = MethodChannel("com.adsservice.focusfun");
+
+//   Timer? _timer;
+//   int remaining = 0;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       _loadDurationAndStart();
+//     });
+//   }
+
+//   Future<void> _loadDurationAndStart() async {
+//     // 👇 Get duration from Android Intent extras
+//     int duration = 10; // default
+//     try {
+//       final args = ModalRoute.of(context)?.settings.arguments as Map?;
+//       if (args != null && args["duration"] != null) {
+//         duration = args["duration"];
+//       }
+//     } catch (_) {}
+
+//     setState(() {
+//       remaining = duration;
+//     });
+
+//     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+//       if (!mounted) return;
+//       setState(() {
+//         remaining--;
+//       });
+//       if (remaining <= 0) {
+//         _timer?.cancel();
+//         _minimizeApp(); // 👈 Auto minimize when finished
+//       }
+//     });
+//   }
+
+//   Future<void> _minimizeApp() async {
+//     try {
+//       await platform.invokeMethod("minimizeApp");
+//     } catch (e) {
+//       debugPrint("Failed to minimize app: $e");
+//     }
+//   }
+
+//   @override
+//   void dispose() {
+//     _timer?.cancel();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: Text("${widget.title}  ⏳ $remaining s"),
+//       ),
+//       body: Stack(
+//         children: [
+//           // ✅ The actual game UI
+//           Positioned.fill(child: widget.child),
+
+//           // ✅ Overlay timer in corner
+//           Positioned(
+//             right: 16,
+//             top: 16,
+//             child: CircleAvatar(
+//               backgroundColor: Colors.deepPurple,
+//               child: Text(
+//                 "$remaining",
+//                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
+
+
+
+// ================================
+// PROJECT: Flutter LAN Screen Mirror (Miracast-like MVP)
+// ROLE: Receiver (server) + Sender (client) in one app
+// PLATFORM: Android + iOS + Web (best on Android + Web)
+// HOW IT WORKS:
+//  - Receiver starts a local WebSocket server on port 8080 and shows its LAN IP.
+//  - Sender enters the Receiver IP and connects via ws://<ip>:8080.
+//  - Sender periodically snapshots its UI (RepaintBoundary), encodes to JPEG,
+//    and streams frames over WebSocket. Receiver renders them.
+//  - This is an MVP (MJPEG-like). It avoids native screen-capture APIs, so it works
+//    without platform channels. For true system-wide mirroring (outside the app),
+//    integrate Android MediaProjection / iOS ReplayKit later.
+// LIMITATIONS:
+//  - Mirrors only the Flutter app's content (not entire OS screen).
+//  - No audio streaming in this MVP.
+//  - LAN only; both devices must be on same Wi‑Fi. Use the Receiver's shown IP.
+//  - Performance depends on device; default target ~8–12 FPS.
+//
+// FILE LAYOUT (paste into lib/main.dart). Also see pubspec below.
+//
+// pubspec.yaml (add to your project):
+// ----------------------------------
+// name: lan_screen_mirror
+// description: Miracast-like Flutter MVP (LAN MJPEG stream)
+// publish_to: 'none'
+// version: 1.0.0+1
+// environment:
+//   sdk: '>=3.4.0 <4.0.0'
+//
+// dependencies:
+//   flutter:
+//     sdk: flutter
+//   cupertino_icons: ^1.0.6
+//   web_socket_channel: ^3.0.1
+//
+// dev_dependencies:
+//   flutter_test:
+//     sdk: flutter
+//   flutter_lints: ^4.0.0
+//
+// flutter:
+//   uses-material-design: true
+//
+// ANDROID PERMISSIONS (android/app/src/main/AndroidManifest.xml):
+// ---------------------------------------------------------------
+// <uses-permission android:name="android.permission.INTERNET" />
+// <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+//
+// iOS (ios/Runner/Info.plist):
+// ----------------------------
+// No extra keys required. Make sure App Transport Security allows local ws if needed.
+//
+// WEB: Run using `flutter run -d chrome` (ws over LAN works).
+//
+// ================================
+
+// import 'dart:async';
+// import 'dart:convert';
+// import 'dart:io' as io show HttpServer, HttpRequest, WebSocket, NetworkInterface, WebSocketTransformer, InternetAddressType;
+// import 'dart:io';
+// import 'dart:math';
+// import 'dart:typed_data';
+// import 'dart:ui' as ui;
+
+// import 'package:flutter/foundation.dart';
+// import 'package:flutter/material.dart';
+// import 'package:flutter/rendering.dart';
+// import 'package:web_socket_channel/web_socket_channel.dart';
+
+// void main() {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   runApp(const MirrorApp());
+// }
+
+// class MirrorApp extends StatelessWidget {
+//   const MirrorApp({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       title: 'LAN Screen Mirror (MVP)',
+//       debugShowCheckedModeBanner: false,
+//       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+//       home: const RoleSelectPage(),
+//     );
+//   }
+// }
+
+// class RoleSelectPage extends StatelessWidget {
+//   const RoleSelectPage({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: const Text('Mirroring MVP — Choose Role')),
+//       body: Padding(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.stretch,
+//           children: [
+//             const Text(
+//               'This demo mirrors the Flutter app UI over LAN using WebSockets.\n\n'
+//               'Receiver: Hosts a local WS server and displays incoming frames.\n'
+//               'Sender: Captures its own UI periodically and streams to Receiver.',
+//             ),
+//             const SizedBox(height: 24),
+//             FilledButton.tonal(
+//               onPressed: () => Navigator.push(
+//                 context,
+//                 MaterialPageRoute(builder: (_) => const ReceiverPage()),
+//               ),
+//               child: const Padding(
+//                 padding: EdgeInsets.all(16.0),
+//                 child: Text('I am Receiver (Start Server)'),
+//               ),
+//             ),
+//             const SizedBox(height: 12),
+//             FilledButton(
+//               onPressed: () => Navigator.push(
+//                 context,
+//                 MaterialPageRoute(builder: (_) => const SenderPage()),
+//               ),
+//               child: const Padding(
+//                 padding: EdgeInsets.all(16.0),
+//                 child: Text('I am Sender (Connect to Receiver)'),
+//               ),
+//             ),
+//             const SizedBox(height: 24),
+//             const Divider(),
+//             const SizedBox(height: 8),
+//             const Text('Tips:', style: TextStyle(fontWeight: FontWeight.bold)),
+//             const Text('• Put both devices on the same Wi‑Fi.\n'
+//                 '• Start Receiver first; note its IP + port.\n'
+//                 '• On Sender, enter that IP and tap Connect.\n'
+//                 '• Try 8–12 FPS to balance performance.'),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+// // ================= RECEIVER =================
+// class ReceiverPage extends StatefulWidget {
+//   const ReceiverPage({super.key});
+
+//   @override
+//   State<ReceiverPage> createState() => _ReceiverPageState();
+// }
+
+// class _ReceiverPageState extends State<ReceiverPage> {
+//   io.HttpServer? _server;
+//   final List<io.WebSocket> _clients = [];
+//   String? _ip; // LAN IP
+//   final int _port = 8080;
+//   Uint8List? _lastFrame;
+//   int _fps = 0;
+//   int _framesThisSecond = 0;
+//   Timer? _fpsTimer;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     _calcLocalIp();
+//   }
+
+//   Future<void> _calcLocalIp() async {
+//     try {
+//     final interfaces = await io.NetworkInterface.list(
+//   type: InternetAddressType.IPv4,
+//   includeLinkLocal: false,
+// );
+//       // Choose first non-loopback IPv4
+//       for (final iface in interfaces) {
+//         for (final addr in iface.addresses) {
+//           if (!addr.isLoopback && addr.type.name == 'IPv4') {
+//             setState(() => _ip = addr.address);
+//             return;
+//           }
+//         }
+//       }
+//     } catch (_) {
+//       // ignore
+//     }
+//   }
+
+//   Future<void> _startServer() async {
+//     if (_server != null) return;
+//     try {
+//       final server = await io.HttpServer.bind('0.0.0.0', _port);
+//       setState(() => _server = server);
+
+//       _fpsTimer?.cancel();
+//       _fpsTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+//         setState(() {
+//           _fps = _framesThisSecond;
+//           _framesThisSecond = 0;
+//         });
+//       });
+
+//       server.listen((io.HttpRequest req) async {
+//         if (io.WebSocketTransformer.isUpgradeRequest(req)) {
+//           final socket = await io.WebSocketTransformer.upgrade(req);
+//           _clients.add(socket);
+//           socket.listen((data) {
+//             try {
+//               if (data is String) {
+//                 final decoded = base64Decode(data);
+//                 setState(() {
+//                   _lastFrame = decoded;
+//                   _framesThisSecond++;
+//                 });
+//               } else if (data is List<int>) {
+//                 setState(() {
+//                   _lastFrame = Uint8List.fromList(data);
+//                   _framesThisSecond++;
+//                 });
+//               }
+//             } catch (e) {
+//               // ignore decode errors
+//             }
+//           }, onDone: () {
+//             _clients.remove(socket);
+//           }, onError: (_) {
+//             _clients.remove(socket);
+//           });
+//         } else {
+//           req.response.statusCode = 404;
+//           await req.response.close();
+//         }
+//       });
+//     } catch (e) {
+//       if (mounted) {
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           SnackBar(content: Text('Failed to start server: $e')),
+//         );
+//       }
+//     }
+//   }
+
+//   Future<void> _stopServer() async {
+//     await _server?.close(force: true);
+//     _server = null;
+//     for (final c in _clients) {
+//       c.close();
+//     }
+//     _clients.clear();
+//     _fpsTimer?.cancel();
+//     setState(() {
+//       _fps = 0;
+//       _lastFrame = null;
+//     });
+//   }
+
+//   @override
+//   void dispose() {
+//     _fpsTimer?.cancel();
+//     _stopServer();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final ipText = _ip == null ? 'Detecting…' : '$_ip:$_port';
+//     return Scaffold(
+//       appBar: AppBar(title: const Text('Receiver (Server)')),
+//       body: Column(
+//         children: [
+//           Padding(
+//             padding: const EdgeInsets.all(16),
+//             child: Row(
+//               children: [
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       const Text('Your LAN Address', style: TextStyle(fontWeight: FontWeight.bold)),
+//                       Text(ipText, style: const TextStyle(fontSize: 16)),
+//                       const SizedBox(height: 8),
+//                       Text('Clients: ${_clients.length} | FPS: $_fps'),
+//                     ],
+//                   ),
+//                 ),
+//                 if (_server == null)
+//                   FilledButton(
+//                     onPressed: _startServer,
+//                     child: const Text('Start Server'),
+//                   )
+//                 else
+//                   FilledButton.tonal(
+//                     onPressed: _stopServer,
+//                     child: const Text('Stop Server'),
+//                   ),
+//               ],
+//             ),
+//           ),
+//           const Divider(height: 1),
+//           Expanded(
+//             child: Container(
+//               color: Colors.black,
+//               alignment: Alignment.center,
+//               child: _lastFrame == null
+//                   ? const Text('Waiting for stream…', style: TextStyle(color: Colors.white70))
+//                   : Image.memory(_lastFrame!, gaplessPlayback: true, fit: BoxFit.contain),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
+// // ================= SENDER =================
+// class SenderPage extends StatefulWidget {
+//   const SenderPage({super.key});
+
+//   @override
+//   State<SenderPage> createState() => _SenderPageState();
+// }
+
+// class _SenderPageState extends State<SenderPage> {
+//   final GlobalKey _rootKey = GlobalKey();
+//   final TextEditingController _ipCtrl = TextEditingController();
+//   WebSocketChannel? _channel;
+//   Timer? _captureTimer;
+//   double _targetFps = 10; // adjustable
+//   double _jpegQuality = 0.5; // 0..1
+//   bool _connected = false;
+//   int _sentFps = 0;
+//   int _sentThisSecond = 0;
+//   Timer? _fpsTimer;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     _fpsTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+//       setState(() {
+//         _sentFps = _sentThisSecond;
+//         _sentThisSecond = 0;
+//       });
+//     });
+//   }
+
+//   Future<void> _connect() async {
+//     final ip = _ipCtrl.text.trim();
+//     if (ip.isEmpty) return;
+//     try {
+//       final url = Uri.parse('ws://$ip');
+//       final channel = WebSocketChannel.connect(url);
+//       setState(() {
+//         _channel = channel;
+//         _connected = true;
+//       });
+//       _startCapture();
+//     } catch (e) {
+//       if (mounted) {
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           SnackBar(content: Text('Connect failed: $e')),
+//         );
+//       }
+//     }
+//   }
+
+//   void _disconnect() {
+//     _captureTimer?.cancel();
+//     _channel?.sink.close();
+//     setState(() {
+//       _connected = false;
+//       _channel = null;
+//     });
+//   }
+
+//   void _startCapture() {
+//     _captureTimer?.cancel();
+//     final intervalMs = (1000 / _targetFps).round();
+//     _captureTimer = Timer.periodic(Duration(milliseconds: intervalMs), (_) async {
+//       if (!mounted || _channel == null) return;
+//       try {
+//         final bytes = await _captureJpegBytes();
+//         if (bytes == null) return;
+//         // Send as base64 to be browser-safe for any client implementation
+//         final b64 = base64Encode(bytes);
+//         _channel!.sink.add(b64);
+//         _sentThisSecond++;
+//       } catch (_) {
+//         // ignore frame error
+//       }
+//     });
+//   }
+
+//   Future<Uint8List?> _captureJpegBytes() async {
+//     try {
+//       final boundary = _rootKey.currentContext?.findRenderObject() as RenderRepaintBoundary;
+//       final ui.Image image = await boundary.toImage(pixelRatio: MediaQuery.of(context).devicePixelRatio);
+//       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+//       if (byteData == null) return null;
+//       final png = byteData.buffer.asUint8List();
+//       // Transcode PNG -> JPG (cheap approximation using Flutter Image)
+//       final codec = await ui.instantiateImageCodec(png);
+//       final frame = await codec.getNextFrame();
+//       final jpgData = await frame.image.toByteData(format: ui.ImageByteFormat.png, );
+//       return jpgData?.buffer.asUint8List();
+//     } catch (e) {
+//       return null;
+//     }
+//   }
+
+//   @override
+//   void dispose() {
+//     _fpsTimer?.cancel();
+//     _captureTimer?.cancel();
+//     _channel?.sink.close();
+//     _ipCtrl.dispose();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final intervalMs = (1000 / _targetFps).round();
+//     return Scaffold(
+//       appBar: AppBar(title: const Text('Sender (Client)')),
+//       body: Column(
+//         children: [
+//           Padding(
+//             padding: const EdgeInsets.all(16),
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 const Text('Enter Receiver WS address (as shown on Receiver):'),
+//                 const SizedBox(height: 8),
+//                 Row(
+//                   children: [
+//                     Expanded(
+//                       child: TextField(
+//                         controller: _ipCtrl,
+//                         decoration: const InputDecoration(
+//                           border: OutlineInputBorder(),
+//                           hintText: 'e.g. 192.168.1.50:8080',
+//                         ),
+//                         keyboardType: TextInputType.url,
+//                       ),
+//                     ),
+//                     const SizedBox(width: 8),
+//                     _connected
+//                         ? FilledButton.tonal(onPressed: _disconnect, child: const Text('Disconnect'))
+//                         : FilledButton(onPressed: _connect, child: const Text('Connect')),
+//                   ],
+//                 ),
+//                 const SizedBox(height: 12),
+//                 Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+//                   Row(mainAxisSize: MainAxisSize.min, children: [
+//                     const Text('FPS:'),
+//                     SizedBox(
+//                       width: 160,
+//                       child: Slider(
+//                         value: _targetFps,
+//                         min: 2,
+//                         max: 20,
+//                         divisions: 18,
+//                         label: _targetFps.toStringAsFixed(0),
+//                         onChanged: (v) => setState(() {
+//                           _targetFps = v;
+//                           if (_connected) _startCapture();
+//                         }),
+//                       ),
+//                     ),
+//                     Text('${_sentFps} fps')
+//                   ]),
+//                   Row(mainAxisSize: MainAxisSize.min, children: [
+//                     const Text('JPEG quality:'),
+//                     SizedBox(
+//                       width: 160,
+//                       child: Slider(
+//                         value: _jpegQuality,
+//                         min: 0.2,
+//                         max: 0.95,
+//                         divisions: 15,
+//                         label: (_jpegQuality * 100).toStringAsFixed(0),
+//                         onChanged: (v) => setState(() {
+//                           _jpegQuality = v;
+//                         }),
+//                       ),
+//                     ),
+//                     Text('${(_jpegQuality * 100).toStringAsFixed(0)}%')
+//                   ]),
+//                   Text('Interval: ~${intervalMs}ms'),
+//                 ]),
+//               ],
+//             ),
+//           ),
+//           const Divider(height: 1),
+//           // CONTENT TO MIRROR: Put your app UI below inside RepaintBoundary
+//           Expanded(
+//             child: RepaintBoundary(
+//               key: _rootKey,
+//               child: const DemoContent(),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
+// class DemoContent extends StatefulWidget {
+//   const DemoContent({super.key});
+
+//   @override
+//   State<DemoContent> createState() => _DemoContentState();
+// }
+
+// class _DemoContentState extends State<DemoContent> {
+//   double _x = 100;
+//   double _y = 100;
+//   final Random _rnd = Random();
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTapDown: (d) => setState(() {
+//         _x = d.localPosition.dx; _y = d.localPosition.dy;
+//       }),
+//       child: Container(
+//         decoration: const BoxDecoration(
+//           gradient: LinearGradient(colors: [Colors.indigo, Colors.deepPurple]),
+//         ),
+//         child: Stack(
+//           children: [
+//             const Align(
+//               alignment: Alignment.topCenter,
+//               child: Padding(
+//                 padding: EdgeInsets.all(12.0),
+//                 child: Text('Tap anywhere to move the ball — mirrored on Receiver',
+//                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+//               ),
+//             ),
+//             AnimatedPositioned(
+//               duration: const Duration(milliseconds: 200),
+//               left: _x - 30,
+//               top: _y - 30,
+//               child: _Ball(onShuffle: () => setState(() {
+//                 _x = _rnd.nextDouble() * MediaQuery.of(context).size.width;
+//                 _y = _rnd.nextDouble() * MediaQuery.of(context).size.height;
+//               })),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+// class _Ball extends StatelessWidget {
+//   final VoidCallback onShuffle;
+//   const _Ball({required this.onShuffle});
+//   @override
+//   Widget build(BuildContext context) {
+//     return InkWell(
+//       onTap: onShuffle,
+//       child: Container(
+//         width: 60,
+//         height: 60,
+//         decoration: BoxDecoration(
+//           shape: BoxShape.circle,
+//           boxShadow: const [BoxShadow(blurRadius: 12, color: Colors.black54)],
+//           gradient: RadialGradient(colors: [Colors.white.withOpacity(0.9), Colors.cyanAccent.withOpacity(0.8)]),
+//         ),
+//         alignment: Alignment.center,
+//         child: const Icon(Icons.bolt, color: Colors.black87),
+//       ),
+//     );
+//   }
+// }
+
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:focus_fun_app/firebase_options.dart';
+// import 'package:focus_fun_app/Gamescreens/memorizeGame/memorize_game.dart';
+// import 'package:focus_fun_app/Tasks/ShapeTask/game/bubble_gameview.dart';
+// import 'package:focus_fun_app/Tasks/TraceTask/shapes.dart';
+import 'package:focus_fun_app/screens/homepage.dart';
+
+//import 'package:focus_fun_app/screens/homepage.dart';
+
+
+//import 'package:get/get.dart';
+
+//import '../../signaling.dart';
+
+void main() async  {
+   WidgetsFlutterBinding.ensureInitialized();
+   await Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+);
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+
+      title: 'Screen Mirroring App',
+      home: Homepage()
+    );
+  }
+}
+  
 
 
 // class HomeScreen extends StatelessWidget {

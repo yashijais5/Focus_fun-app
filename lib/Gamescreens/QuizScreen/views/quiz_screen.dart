@@ -25,7 +25,8 @@ class QuizScreen extends StatefulWidget {
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
+class _QuizScreenState extends State<QuizScreen>
+    with TickerProviderStateMixin {
   late QuizController controller;
   String? selectedAnswer;
   bool showCorrectAnswer = false;
@@ -36,6 +37,10 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
   late AnimationController _scaleController;
   late Animation<double> _scaleAnim;
+
+  // Track answers
+  final List<Map<String, String>> correctAnswers = [];
+  final List<Map<String, String>> incorrectAnswers = [];
 
   @override
   void initState() {
@@ -52,6 +57,12 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
     controller.onQuestionTimeUp = () {
       if (mounted) {
+       final question = controller.currentQuestion;
+           incorrectAnswers.add({
+      "question": question.question,
+      "yourAnswer": "No Answer",
+      "correctAnswer": question.answer,
+    });
         setState(() => showCorrectAnswer = true);
         _goNextAfterDelay();
       }
@@ -71,6 +82,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
     if (sound != null && sound.isNotEmpty) _playSound(sound);
 
+    final question = controller.currentQuestion;
     setState(() {
       selectedAnswer = optionText;
       controller.submitAnswer(optionText);
@@ -79,11 +91,21 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
     _scaleController.forward(from: 0.0);
 
-    final isCorrect = optionText == controller.currentQuestion.answer;
+    final isCorrect = optionText == question.answer;
     if (isCorrect) {
       _playSound("audio/correct.mp3");
+      correctAnswers.add({
+        "question": question.question,
+        "yourAnswer": optionText,
+        "correctAnswer": question.answer,
+      });
     } else {
       _playSound("audio/click.mp3");
+      incorrectAnswers.add({
+        "question": question.question,
+        "yourAnswer": optionText,
+        "correctAnswer": question.answer,
+      });
     }
 
     setState(() {
@@ -115,21 +137,40 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     if (isQuizCompleted) return;
     isQuizCompleted = true;
     controller.stopAllTimers();
+    controller.moveToNextRoundOrLevel();
 
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => ResultScreen(
+          controller: controller,
           score: controller.score,
           levels: controller.levels,
-          controller: controller,
           roundCorrect: controller.score,
           roundIncorrect:
               controller.currentRound.questions.length - controller.score,
           timeTaken: controller.elapsedRoundTime,
           isQuizCompleted:
-              controller.currentLevelIndex >= controller.levels.length,
+              controller.isLastLevel && controller.isLastRoundInLevel,
+          correctAnswers: correctAnswers,
+          incorrectAnswers: incorrectAnswers,
         ),
+      ),
+    );
+  }
+
+  void _openSettings() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Settings"),
+        content: const Text("Here you can put sound, theme, or other options."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Close"),
+          )
+        ],
       ),
     );
   }
@@ -165,26 +206,41 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  // header
-                  AnimatedTextKit(
-                    repeatForever: true,
-                    animatedTexts: [
-                      ColorizeAnimatedText(
-                        'Level ${controller.currentLevelIndex + 1}',
-                        textStyle: GoogleFonts.bubblegumSans(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        colors: [
-                          Colors.red,
-                          Colors.blue,
-                          Colors.green,
-                          Colors.purple,
-                          Colors.orange,
+                  // header row with back + settings
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back,
+                            color: Colors.white, size: 24),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      AnimatedTextKit(
+                        repeatForever: true,
+                        animatedTexts: [
+                          ColorizeAnimatedText(
+                            '${controller.currentLevel.quizName}',
+                            textStyle: GoogleFonts.bubblegumSans(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            colors: [
+                              const Color.fromARGB(255, 26, 148, 22),
+                              Colors.blue,
+                              Colors.green,
+                              Colors.orange,
+                            ],
+                          ),
                         ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.settings,
+                            color: Colors.white, size: 20),
+                        onPressed: _openSettings,
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
 
                   // timer
@@ -347,6 +403,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     );
   }
 }
+
 
 
 // class QuizScreen extends StatefulWidget {

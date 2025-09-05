@@ -481,7 +481,7 @@ class SignUpScreenModel {
       return 'Please enter your age';
     }
     final age = int.tryParse(value);
-    if (age == null || age < 13 || age > 120) {
+    if (age == null || age < 5 || age > 13) {
       return 'Please enter a valid age (13-120)';
     }
     return null;

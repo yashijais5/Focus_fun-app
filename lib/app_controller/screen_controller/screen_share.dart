@@ -16,6 +16,7 @@ import '../../Routes/route.dart';
 import '../apps_screentimer_track/screen.dart';
 import '../location_share/homescreen.dart';
 import '../parent_control.dart';
+import 'homescreen1.dart';
 
 
 class ParentControlPage extends StatefulWidget {
@@ -144,17 +145,17 @@ class _ParentControlPageState extends State<ParentControlPage> {
                     const SizedBox(height: 25),
 
                     // Parent View Screen Button
-                    // ElevatedButton.icon(
-                    //   style: _buttonStyle(Colors.greenAccent.shade400),
-                    //   icon: const FaIcon(FontAwesomeIcons.eye, size: 28),
-                    //   label: _buttonText("screen Monitor"),
-                    //   onPressed: () {
-                    //     Navigator.push(context,
-                    //         MaterialPageRoute(builder: (context) => HomeScreenesss()));
-                    //   },
-                    // ),
+                    ElevatedButton.icon(
+                      style: _buttonStyle(Colors.greenAccent.shade400),
+                      icon: const FaIcon(FontAwesomeIcons.eye, size: 28),
+                      label: _buttonText("screen Monitor"),
+                      onPressed: () {
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) => HomeScreen1()));
+                      },
+                    ),
 
-                    // const SizedBox(height: 25),
+                    const SizedBox(height: 25),
 
                     // See Screen Time Button
                     ElevatedButton.icon(

@@ -88,6 +88,8 @@ dependencies:
   google_maps_flutter: ^2.12.3
   geolocator: ^14.0.2
   geocoding: ^4.0.0
+  firebase_core_web: ^3.0.0
+  web_socket_channel: ^3.0.3
   
   
   

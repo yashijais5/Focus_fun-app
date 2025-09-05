@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
-
+import 'dart:math';
 /// 🎮 Game Over Overlay
 class GameOverOverlay extends StatefulWidget {
   final VoidCallback onRestart;
@@ -398,6 +399,92 @@ class _HintOverlayState extends State<HintOverlay>
 
 
 
+// class InstructionOverlay extends StatelessWidget {
+//   final String message;
+//   final VoidCallback onOk;
+
+//   const InstructionOverlay({
+//     super.key,
+//     required this.message,
+//     required this.onOk,
+//   });
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Center(
+//       child: Container(
+//         padding: const EdgeInsets.all(24),
+//         margin: const EdgeInsets.symmetric(horizontal: 24),
+//         decoration: BoxDecoration(
+//           gradient: const LinearGradient(
+//             colors: [Colors.purple, Colors.blue, Colors.cyan],
+//             begin: Alignment.topLeft,
+//             end: Alignment.bottomRight,
+//           ),
+//           borderRadius: BorderRadius.circular(24),
+//           boxShadow: [
+//             BoxShadow(
+//               color: Colors.black.withOpacity(0.2),
+//               blurRadius: 12,
+//               offset: const Offset(4, 4),
+//             ),
+//           ],
+//         ),
+//         child: Column(
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             // 🎮 Instruction icon
+//             const Icon(
+//               Icons.lightbulb_outline,
+//               size: 60,
+//               color: Colors.yellowAccent,
+//             ),
+//             const SizedBox(height: 12),
+
+//             // 📝 Message text
+//             Text(
+//               message,
+//               style: GoogleFonts.fredoka(
+//                 textStyle: const TextStyle(
+//                   color: Colors.white,
+//                   fontSize: 20,
+//                   height: 1.4,
+//                   fontWeight: FontWeight.w600,
+//                 ),
+//               ),
+//               textAlign: TextAlign.center,
+//             ),
+//             const SizedBox(height: 20),
+
+//             // 🎉 Play button
+//             ElevatedButton.icon(
+//               onPressed: onOk,
+//               icon: const Icon(Icons.play_arrow, size: 28),
+//               label: Text(
+//                 "Let's Play!",
+//                 style: GoogleFonts.fredoka(
+//                   textStyle: const TextStyle(fontSize: 18),
+//                 ),
+//               ),
+//               style: ElevatedButton.styleFrom(
+//                 foregroundColor: Colors.white,
+//                 backgroundColor: Colors.pinkAccent,
+//                 padding:
+//                     const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+//                 shape: RoundedRectangleBorder(
+//                   borderRadius: BorderRadius.circular(30),
+//                 ),
+//                 elevation: 6,
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+
 class InstructionOverlay extends StatelessWidget {
   final String message;
   final VoidCallback onOk;
@@ -409,76 +496,295 @@ class InstructionOverlay extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Colors.purple, Colors.blue, Colors.cyan],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 12,
-              offset: const Offset(4, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 🎮 Instruction icon
-            const Icon(
-              Icons.lightbulb_outline,
-              size: 60,
-              color: Colors.yellowAccent,
-            ),
-            const SizedBox(height: 12),
+Widget build(BuildContext context) {
+  return FunBackground(
+    child: SafeArea(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const SizedBox(height: 20),
 
-            // 📝 Message text
-            Text(
-              message,
-              style: GoogleFonts.fredoka(
-                textStyle: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  height: 1.4,
-                  fontWeight: FontWeight.w600,
+          // 🎮 Cute instruction header
+          Column(
+            children: [
+              const Icon(
+                Icons.lightbulb_outline,
+                size: 90,
+                color: Colors.yellowAccent,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Your Challenge!",
+                style: GoogleFonts.fredoka(
+                  textStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
+            ],
+          ),
 
-            // 🎉 Play button
-            ElevatedButton.icon(
+          // 📝 Big question / instruction
+          Expanded(
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.25),
+                      blurRadius: 10,
+                      offset: const Offset(4, 4),
+                    ),
+                  ],
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Dynamic game instruction
+                      Text(
+                        message,
+                        style: GoogleFonts.fredoka(
+                          textStyle: const TextStyle(
+                            color: Colors.black87,
+                            fontSize: 22,
+                            height: 1.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // ✅ Extra kid-friendly line
+                      Text(
+                        "🎯 Ready to crack the correct bubble according to the question?",
+                        style: GoogleFonts.fredoka(
+                          textStyle: const TextStyle(
+                            color: Colors.pinkAccent,
+                            fontSize: 20,
+                            height: 1.4,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 🎉 Play button
+          Padding(
+            padding: const EdgeInsets.only(bottom: 40.0),
+            child: ElevatedButton.icon(
               onPressed: onOk,
-              icon: const Icon(Icons.play_arrow, size: 28),
+              icon: const Icon(Icons.play_arrow, size: 34),
               label: Text(
-                "Let's Play!",
+                "Start Game",
                 style: GoogleFonts.fredoka(
-                  textStyle: const TextStyle(fontSize: 18),
+                  textStyle: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.white,
                 backgroundColor: Colors.pinkAccent,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 18,
                 ),
-                elevation: 6,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(40),
+                ),
+                elevation: 8,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    ),
+  );
+}
+}
+
+
+
+class FunBackground extends StatefulWidget {
+  final Widget child;
+  const FunBackground({super.key, required this.child});
+
+  @override
+  State<FunBackground> createState() => _FunBackgroundState();
+}
+
+class _FunBackgroundState extends State<FunBackground>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  final List<Offset> starPositions = [];
+  final List<_Balloon> balloons = [];
+  final Random random = Random();
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 20), // slower for smooth floating
+    )..repeat();
+
+    // random star positions
+    for (int i = 0; i < 15; i++) {
+      starPositions.add(Offset(random.nextDouble(), random.nextDouble()));
+    }
+
+    // random balloons
+    for (int i = 0; i < 6; i++) {
+      balloons.add(
+        _Balloon(
+          left: random.nextDouble(), // relative position (0–1 of width)
+          size: 30 + random.nextInt(40).toDouble(),
+          color: [
+            Colors.pinkAccent,
+            Colors.lightBlueAccent,
+            Colors.greenAccent,
+            Colors.orangeAccent,
+            Colors.purpleAccent
+          ][random.nextInt(5)],
+          speed: 0.2 + random.nextDouble() * 0.5, // different speeds
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Stack(
+          children: [
+            // 🌈 Gradient sky
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xffa1c4fd), Color(0xffc2e9fb)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+
+            // ☁️ Clouds gently floating
+            Positioned(
+              top: 50 + sin(_controller.value * 2 * pi) * 10,
+              left: 30,
+              child: Icon(Icons.cloud,
+                  size: 80, color: Colors.white.withOpacity(0.8)),
+            ),
+            Positioned(
+              top: 120 - cos(_controller.value * 2 * pi) * 8,
+              right: 40,
+              child: Icon(Icons.cloud,
+                  size: 60, color: Colors.white.withOpacity(0.7)),
+            ),
+
+            // 🌞 Sun
+            Positioned(
+              top: 40,
+              right: 120,
+              child: Transform.rotate(
+                angle: _controller.value * 2 * pi / 20,
+                child: const FaIcon(FontAwesomeIcons.solidSun,
+                    size: 60, color: Colors.orangeAccent),
+              ),
+            ),
+
+            // ⭐ Twinkling Stars
+            ...List.generate(starPositions.length, (i) {
+              final pos = starPositions[i];
+              return Positioned(
+                top: pos.dy * 250,
+                left: pos.dx * screenSize.width,
+                child: Opacity(
+                  opacity: 0.5 + 0.5 * sin((_controller.value * 2 * pi) + i),
+                  child: FaIcon(
+                    FontAwesomeIcons.solidStar,
+                    size: 12 + random.nextInt(12).toDouble(),
+                    color: Colors.yellow.shade600,
+                  ),
+                ),
+              );
+            }),
+
+            // 🎈 Balloons drifting upward
+            ...balloons.map((balloon) {
+              // calculate upward movement
+              final progress =
+                  (_controller.value * balloon.speed + balloon.left) % 1.0;
+
+              return Positioned(
+                bottom: -100 + progress * (screenSize.height + 200),
+                left: balloon.left * screenSize.width,
+                child: FaIcon(FontAwesomeIcons.solidCircle,
+                    size: balloon.size, color: balloon.color),
+              );
+            }),
+
+            // ✨ Sparkles
+            Positioned(
+              top: 200,
+              right: 80,
+              child: Opacity(
+                opacity: 0.6 + 0.4 * sin(_controller.value * 2 * pi),
+                child: const FaIcon(FontAwesomeIcons.snowflake,
+                    size: 30, color: Colors.white70),
+              ),
+            ),
+
+            // 🌙 Moon
+            Positioned(
+              top: 80,
+              left: 50,
+              child: const FaIcon(FontAwesomeIcons.solidMoon,
+                  size: 45, color: Colors.white70),
+            ),
+
+            // Main child content
+            widget.child,
+          ],
+        );
+      },
     );
   }
+}
+
+class _Balloon {
+  final double left;
+  final double size;
+  final Color color;
+  final double speed;
+  _Balloon(
+      {required this.left,
+      required this.size,
+      required this.color,
+      required this.speed});
 }

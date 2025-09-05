@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 //import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
@@ -43,145 +44,183 @@ class BubbleGame extends FlameGame with TapCallbacks {
 
   @override
   Future<void> onLoad() async {
-    final bgSprite = await loadSprite('bubble_back.png');
-    background = SpriteComponent(
-      sprite: bgSprite,
-      size: size,
-      anchor: Anchor.topLeft,
+add(RectangleComponent(
+    size: size,
+    paint: Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(0, size.y),
+        [Colors.lightBlue.shade300, Colors.blue.shade100],
+      ),
+    priority: 0,
+  ));
+
+  // --- Sun ---
+  final sunRadius = 40.0;
+  final sunPosition = Vector2(size.x - sunRadius - 20, sunRadius + 20); // margin from top-right
+  final sun = CircleComponent(
+    radius: sunRadius,
+    position: sunPosition,
+    paint: Paint()..color = Colors.yellowAccent,
+    priority: 1,
+  );
+  add(sun);
+
+  // --- Sun Rays ---
+  final rayCount = 12;
+  final rayLength = 30.0;
+  final rayWidth = 8.0;
+  for (int i = 0; i < rayCount; i++) {
+    final ray = RectangleComponent(
+      size: Vector2(rayWidth, rayLength),
+      position: sunPosition,
+      anchor: Anchor.center,
+      paint: Paint()..color = Colors.orangeAccent,
       priority: 0,
-    );
-    add(background);
+    )..angle = i * (2 * pi / rayCount);
 
-    // Title centered top
-    final title = await loadSprite('bubble_title.png');
-    add(SpriteComponent(
-      sprite: title,
-      position: Vector2(size.x / 2, 10),
-      size: Vector2(180, 60),
-      anchor: Anchor.topCenter,
+    ray.add(RotateEffect.by(
+      2 * pi,
+      EffectController(duration: 20, infinite: true, curve: Curves.linear),
+    ));
+    add(ray);
+  }
+
+  // --- Clouds ---
+  final cloudYPositions = [60.0, 100.0, 140.0]; // different heights
+  for (int i = 0; i < 3; i++) {
+    final cloud = SpriteComponent(
+      sprite: await loadSprite('cloud.webp'),
+      size: Vector2(120, 70),
+      position: Vector2(50.0 + 200.0 * i, cloudYPositions[i]),
+      priority: 1,
+    );
+    cloud.add(MoveEffect.by(
+      Vector2(size.x + 200, 0),
+      EffectController(duration: 40, infinite: true),
+    ));
+    add(cloud);
+  }
+
+  // --- Birds ---
+  Future<void> spawnBird() async {
+    final yPos = 150 + Random().nextDouble() * 100;
+
+    final bird = SpriteComponent(
+      sprite: await loadSprite('bird1.png'),
+      size: Vector2(50, 40),
+      position: Vector2(-60, yPos),
       priority: 2,
+    );
+
+    bird.add(MoveEffect.to(
+      Vector2(size.x + 60, yPos),
+      EffectController(duration: 15),
+      onComplete: () => bird.removeFromParent(),
     ));
 
-    // Back & Settings
-    final backSprite = await loadSprite('arrow_back.png');
-    final resetSprite = await loadSprite('setting.png');
-    add(ButtonComponent(
-      position: Vector2(14, 14),
-      size: Vector2(36, 36),
-      priority: 3,
-      button: TappableSprite(
-        sprite: backSprite,
-        size: Vector2(36, 36),
-        onPressed: () => onback(),
-      ),
-    ));
-    add(ButtonComponent(
-      position: Vector2(size.x - 14, 14),
-      anchor: Anchor.topRight,
-      size: Vector2(36, 36),
-      priority: 3,
-      button: TappableSprite(
-        sprite: resetSprite,
-        size: Vector2(36, 36),
-        onPressed: () => opensettings(),
-      ),
-    ));
+    add(bird);
 
-    // --- HUD ---
-    final hudTop = 70.0;
-    final hintSprite = await loadSprite('hint.png');
-    add(ButtonComponent(
-      position: Vector2(size.x / 2, hudTop + 40),
+    // Spawn next bird randomly
+    Future.delayed(Duration(seconds: 5 + Random().nextInt(10)), spawnBird);
+  }
+  spawnBird();
+
+  // --- Back & Settings Buttons ---
+  final backSprite = await loadSprite('arrow_back.png');
+  final resetSprite = await loadSprite('setting.png');
+  add(ButtonComponent(
+    position: Vector2(14, 14),
+    size: Vector2(36, 36),
+    priority: 3,
+    button: TappableSprite(
+      sprite: backSprite,
+      size: Vector2(36, 36),
+      onPressed: () => onback(),
+    ),
+  ));
+  add(ButtonComponent(
+    position: Vector2(size.x - 14, 14),
+    anchor: Anchor.topRight,
+    size: Vector2(36, 36),
+    priority: 3,
+    button: TappableSprite(
+      sprite: resetSprite,
+      size: Vector2(36, 36),
+      onPressed: () => opensettings(),
+    ),
+  ));
+
+  // --- HUD ---
+  final hudTop = 50.0; // move slightly down
+  final hudSpacing = 40.0;
+
+  // Hint Button
+  final hintSprite = await loadSprite('hint.png');
+  add(ButtonComponent(
+    position: Vector2(size.x / 2, hudTop),
+    size: Vector2(40, 40),
+    anchor: Anchor.topCenter,
+    priority: 30,
+    button: TappableSprite(
+      sprite: hintSprite,
       size: Vector2(40, 40),
-      anchor: Anchor.topCenter,
-      priority: 30,
-      button: TappableSprite(
-        sprite: hintSprite,
-        size: Vector2(40, 40),
-        onPressed: () {
-          pauseEngine();
-          overlays.add('HintOverlay');
-        },
-      ),
-    ));
+      onPressed: () {
+        pauseEngine();
+        overlays.add('HintOverlay');
+      },
+    ),
+  ));
 
-    hintLabel = TextComponent(
-      text: "Instruction: …",
-      anchor: Anchor.topCenter,
-      position: Vector2(size.x / 2, hudTop),
-      priority: 20,
-      textRenderer: TextPaint(
-        style: GoogleFonts.fredoka(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: Colors.deepPurple.shade900,
-          shadows: const [
-            Shadow(
-                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
-          ],
-        ),
+  // Score Label
+  scoreLabel = TextComponent(
+    text: "⭐ Score: 0",
+    anchor: Anchor.topLeft,
+    position: Vector2(16, hudTop),
+    priority: 20,
+    textRenderer: TextPaint(
+      style: GoogleFonts.chewy(
+        fontSize: 16,
+        color: Colors.orange.shade900,
+        shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
       ),
-    );
-    add(hintLabel);
+    ),
+  );
+  add(scoreLabel);
 
-    // Score
-    scoreLabel = TextComponent(
-      text: "⭐ Score: 0",
-      anchor: Anchor.topLeft,
-      position: Vector2(16, hudTop + 40),
-      priority: 20,
-      textRenderer: TextPaint(
-        style: GoogleFonts.chewy(
-          fontSize: 16,
-          color: Colors.orange.shade900,
-          shadows: const [
-            Shadow(
-                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
-          ],
-        ),
+  // Lives Label
+  livesLabel = TextComponent(
+    text: _hearts(3),
+    anchor: Anchor.topLeft,
+    position: Vector2(16, hudTop + hudSpacing),
+    priority: 20,
+    textRenderer: TextPaint(
+      style: GoogleFonts.comicNeue(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: Colors.red.shade800,
+        shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
       ),
-    );
-    add(scoreLabel);
+    ),
+  );
+  add(livesLabel);
 
-    // Lives
-    livesLabel = TextComponent(
-      text: _hearts(3),
-      anchor: Anchor.topLeft,
-      position: Vector2(16, hudTop + 72),
-      priority: 20,
-      textRenderer: TextPaint(
-        style: GoogleFonts.comicNeue(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: Colors.red.shade800,
-          shadows: const [
-            Shadow(
-                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
-          ],
-        ),
+  // Timer Label
+  timerLabel = TextComponent(
+    text: "⏰ 10s",
+    anchor: Anchor.topRight,
+    position: Vector2(size.x - 16, hudTop+30),
+    priority: 20,
+    textRenderer: TextPaint(
+      style: GoogleFonts.fredoka(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: Colors.blue.shade900,
+        shadows: const [Shadow(offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)],
       ),
-    );
-    add(livesLabel);
-
-    // Timer
-    timerLabel = TextComponent(
-      text: "⏰ 10s",
-      anchor: Anchor.topRight,
-      position: Vector2(size.x - 16, hudTop + 40),
-      priority: 20,
-      textRenderer: TextPaint(
-        style: GoogleFonts.fredoka(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: Colors.blue.shade900,
-          shadows: const [
-            Shadow(
-                offset: Offset(1, 1), blurRadius: 2, color: Colors.black26)
-          ],
-        ),
-      ),
-    );
-    add(timerLabel);
+    ),
+  );
+  add(timerLabel);
 
     await LevelManager.loadLevels();
     startLevel();
@@ -209,6 +248,7 @@ class BubbleGame extends FlameGame with TapCallbacks {
 
   // 📋 Show instruction popup before starting
   overlays.add('InstructionOverlay');
+ 
   }
 
 void spawnBubbles() {

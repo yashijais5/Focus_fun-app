@@ -391,15 +391,14 @@ package com.adsservice.focusfun
 
 import android.app.Activity
 import android.app.AlarmManager
-import android.media.projection.MediaProjectionManager
+
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.content.BroadcastReceiver
-import android.net.VpnService
+
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -407,7 +406,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import androidx.annotation.NonNull
-import com.adsservice.focusfun.vpnControl.MyVpnService
+
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -419,8 +418,7 @@ import android.os.Looper
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.adsservice.focusfun"
     private val OVERLAY_PERMISSION_REQUEST_CODE = 1234
-    private val VPN_PREPARE_REQUEST_CODE = 1001
-    private val REQUEST_CODE_SCREEN_CAPTURE = 1001
+  
     private val REQUEST_CODE = 1001
     
 private var resultPending: MethodChannel.Result? = null
@@ -442,7 +440,7 @@ private var savedRoute: String? = null
                     checkAndRequestPermissions()
                 }
 
-                "getInstalledApps" -> getInstalledApps(result)
+              
 
                 "saveGameToLaunch" -> {
                     val routeName = call.argument<String>("routeName")
@@ -511,9 +509,7 @@ private var savedRoute: String? = null
     result.success("Game loop scheduled with ${games.size} games")
 }
 
-                 "startScreenCapture" -> {
-            startScreenCapture(result)
-        }
+             
           
                 "incrementGameIndex" -> {
                     val prefs = getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
@@ -532,15 +528,7 @@ private var savedRoute: String? = null
                     scheduleAppReopen(this, delayMillis)
                     result.success(null)
                 }
-                "startVPN" -> {
-            val selectedApps = call.argument<List<String>>("selectedApps") ?: listOf()
-            startRealVpn(selectedApps)
-            result.success("VPN started with ${selectedApps.size} apps")
-        }
-                "stopVPN" -> {
-                    stopVpnService()
-                    result.success("VPN stopped")
-                }
+
 
                 else -> result.notImplemented()
             }
@@ -586,82 +574,6 @@ private var savedRoute: String? = null
             alarmIntent
         )
     }
-private fun startScreenCapture(result: MethodChannel.Result) {
-    val mediaProjectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-    val permissionIntent = mediaProjectionManager.createScreenCaptureIntent()
-    resultPending = result
-    startActivityForResult(permissionIntent, REQUEST_CODE_SCREEN_CAPTURE)
-}
-
- 
-override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
-            if (resultCode == Activity.RESULT_OK && data != null) {
-                // Permission granted
-                resultPending?.success(true)
-            } else {
-                resultPending?.error("PERMISSION_DENIED", "Screen capture permission denied", null)
-            }
-            resultPending = null
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
-    }
-
-    //  private fun scheduleGameLoop(games: List<String>?, intervalSeconds: Int) {
-    //     val context = this
-    //     val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-    //     // We send the list of games as an extra to the receiver
-    //     val intent = Intent(context, ReopenReceiver::class.java).apply {
-    //         putStringArrayListExtra("games", ArrayList(games ?: emptyList()))
-    //         putExtra("intervalSeconds", intervalSeconds)
-    //     }
-
-    //     val pendingIntent = PendingIntent.getBroadcast(
-    //         context,
-    //         0,
-    //         intent,
-    //         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    //     )
-
-    //     val triggerTime = System.currentTimeMillis() + (intervalSeconds * 1000L)
-    //     alarmManager.setExactAndAllowWhileIdle(
-    //         AlarmManager.RTC_WAKEUP,
-    //         triggerTime,
-    //         pendingIntent
-    //     )
-    // }
-  
-//    private fun scheduleGameLoop(games: List<String>?, durations: List<Int>?, pauseSeconds: Int) {
-//     val context = this
-//     val prefs = context.getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
-
-//     // Save games, their durations, and pause duration
-//     prefs.edit()
-//         .putStringSet("game_loop", games?.toSet() ?: emptySet())
-//         .putString("durations", durations?.joinToString(",") ?: "") // store durations as comma-separated
-//         .putInt("pause_seconds", pauseSeconds)
-//         .putInt("current_game_index", 0) // start first game
-//         .apply()
-
-//     // Schedule first game immediately
-//     val firstIntent = Intent(context, ReopenReceiver::class.java)
-//     val pendingIntent = PendingIntent.getBroadcast(
-//         context,
-//         0,
-//         firstIntent,
-//         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//     )
-
-//     val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-//     val triggerTime = SystemClock.elapsedRealtime() + 1000L // 1 second delay
-//     alarmManager.setExactAndAllowWhileIdle(
-//         AlarmManager.ELAPSED_REALTIME_WAKEUP,
-//         triggerTime,
-//         pendingIntent
-//     )
-// }
 
 private fun scheduleGameLoop(games: List<String>, durations: List<Int>, pauseSeconds: Int) {
     val prefs = getSharedPreferences("game_prefs", Context.MODE_PRIVATE)
@@ -716,74 +628,11 @@ private fun scheduleGameLoop(games: List<String>, durations: List<Int>, pauseSec
     }
 
    
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//     super.onCreate(savedInstanceState)
 
-//     val route = intent.getStringExtra("route")
-//     val duration = intent.getIntExtra("duration", -1)
-
-//     if (!route.isNullOrEmpty()) {
-//         openGameRoute(route)
-
-//         if (duration > 0) {
-//             Handler(Looper.getMainLooper()).postDelayed({
-//                 moveTaskToBack(true) // minimize after game duration
-//             }, duration * 1000L)
-//         }
-//         return
-//     }
-
-//    // Only if no route passed
-// }
-
-// private fun openGameRoute(route: String) {
-//     val targetIntent = Intent(this, MainActivity::class.java).apply {
-//         putExtra("flutter_route", route) // Flutter can read this
-//         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//     }
-//     startActivity(targetIntent)
-// }
 
   
 
-    private fun startRealVpn(apps: List<String>) {
-        val vpnIntent = Intent(this, MyVpnService::class.java)
-        vpnIntent.putStringArrayListExtra("selectedApps", ArrayList(apps)) // ✅ use "selectedApps"
-        startService(vpnIntent)
-    }
-
-    private fun stopVpnService() {
-        val intent = Intent(applicationContext, MyVpnService::class.java)
-        applicationContext.stopService(intent)
-    }
-
-    private fun getInstalledApps(result: MethodChannel.Result) {
-        val pm = packageManager
-        val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-
-        val appList = apps.mapNotNull { app ->
-            try {
-                val icon = pm.getApplicationIcon(app.packageName)
-                val label = pm.getApplicationLabel(app).toString()
-
-                val iconBitmap = (icon as? BitmapDrawable)?.bitmap
-                val outputStream = ByteArrayOutputStream()
-                iconBitmap?.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
-                val iconBytes = outputStream.toByteArray()
-                val iconBase64 = Base64.encodeToString(iconBytes, Base64.NO_WRAP)
-
-                mapOf(
-                    "appLabel" to label,
-                    "packageName" to app.packageName,
-                    "icon" to iconBase64
-                )
-            } catch (e: Exception) {
-                null
-            }
-        }
-
-        result.success(appList)
-    }
+    
     
     override fun onResume() {
         super.onResume()

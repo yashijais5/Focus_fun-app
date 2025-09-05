@@ -293,15 +293,15 @@ class _KidsGameCategoryPageState extends State<KidsGameCategoryPage> {
           Navigator.push(context, MaterialPageRoute(builder: (_) =>  GamePage())),
     ),
 
-     CategoryCard(
-      title: "Connection Game",
-      description: "Connect the dots",
-      color1: Colors.teal,
-      color2: Colors.tealAccent,
-      icon: Icons.map_outlined,
-      onTap: (context) =>
-          Navigator.push(context, MaterialPageRoute(builder: (_) =>  ConnectDotsScreen())),
-    ),
+    //  CategoryCard(
+    //   title: "Connection Game",
+    //   description: "Connect the dots",
+    //   color1: Colors.teal,
+    //   color2: Colors.tealAccent,
+    //   icon: Icons.map_outlined,
+    //   onTap: (context) =>
+    //       Navigator.push(context, MaterialPageRoute(builder: (_) =>  ConnectDotsScreen())),
+    // ),
   ];
 
   int _currentIndex = 0;

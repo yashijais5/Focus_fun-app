@@ -1,9 +1,8 @@
 import 'package:confetti/confetti.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-
-import 'dots.dart';
-//import 'package:flutter_application_12/game.dart'; // Make sure this file contains the getter!
+import 'package:focus_fun_app/screens/homepage.dart';
+import 'dots.dart'; // Ensure this file contains the ConnectTheDotsGame class and necessary methods
 
 class ConnectDotsScreen extends StatefulWidget {
   const ConnectDotsScreen({super.key});
@@ -15,6 +14,7 @@ class ConnectDotsScreen extends StatefulWidget {
 class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
   late ConnectTheDotsGame _game;
   late ConfettiController _confettiController;
+  bool isLevelComplete = false; // Flag to track if the level is complete
 
   @override
   void initState() {
@@ -24,13 +24,12 @@ class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
     _game = ConnectTheDotsGame(onCompleted: () {
       _confettiController.play();
 
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _game.nextShape();
-          });
-        }
+      // Set the flag to true when the level is completed
+      setState(() {
+        isLevelComplete = true;
       });
+
+     
     });
   }
 
@@ -49,41 +48,34 @@ class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
             // Game
             Positioned.fill(child: GameWidget(game: _game)),
 
-             Positioned(
-            top: 40,
-            left: 20,
-            child: Row(
-              children: [
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      _game.currentShapeIndex =
-                          (_game.currentShapeIndex - 1 + _game.shapes.length) %
-                              _game.shapes.length;
-                      _game.drawnEdges.clear();
-                      //_game.edgeProgress.clear();
-                      _game.resetShapeState();
-                    });
-                  },
-                  child: const Icon(Icons.arrow_back),
-                ),
-                const SizedBox(width: 210),
-                ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => const AlertDialog(
-                        title: Text("Settings"),
-                        content: Text("Settings options can go here."),
-                      ),
-                    );
-                  },
-                  child: const Icon(Icons.settings),
-                ),
-              ],
+            // Top buttons (Back and Settings)
+            Positioned(
+              top: 40,
+              left: 20,
+              child: Row(
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=>Homepage()));
+                    },
+                    child: const Icon(Icons.arrow_back),
+                  ),
+                  const SizedBox(width: 210),
+                  ElevatedButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => const AlertDialog(
+                          title: Text("Settings"),
+                          content: Text("Settings options can go here."),
+                        ),
+                      );
+                    },
+                    child: const Icon(Icons.settings),
+                  ),
+                ],
+              ),
             ),
-          ),
-
 
             // Confetti
             Align(
@@ -96,16 +88,14 @@ class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
                 gravity: 0.4,
               ),
             ),
-            SizedBox(
-              height: 100,
-            ),
+
             // Game Title + Shape Name
+            SizedBox(height: 100),
             Align(
               alignment: Alignment.topCenter,
               child: Padding(
                 padding: const EdgeInsets.only(top: 25),
                 child: Column(
-                 
                   children: [
                     Text(
                       "Connect the Dots",
@@ -116,7 +106,6 @@ class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
                       ),
                     ),
                     SizedBox(height: 10),
-                    
                   ],
                 ),
               ),
@@ -128,11 +117,14 @@ class _ConnectDotsScreenState extends State<ConnectDotsScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 150), // Move up from bottom
                 child: ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      _game.nextShape();
-                    });
-                  },
+                  onPressed: isLevelComplete
+                      ? () {
+                          setState(() {
+                            _game.nextShape();
+                            isLevelComplete = false; // Reset flag after moving to the next shape
+                          });
+                        }
+                      : null, // Disable the button if the level is not complete
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,

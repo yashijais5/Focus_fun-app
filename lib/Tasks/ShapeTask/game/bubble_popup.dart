@@ -258,11 +258,12 @@ class _SettingsPopupState extends State<SettingsPopup>
                       icon: Icons.house_rounded,
                       color: Colors.redAccent,
                       onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const Homepage()),
-                        );
+                        widget.game.onback();
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => const Homepage()),
+                        // );
                       },
                     ),
                   ],

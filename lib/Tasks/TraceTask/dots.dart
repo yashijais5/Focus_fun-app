@@ -63,7 +63,7 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
     await super.onLoad();
 
     background = SpriteComponent()
-      ..sprite = await loadSprite('background4.png')
+      ..sprite = await loadSprite('background.png')
       ..size = size
       ..anchor = Anchor.topLeft
       ..position = Vector2.zero();
@@ -104,7 +104,7 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
   void update(double dt) {
     super.update(dt);
     for (var key in drawnEdges) {
-      edgeProgress[key] = (edgeProgress[key] ?? 2) + dt * 2;
+      edgeProgress[key] = (edgeProgress[key] ?? 0) + dt * 15; // Speed up the drawing
       if (edgeProgress[key]! > 1) edgeProgress[key] = 1;
     }
   }
@@ -113,12 +113,14 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
   void render(Canvas canvas) {
     super.render(canvas);
 
+    // Draw background lines
     for (final e in shape.edges) {
       final p1 = shape.points[e[0]];
       final p2 = shape.points[e[1]];
       canvas.drawLine(Offset(p1.x, p1.y), Offset(p2.x, p2.y), bgLinePaint);
     }
 
+    // Draw drawn edges with progress
     for (final key in drawnEdges) {
       final parts = key.split('-');
       final a = int.parse(parts[0]);
@@ -135,6 +137,7 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
       canvas.drawLine(Offset(p1.x, p1.y), current, doneLinePaint);
     }
 
+    // Draw dots with glow effect
     for (var p in shape.points) {
       final gradient = RadialGradient(
         colors: [Colors.pinkAccent, Colors.deepPurpleAccent],
@@ -149,6 +152,7 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
       canvas.drawCircle(Offset(p.x, p.y), dotRadius * 1, glowPaint);
     }
 
+    // Draw shape name
     TextPaint(
       style: const TextStyle(
         fontSize: 22,
@@ -162,37 +166,48 @@ class ConnectTheDotsGame extends FlameGame with PanDetector {
     );
   }
 
-  @override
+ @override
   void onPanStart(DragStartInfo info) {
+    // Detect the nearest point where the click started
     _lastPoint = _nearestPoint(info.eventPosition.global);
+    if (_lastPoint != null) {
+      // Start drawing immediately when the user clicks on a dot
+      final current = _nearestPoint(info.eventPosition.global);
+      if (current != null) {
+        _lastPoint = current;
+      }
+    }
   }
 
   @override
   void onPanUpdate(DragUpdateInfo info) {
-    if (_lastPoint == null) {
-      _lastPoint = _nearestPoint(info.eventPosition.global);
-      return;
-    }
-    final current = _nearestPoint(info.eventPosition.global);
-    if (current == null || current == _lastPoint) return;
+    // If a point was previously selected, immediately draw the line to the next point on click
+    if (_lastPoint != null) {
+      final current = _nearestPoint(info.eventPosition.global);
+      if (current != null && current != _lastPoint) {
+        if (_isAllowedEdge(_lastPoint!, current)) {
+          final key = _edgeKey(_lastPoint!, current);
+          drawnEdges.add(key);
+          edgeProgress[key] = 1; // Immediately complete the edge
+          _lastPoint = current;
 
-    if (_isAllowedEdge(_lastPoint!, current)) {
-      final key = _edgeKey(_lastPoint!, current);
-      drawnEdges.add(key);
-      edgeProgress[key] = 2;
-      _lastPoint = current;
-
-      if (drawnEdges.length == shape.edges.length) {
-        onCompleted();
+          // Check if the shape is complete
+          if (drawnEdges.length == shape.edges.length) {
+            onCompleted();
+              // Move to next shape automatically
+          }
+        }
       }
     }
   }
 
   @override
   void onPanEnd(DragEndInfo info) {
+    // End the current click or drag event
     _lastPoint = null;
   }
 
+  // Helper function to detect the nearest dot based on click position
   int? _nearestPoint(Vector2 pos) {
     var best = -1;
     var bestDist = double.infinity;

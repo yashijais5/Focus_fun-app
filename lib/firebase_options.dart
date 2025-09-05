@@ -3,13 +3,13 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform,
-     //kIsWeb
+     kIsWeb,
      TargetPlatform;
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
 /// Example:
-/// ```dart
+/// ```darts
 /// import 'firebase_options.dart';
 /// // ...
 /// await Firebase.initializeApp(
@@ -18,9 +18,9 @@ import 'package:flutter/foundation.dart'
 /// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    /// if (kIsWeb) {
-    ///  return web;
-    // }
+     if (kIsWeb) {
+     return web;
+    }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
@@ -42,16 +42,16 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // static const FirebaseOptions web = FirebaseOptions(
-  //   apiKey: 'AIzaSyBckHscGM-k-MlWZeX-ZjJkme2H_0hWapM',
-  //   appId: '1:323329038731:web:a4dff73045d6cfdae4378e',
-  //   messagingSenderId: '323329038731',
-  //   projectId: 'firseay',
-  //   authDomain: 'firseay.firebaseapp.com',
-  //   databaseURL: 'https://firseay-default-rtdb.firebaseio.com',
-  //   storageBucket: 'firseay.firebasestorage.app',
-  //   measurementId: 'G-FHXB94Q3K0',
-  // );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBckHscGM-k-MlWZeX-ZjJkme2H_0hWapM',
+    appId: '1:323329038731:web:a4dff73045d6cfdae4378e',
+    messagingSenderId: '323329038731',
+    projectId: 'firseay',
+    authDomain: 'firseay.firebaseapp.com',
+    databaseURL: 'https://firseay-default-rtdb.firebaseio.com',
+    storageBucket: 'firseay.firebasestorage.app',
+    measurementId: 'G-FHXB94Q3K0',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCUZ5r8dGTQlE9qz4wtZurvdbYOxpRw_Yk',
@@ -92,4 +92,6 @@ class DefaultFirebaseOptions {
   //   storageBucket: 'firseay.firebasestorage.app',
   //   measurementId: 'G-5118D35HF1',
   // );
+
+   static const FirebaseOptions windows = web;
 }

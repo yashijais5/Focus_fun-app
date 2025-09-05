@@ -699,9 +699,18 @@ class MemoryGame extends FlameGame with TapDetector {
       button: TappableSprite(
         sprite: resetSprite,
         size: Vector2(32, 32),
-        onPressed: () async {
-          openSettings();
-        },
+      onPressed: () {
+       
+  if (overlays.isActive('SettingsOverlay')) {
+    
+    overlays.remove('SettingsOverlay');
+    resumeEngine();
+  } else {
+    // If not open, show it
+    pauseEngine();
+    overlays.add('SettingsOverlay');
+  }
+}
       ),
       position: Vector2(size.x - 42, 14),
       size: Vector2(32, 32),
@@ -743,7 +752,7 @@ Future<void> _loadCurrentGame() async {
 
   // --- 🎲 Pick images
   final shuffled = [...currentGame.imagePool]..shuffle();
-  selectedImages = shuffled.take(currentGame.imageCount).toList();
+  selectedImages = shuffled.take(currentGame.imagePool.length).toList();
 
   final cardBackSprite = await Sprite.load('card_back.jpg');
 
@@ -894,7 +903,14 @@ Future<void> _loadCurrentGame() async {
   @override
   void update(double dt) {
     super.update(dt);
+      if (overlays.isActive('TimesUpOverlay')) {
+    return;
+  }
 
+  // If SettingsOverlay is active → we might still want pause
+  if (overlays.isActive('SettingsOverlay')) {
+    return;
+  }
     if (state == GameState.memorizing) {
       timer -= dt;
       progressBar?.progress = timer / memorizeDuration;
@@ -913,6 +929,7 @@ Future<void> _loadCurrentGame() async {
       // Times up per target
       if (timer <= 0 && !feedbackShown) {
         feedbackShown = true;
+
         _onTimesUp();
       }
     }
@@ -1045,33 +1062,18 @@ Future<void> showNextTarget() async {
   void _openWrongAnswer() => _showOverlay('WrongAnswerOverlay');
   void _onTimesUp() {
     // Mark as a miss
+    pauseEngine();
     wrongCount++;
     _showOverlay('TimesUpOverlay');
   }
 
   void _openFeedbackSummary() {
   pauseEngine();
-  const overlayList = [
-    'SettingsOverlay',
-    'RightAnswerOverlay',
-    'WrongAnswerOverlay',
-    'TimesUpOverlay',
-    'FeedbackOverlay'
-  ];
 
-  for (var o in overlayList) {
-    if (overlays.isActive(o)) {
-      overlays.remove(o);
-    }
-  }
-
-  // 🔹 Call Flutter side callback
-  if (onLevelComplete != null) {
-    onLevelComplete!(correctCount, wrongCount);
-  } else {
+ 
     // fallback: still show overlay if no callback passed
     _showOverlay('FeedbackOverlay');
-  }
+  
 }
 
   // ----------------- Overlay Button Handlers (CALL FROM FLUTTER OVERLAYS) -----------------

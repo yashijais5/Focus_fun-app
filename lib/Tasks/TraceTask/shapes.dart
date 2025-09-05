@@ -170,7 +170,7 @@ class _ShapeTracingPageState extends State<ShapeTracingPage> {
         progress = coverage;
       });
 
-      if (coverage > 0.9 && !isCompleted) {
+      if (coverage > 0.99 && !isCompleted) {
         setState(() {
           isCompleted = true;
           confettiController.play();

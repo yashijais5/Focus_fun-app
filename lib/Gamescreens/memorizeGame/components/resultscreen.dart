@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class MemoryGameResultScreen extends StatelessWidget {
+class MemoryGameResultScreen extends StatefulWidget {
   final int correctCount;
   final int wrongCount;
   final int totalStars;
@@ -20,9 +20,14 @@ class MemoryGameResultScreen extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<MemoryGameResultScreen> createState() => _MemoryGameResultScreenState();
+}
+
+class _MemoryGameResultScreenState extends State<MemoryGameResultScreen> {
+  @override
   Widget build(BuildContext context) {
-    int totalQuestions = correctCount + wrongCount;
-    double progress = totalQuestions > 0 ? correctCount / totalQuestions : 0;
+    int totalQuestions = widget.correctCount + widget.wrongCount;
+    double progress = totalQuestions > 0 ? widget.correctCount / totalQuestions : 0;
 
     final size = MediaQuery.of(context).size;
     final double horizontalPadding = size.width * 0.05;
@@ -54,11 +59,11 @@ class MemoryGameResultScreen extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.replay, color: Colors.purple),
                       tooltip: 'Retry',
-                      onPressed: onRetry,
+                      onPressed: widget.onRetry,
                       iconSize: size.width * 0.08,
                     ),
                     ElevatedButton(
-                      onPressed: onHome,
+                      onPressed: widget.onHome,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.pinkAccent,
                         shape: const StadiumBorder(),
@@ -109,7 +114,7 @@ class MemoryGameResultScreen extends StatelessWidget {
                         // Stars earned
                         FittedBox(
                           child: Text(
-                            "⭐ You earned $totalStars Stars!",
+                            "⭐ You earned ${widget.totalStars} Stars!",
                             style: GoogleFonts.fredoka(
                               fontSize: size.width * 0.055,
                               fontWeight: FontWeight.bold,
@@ -122,7 +127,7 @@ class MemoryGameResultScreen extends StatelessWidget {
                         // Time taken
                         FittedBox(
                           child: Text(
-                            "⏱ Time: $timeTaken seconds",
+                            "⏱ Time: ${widget.timeTaken} seconds",
                             style: GoogleFonts.comicNeue(
                                 fontSize: size.width * 0.045,
                                 color: Colors.black87),
@@ -158,7 +163,7 @@ class MemoryGameResultScreen extends StatelessWidget {
                         SizedBox(height: size.height * 0.015),
                         FittedBox(
                           child: Text(
-                            "$correctCount Correct / $wrongCount Wrong",
+                            "${widget.correctCount} Correct / ${widget.wrongCount} Wrong",
                             style: GoogleFonts.comicNeue(
                                 fontWeight: FontWeight.bold,
                                 fontSize: size.width * 0.045),
@@ -176,7 +181,7 @@ class MemoryGameResultScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        onPressed:onRetry ,
+                        onPressed:widget.onRetry ,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.purpleAccent,
                           foregroundColor: Colors.white,
@@ -196,7 +201,7 @@ class MemoryGameResultScreen extends StatelessWidget {
                     SizedBox(width: size.width * 0.03),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: onHome,
+                        onPressed: widget.onHome,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.pinkAccent,
                           foregroundColor: Colors.white,
