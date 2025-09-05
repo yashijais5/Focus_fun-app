@@ -1,13 +1,13 @@
-import 'package:flame/game.dart';
+
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:focus_fun_app/Tasks/TraceTask/connection.dart';
+
 import 'package:focus_fun_app/Tasks/TraceTask/maze_gameview.dart';
 //import 'package:focus_fun_app/Gamescreens/puzzleGame/game_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'curvy.dart';
-import 'maze.dart';
+
 import 'shapes.dart';
 
 // class KidsGameCategoryPage extends StatefulWidget {
