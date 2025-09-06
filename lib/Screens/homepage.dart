@@ -448,7 +448,7 @@ else{
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
                                 onTap: () {
-                                  showLoaderAndNavigateByRoute(context, AppRoutes.quizScreen);
+                                 
                                 },
                                 child: Container(
                                   width: double.infinity,
@@ -1318,10 +1318,7 @@ else{
 
                                                     Navigator.push(context,MaterialPageRoute(builder: (context)=>KidsGameCategoryPage()
                                                     ));
-                                                    // showLoaderAndNavigateByRoute(
-                                                    //   context,
-                                                    //   AppRoutes.quizScreen,       
-                                                    // );
+                                                    
                                                   },
                                                   style: ElevatedButton.styleFrom(
                                                     backgroundColor: Color(

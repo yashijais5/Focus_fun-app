@@ -38,9 +38,10 @@ class BubbleGame extends FlameGame with TapCallbacks {
   late TextComponent scoreLabel;
   late TextComponent livesLabel;
   late TextComponent timerLabel;
-
+  late TextComponent instructionLabel;
   late Timer countdownTimer;
   late SpriteComponent background;
+   late PositionComponent instructionContainer;
 
   @override
   Future<void> onLoad() async {
@@ -127,6 +128,8 @@ add(RectangleComponent(
   spawnBird();
 
   // --- Back & Settings Buttons ---
+  final containerWidth = size.x * 0.82;
+final containerHeight = 76.0;
   final backSprite = await loadSprite('arrow_back.png');
   final resetSprite = await loadSprite('setting.png');
   add(ButtonComponent(
@@ -171,7 +174,7 @@ add(RectangleComponent(
       },
     ),
   ));
-
+  
   // Score Label
   scoreLabel = TextComponent(
     text: "⭐ Score: 0",
@@ -222,6 +225,85 @@ add(RectangleComponent(
   );
   add(timerLabel);
 
+  instructionContainer = PositionComponent(
+  position: Vector2(size.x / 2, 110), // below hint button
+  anchor: Anchor.topCenter,
+  size: Vector2(containerWidth, containerHeight),
+  priority: 24,
+);
+final bubbleBg = RoundedRectComponent(
+  size: instructionContainer.size.clone(),
+  position: Vector2.zero(),
+  anchor: Anchor.topLeft,
+  borderRadius: 36.0,
+  paint: Paint()
+    ..shader = ui.Gradient.linear(
+      const Offset(0, 0),
+      Offset(containerWidth, containerHeight),
+      [
+        Colors.lightBlueAccent.withOpacity(0.9),
+        Colors.pinkAccent.withOpacity(0.9),
+        Colors.purpleAccent.withOpacity(0.9),
+      ],
+       [0.0, 0.5, 1.0],
+    ),
+  priority: 24,
+);
+
+// ✨ White glowing border around bubble
+final bubbleBorder = RoundedRectComponent(
+  size: instructionContainer.size.clone(),
+  position: Vector2.zero(),
+  anchor: Anchor.topLeft,
+  borderRadius: 36.0,
+  paint: Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4
+    ..color = Colors.white,
+  priority: 25,
+);
+
+// 📝 Instruction text
+instructionLabel = TextComponent(
+  text: "",
+  anchor: Anchor.center,
+  position: instructionContainer.size / 2,
+  priority: 26,
+  textRenderer: TextPaint(
+    style: GoogleFonts.chewy(
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+      color: Colors.yellowAccent.shade700, // bright text
+      shadows: const [
+        Shadow(offset: Offset(2, 2), blurRadius: 4, color: Colors.black54),
+      ],
+    ),
+  ),
+);
+
+// 🌟 Fun decorations
+final sparkle1 = CircleComponent(
+  radius: 6,
+  position: Vector2(20, 20),
+  paint: Paint()..color = Colors.yellowAccent,
+  priority: 27,
+);
+
+final sparkle2 = CircleComponent(
+  radius: 4,
+  position: Vector2(containerWidth - 30, containerHeight - 20),
+  paint: Paint()..color = Colors.greenAccent,
+  priority: 27,
+);
+
+// ✅ Build and add
+instructionContainer.add(bubbleBg);
+instructionContainer.add(bubbleBorder);
+instructionContainer.add(instructionLabel);
+instructionContainer.add(sparkle1);
+instructionContainer.add(sparkle2);
+
+add(instructionContainer);
     await LevelManager.loadLevels();
     startLevel();
   }
@@ -242,7 +324,13 @@ add(RectangleComponent(
     scoreLabel.text = '⭐ Score: $score';
     livesLabel.text = _hearts(lives);
     timerLabel.text = '⏰ ${timeLeft}s';
-
+    instructionLabel.text = "📖 ${currentLevel.instruction}";
+    instructionLabel.add(
+  SequenceEffect([
+    ScaleEffect.to(Vector2.all(1.3), EffectController(duration: 0.25, curve: Curves.easeOutBack)),
+    ScaleEffect.to(Vector2.all(1.0), EffectController(duration: 0.2, curve: Curves.easeIn)),
+  ]),
+);
     
      pauseEngine();
 
@@ -434,4 +522,27 @@ class TappableSprite extends SpriteComponent with TapCallbacks {
     onPressed(); // Trigger your callback
   }
  
+}
+// put this above your game class (or in a utilities file)
+class RoundedRectComponent extends PositionComponent {
+  final double borderRadius;
+  final Paint paintStyle;
+
+  RoundedRectComponent({
+    required Vector2 size,
+    required Vector2 position,
+    Anchor anchor = Anchor.topLeft,
+    this.borderRadius = 16.0,
+    required Paint paint, // accept Paint instead of Color
+    int priority = 0,
+  })  : paintStyle = paint,
+        super(size: size, position: position, anchor: anchor, priority: priority);
+
+  @override
+  void render(Canvas canvas) {
+    super.render(canvas);
+    final rect = Offset.zero & size.toSize();
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius));
+    canvas.drawRRect(rrect, paintStyle);
+  }
 }
