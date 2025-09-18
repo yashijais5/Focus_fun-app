@@ -71,6 +71,11 @@ public final class GeneratedPluginRegistrant {
       Log.e(TAG, "Error registering plugin firebase_database, io.flutter.plugins.firebase.database.FirebaseDatabasePlugin", e);
     }
     try {
+      flutterEngine.getPlugins().add(new io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingPlugin());
+    } catch (Exception e) {
+      Log.e(TAG, "Error registering plugin firebase_messaging, io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingPlugin", e);
+    }
+    try {
       flutterEngine.getPlugins().add(new com.nova.flutter_app_minimizer_plus.FlutterAppMinimizerPlusPlugin());
     } catch (Exception e) {
       Log.e(TAG, "Error registering plugin flutter_app_minimizer_plus, com.nova.flutter_app_minimizer_plus.FlutterAppMinimizerPlusPlugin", e);

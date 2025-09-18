@@ -163,7 +163,6 @@
 //   }
 // }
 
-
 // import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart';
 // import 'package:shared_preferences/shared_preferences.dart';
@@ -330,8 +329,6 @@
 // import 'package:flutter/services.dart';
 // import 'package:shared_preferences/shared_preferences.dart';
 
-
-
 // class AppModel {
 //   final String appLabel;
 //   final String packageName;
@@ -347,7 +344,6 @@
 //     );
 //   }
 // }
-
 
 // class VPNHomeScreen extends StatefulWidget {
 //   @override
@@ -482,7 +478,6 @@
 //   }
 // }
 
-
 // import 'dart:convert';
 // import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart';
@@ -606,7 +601,6 @@
 //   }
 // }
 
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:installed_apps/installed_apps.dart';
@@ -642,9 +636,11 @@ class _VpnAppPageState extends State<VpnAppPage> {
     await _handlePermissionWithDialog();
     await _loadAppsAndState();
 
-    connectivitySub = connectivity.onConnectivityChanged.listen((result) {
-      setState(() => connectionStatus = result as ConnectivityResult);
-    }) as StreamSubscription<ConnectivityResult>;
+    connectivitySub =
+        connectivity.onConnectivityChanged.listen((result) {
+              setState(() => connectionStatus = result as ConnectivityResult);
+            })
+            as StreamSubscription<ConnectivityResult>;
 
     final active = await blackholeVpn.isActive();
     setState(() => isVpnOn = active);
@@ -657,19 +653,22 @@ class _VpnAppPageState extends State<VpnAppPage> {
     if (!dialogShown) {
       await showDialog(
         context: context,
-        builder: (_) => AlertDialog(
-          title: Text('Permissions Required'),
-          content: Text('This app needs permissions to function correctly. Please grant them.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                openAppSettings();
-                Navigator.pop(context);
-              },
-              child: Text('Go to Settings'),
+        builder:
+            (_) => AlertDialog(
+              title: Text('Permissions Required'),
+              content: Text(
+                'This app needs permissions to function correctly. Please grant them.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    openAppSettings();
+                    Navigator.pop(context);
+                  },
+                  child: Text('Go to Settings'),
+                ),
+              ],
             ),
-          ],
-        ),
       );
       await prefs.setBool('permissionDialogShown', true);
     }
@@ -708,8 +707,10 @@ class _VpnAppPageState extends State<VpnAppPage> {
 
   void _toggleAppSelection(String pkg, bool value) {
     setState(() {
-      if (value) selectedAppPackages.add(pkg);
-      else selectedAppPackages.remove(pkg);
+      if (value)
+        selectedAppPackages.add(pkg);
+      else
+        selectedAppPackages.remove(pkg);
     });
     _saveSelectionAndState();
   }
@@ -726,9 +727,13 @@ class _VpnAppPageState extends State<VpnAppPage> {
     await _saveSelectionAndState();
 
     if (isVpnOn) {
-      final activated = await blackholeVpn.runVpnService(selectedAppPackages.toList());
+      final activated = await blackholeVpn.runVpnService(
+        selectedAppPackages.toList(),
+      );
       if (!activated) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("VPN permission not granted")));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("VPN permission not granted")));
         setState(() => isVpnOn = false);
         await _saveSelectionAndState();
       }
@@ -745,13 +750,11 @@ class _VpnAppPageState extends State<VpnAppPage> {
 
   @override
   Widget build(BuildContext context) {
-   // final isConnected = connectionStatus != ConnectivityResult.none;
-   // final hasInternetBadge = isConnected ? 'Online' : 'Offline';
+    // final isConnected = connectionStatus != ConnectivityResult.none;
+    // final hasInternetBadge = isConnected ? 'Online' : 'Offline';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Internet Blocker '),
-      ),
+      appBar: AppBar(title: Text('Internet Blocker ')),
       body: Column(
         children: [
           Padding(
@@ -759,18 +762,37 @@ class _VpnAppPageState extends State<VpnAppPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(children: [
-                  Icon(Icons.vpn_lock, color: isVpnOn ? Colors.green : Colors.grey, size: 30),
-                  SizedBox(width: 10),
-                  Text('Internet Controller', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                ]),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.vpn_lock,
+                      color: isVpnOn ? Colors.green : Colors.grey,
+                      size: 30,
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'Internet Controller',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
                 AnimatedContainer(
                   duration: Duration(milliseconds: 300),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    boxShadow: isVpnOn
-                        ? [BoxShadow(color: Colors.greenAccent, blurRadius: 3, spreadRadius: 1)]
-                        : [],
+                    boxShadow:
+                        isVpnOn
+                            ? [
+                              BoxShadow(
+                                color: Colors.greenAccent,
+                                blurRadius: 3,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                            : [],
                   ),
                   child: Switch(
                     value: isVpnOn,
@@ -782,51 +804,71 @@ class _VpnAppPageState extends State<VpnAppPage> {
             ),
           ),
           Expanded(
-            child: allApps.isEmpty
-                ? Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    itemCount: allApps.length,
-                    itemBuilder: (_, idx) {
-                      final app = allApps[idx];
-                      final isSel = selectedAppPackages.contains(app.packageName);
-                      return Container(
-                        margin: EdgeInsets.symmetric(vertical: 6),
-                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.shade200,
-                              blurRadius: 6,
-                              offset: Offset(2, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            app.icon != null
-                                ? ClipRRect(
+            child:
+                allApps.isEmpty
+                    ? Center(child: CircularProgressIndicator())
+                    : ListView.builder(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      itemCount: allApps.length,
+                      itemBuilder: (_, idx) {
+                        final app = allApps[idx];
+                        final isSel = selectedAppPackages.contains(
+                          app.packageName,
+                        );
+                        return Container(
+                          margin: EdgeInsets.symmetric(vertical: 6),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.shade200,
+                                blurRadius: 6,
+                                offset: Offset(2, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              app.icon != null
+                                  ? ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Image.memory(app.icon!, width: 40, height: 40),
+                                    child: Image.memory(
+                                      app.icon!,
+                                      width: 40,
+                                      height: 40,
+                                    ),
                                   )
-                                : Icon(Icons.android, size: 40),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: Text(app.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                            ),
-                            Switch(
-                              value: isSel,
-                              onChanged: (val) => _toggleAppSelection(app.packageName, val),
-                              activeColor: Colors.green,
-                            )
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                                  : Icon(Icons.android, size: 40),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  app.name,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Switch(
+                                value: isSel,
+                                onChanged:
+                                    (val) => _toggleAppSelection(
+                                      app.packageName,
+                                      val,
+                                    ),
+                                activeColor: Colors.green,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
           ),
         ],
       ),

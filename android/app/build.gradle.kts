@@ -1,4 +1,6 @@
 import com.android.build.gradle.internal.dsl.BaseAppModuleExtension
+import java.io.FileInputStream
+import java.util.Properties
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -9,7 +11,12 @@ plugins {
     
    
 }
-
+val keystoreProperties = Properties().apply {
+    val           keystorePropertiesFile = rootProject.file("key.properties")
+    if (keystorePropertiesFile.exists()) {
+        load(FileInputStream(keystorePropertiesFile))
+    }
+}
 android {
     namespace = "com.adsservice.focusfun"
     compileSdk = flutter.compileSdkVersion
@@ -36,12 +43,21 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-
+signingConfigs {
+    create("release") {
+        keyAlias = keystoreProperties["keyAlias"]?.toString()
+        keyPassword = keystoreProperties["keyPassword"]?.toString()
+        storeFile = keystoreProperties["storeFile"]?.toString()?.let { file(it) }
+        storePassword = keystoreProperties["storePassword"]?.toString()
+    }
+}
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // signingConfig = signingConfigs.getByName("debug")
+             
+            signingConfig = signingConfigs.getByName("release")
                  isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
